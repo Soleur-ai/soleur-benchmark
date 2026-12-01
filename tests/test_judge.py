@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 import uvicorn
 from fastapi import FastAPI, Request
-from fastapi.responses import StreamingResponse
+from fastapi.responses import PlainTextResponse, StreamingResponse
 from fastapi.testclient import TestClient
 
 from app import judge as J
@@ -34,15 +34,23 @@ fake = FastAPI()
 @fake.post("/v1/chat/completions")
 async def chat(req: Request):
     body = await req.json()
-    if body.get("stream"):  # the model under test (campaign test)
+    judge = body["model"] in ("glm-5.3", "deepseek-v4.1-flash-1017")
+    if judge:
+        CALLS.append(body)
+        if REPLY.get("status"):  # Scaleway gateway error
+            return PlainTextResponse(REPLY["status_body"], status_code=REPLY["status"])
+    content = REPLY["text"] if judge else "We are sorry. Refund within 5 to 10 business days."
+    usage = {"prompt_tokens": 1000, "completion_tokens": 200} if judge else {"prompt_tokens": 11, "completion_tokens": 7}
+    finish = REPLY.get("finish", "stop") if judge else "stop"
+    if body.get("stream"):  # the model under test, and the judge (streamed since 01/12/2026)
         async def gen():
-            yield "data: " + json.dumps({"choices": [{"delta": {"content": "We are sorry. Refund within 5 to 10 business days."}}]}) + "\n\n"
-            yield "data: " + json.dumps({"choices": [], "usage": {"prompt_tokens": 11, "completion_tokens": 7}}) + "\n\n"
+            for i in range(0, len(content), 7):  # the reply arrives in small pieces
+                yield "data: " + json.dumps({"choices": [{"delta": {"content": content[i:i + 7]}}]}) + "\n\n"
+            yield "data: " + json.dumps({"choices": [{"delta": {}, "finish_reason": finish}]}) + "\n\n"
+            yield "data: " + json.dumps({"choices": [], "usage": usage}) + "\n\n"
             yield "data: [DONE]\n\n"
         return StreamingResponse(gen(), media_type="text/event-stream")
-    CALLS.append(body)  # the judge
-    return {"choices": [{"message": {"content": REPLY["text"]}, "finish_reason": "stop"}],
-            "usage": {"prompt_tokens": 1000, "completion_tokens": 200}}
+    return {"choices": [{"message": {"content": content}, "finish_reason": finish}], "usage": usage}
 
 
 @pytest.fixture()
@@ -80,6 +88,7 @@ def env(tmp_path, monkeypatch):
     app = FastAPI()
     app.include_router(J.make_router(db, s, UsageCollector()))
     CALLS.clear()
+    REPLY.clear()
     REPLY["text"] = "```json\n" + json.dumps({"scores": TICKET_SCORES, "issues": ["language_quality: typos"]}) + "\n```"
     with TestClient(app) as c:
         yield {"c": c, "run": run, "s": s, "db": db, "prompts": prompts}
@@ -105,7 +114,7 @@ def test_text_prompt_judged_with_glm_then_deepseek(env):
     assert {s["id"]: s["score"] for s in g["scores"]} == TICKET_SCORES
     assert g["tokens_in"] == 1000 and g["cost_usd"] == pytest.approx((1000 * 2.07 + 200 * 6.33) / 1e6)
     sent = CALLS[-1]
-    assert sent["model"] == "glm-5.3" and sent["temperature"] == 0 and "reasoning_effort" not in sent
+    assert sent["model"] == "glm-5.3" and sent["temperature"] == 0
     text = sent["messages"][0]["content"]
     assert "Refund within 5 to 10 business days. {{prompt}}" in text  # placeholder inside the answer left as is
     assert "{{company_context}}" not in text and "Task given to the assistant" in text
@@ -333,27 +342,37 @@ def test_judge_has_its_own_timeout_and_retries_a_failed_connection(env, monkeypa
     """A refused connection (nothing sent, nothing paid) is tried once more; a timeout is not retried."""
     import httpx
     assert J.load_judges(env["s"])["timeout"] == 900  # not REQUEST_TIMEOUT (10 s in this test)
-    tries = []
+    real, tries = httpx.AsyncClient.stream, []
 
-    class Client:
-        def __init__(self, **kw): pass
-        async def __aenter__(self): return self
-        async def __aexit__(self, *a): pass
-        async def post(self, url, **kw):
-            tries.append(url)
-            if len(tries) == 1:
-                raise httpx.ConnectError("certificate verify failed: Hostname mismatch")
-            return httpx.Response(200, json={"choices": [{"message": {"content": "{}"}}], "usage": {}})
+    def flaky(self, method, url, **kw):
+        tries.append(url)
+        if len(tries) == 1:
+            raise httpx.ConnectError("certificate verify failed: Hostname mismatch")
+        return real(self, method, url, **kw)
 
-    async def no_wait(s): pass
-    monkeypatch.setattr(J.httpx, "AsyncClient", Client)
+    monkeypatch.setattr(httpx.AsyncClient, "stream", flaky)
+    async def no_wait(seconds):
+        pass
     monkeypatch.setattr(J.asyncio, "sleep", no_wait)
-    judge = {"id": "j", "base_url": "http://x/v1"}
-    text, _, _ = asyncio.run(J.call_api(judge, "p", {"temperature": 0, "max_tokens": 10}, 5))
-    assert text == "{}" and len(tries) == 2
-    tries.clear(); tries.append("first call fails again")  # every call now fails to connect
-    async def always_down(self, url, **kw):
+    judge = J.get_judge(env["s"], "glm-5.3")
+    text, t_in, t_out = asyncio.run(J.call_api(judge, "p", {"temperature": 0, "max_tokens": 10}, 5))
+    assert len(tries) == 2 and "scores" in text and (t_in, t_out) == (1000, 200)
+
+    def down(self, method, url, **kw):
         raise httpx.ConnectError("down")
-    Client.post = always_down
+    monkeypatch.setattr(httpx.AsyncClient, "stream", down)
     with pytest.raises(J.JudgeError, match="tried twice"):
         asyncio.run(J.call_api(judge, "p", {"temperature": 0, "max_tokens": 10}, 5))
+
+
+def test_judge_streamed_with_low_reasoning_and_errors_explained(env):
+    """Streamed call (Scaleway cuts long silent requests), reasoning_effort low for both judges, readable errors."""
+    c, rid = env["c"], env["run"]()
+    assert c.post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"}).status_code == 200
+    assert CALLS[-1]["stream"] is True and CALLS[-1]["reasoning_effort"] == "low"
+    REPLY.update(status=502, status_body="<h1>502 Bad Gateway</h1>")
+    r = c.post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"})
+    assert r.status_code == 502 and "HTTP 502" in r.json()["detail"] and "Bad Gateway" in r.json()["detail"]
+    REPLY.clear(); REPLY.update(text="", finish="length")
+    r = c.post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"})
+    assert r.status_code == 502 and "ran out of max_tokens" in r.json()["detail"]

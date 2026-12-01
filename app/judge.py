@@ -232,16 +232,35 @@ def parse_reply(text: str, criteria: list[dict]) -> dict:
 
 # ---------- Calling the judge ----------
 async def call_api(judge: dict, prompt: str, cfg: dict, timeout: float) -> tuple[str, int | None, int | None]:
-    """One non-streamed call to the judge (OpenAI-compatible API). Returns (text, tokens in, tokens out)."""
+    """One streamed call to the judge (OpenAI-compatible API). Returns (text, tokens in, tokens out).
+    Streamed because Scaleway's gateway cuts a long silent request (HTTP 500 / 502 after ~2-3 minutes of hidden
+    reasoning, seen 01/12/2026): a stream keeps the connection alive until the judge has finished."""
     body = {"model": judge["id"], "messages": [{"role": "user", "content": prompt}],
-            "temperature": cfg["temperature"], "max_tokens": cfg["max_tokens"]}
+            "temperature": cfg["temperature"], "max_tokens": cfg["max_tokens"],
+            "stream": True, "stream_options": {"include_usage": True}}
     if judge.get("reasoning_effort"):  # config/judge.yaml: less hidden reasoning = faster and cheaper grades
         body["reasoning_effort"] = judge["reasoning_effort"]
     url = judge["base_url"].rstrip("/") + "/chat/completions"
+    headers = {"Authorization": f"Bearer {judge.get('api_key', '')}"}
+    text, finish, usage = "", None, {}
     for attempt in (1, 2):
         try:
             async with httpx.AsyncClient(timeout=httpx.Timeout(timeout, connect=10)) as client:
-                r = await client.post(url, json=body, headers={"Authorization": f"Bearer {judge.get('api_key', '')}"})
+                async with client.stream("POST", url, json=body, headers=headers) as r:
+                    if r.status_code >= 400:
+                        detail = (await r.aread()).decode("utf-8", "replace")
+                        raise JudgeError(f"judge error HTTP {r.status_code}: {detail[:300]}")
+                    async for line in r.aiter_lines():
+                        if not line.startswith("data:") or line[5:].strip() == "[DONE]":
+                            continue
+                        try:
+                            chunk = json.loads(line[5:])
+                        except ValueError:
+                            continue
+                        usage = chunk.get("usage") or usage
+                        for c in chunk.get("choices") or []:
+                            text += (c.get("delta") or {}).get("content") or ""
+                            finish = c.get("finish_reason") or finish
             break
         except httpx.ConnectError as e:
             # Connection refused before the request was sent (nothing paid): network hiccup, proxy, or a server
@@ -253,18 +272,9 @@ async def call_api(judge: dict, prompt: str, cfg: dict, timeout: float) -> tuple
             raise JudgeError(f"the judge did not answer within {int(timeout)} s (timeout in config/judge.yaml)")
         except httpx.HTTPError as e:
             raise JudgeError(f"judge unreachable: {e}")
-    if r.status_code >= 400:
-        raise JudgeError(f"judge error HTTP {r.status_code}: {r.text[:300]}")
-    try:
-        data = r.json()
-        choice = (data.get("choices") or [{}])[0]
-        text = (choice.get("message") or {}).get("content") or ""
-    except (ValueError, AttributeError, IndexError):
-        raise JudgeError("the judge's reply is not valid JSON from the API")
     if not text.strip():
-        hint = " (it ran out of max_tokens, probably while reasoning)" if choice.get("finish_reason") == "length" else ""
+        hint = " (it ran out of max_tokens, probably while reasoning)" if finish == "length" else ""
         raise JudgeError("the judge returned an empty reply" + hint)
-    usage = data.get("usage") or {}
     return text, usage.get("prompt_tokens"), usage.get("completion_tokens")
 
 

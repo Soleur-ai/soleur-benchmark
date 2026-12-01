@@ -24,6 +24,8 @@ judges:
   - id: glm-5.3
     label: GLM 5.3 (Zhipu, Scaleway Paris)
     families: [glm, zhipu, chatglm]
+    # Without it GLM reasoned 8,192 tokens (6 min) on mkt-email-subjects and never answered; with it: 14 s.
+    reasoning_effort: low
     base_url: ${SCW_BASE_URL:-https://api.scaleway.ai/v1}
     api_key: ${SCW_SECRET_KEY:-}
     key_env: SCW_SECRET_KEY
