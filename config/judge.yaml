@@ -12,6 +12,7 @@
 # Fields:
 #   id        : model id at the provider (Scaleway "Supported models")
 #   families  : text fragments of model ids of the same family (lower case): judging them is refused
+#   reasoning_effort : optional, low | medium | high: sent with each direct call (less reasoning = faster)
 #   price_*   : $ per million tokens (Scaleway € price × 1.15, like config/models.yaml)
 default: glm-5.3
 temperature: 0
@@ -28,6 +29,9 @@ judges:
   - id: deepseek-v4.1-flash-1017
     label: DeepSeek V4.1 Flash (Scaleway Paris)
     families: [deepseek]
+    # Less hidden reasoning (measured 01/12/2026 on the real judge prompts): email subjects 187 s -> 93 s,
+    # support ticket 233 s -> 188 s, scores within 1 point. Only for direct calls (not inside a harness).
+    reasoning_effort: low
     base_url: ${SCW_BASE_URL:-https://api.scaleway.ai/v1}
     api_key: ${SCW_SECRET_KEY:-}
     key_env: SCW_SECRET_KEY

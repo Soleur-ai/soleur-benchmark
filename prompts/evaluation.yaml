@@ -50,6 +50,7 @@ template: |
 
   Reply ONLY with a JSON object, no other text:
   {"scores": {"<criterion id>": <1-5 or null>, ...}, "issues": ["<criterion id>: <short reason>", ...], "verdict": "pass" | "partial" | "fail"}
+  The keys are the criterion ids written above (for example "instruction_following"), never their numbers.
   "pass" = every score >= 4, "fail" = any score <= 2, otherwise "partial".
 
 common_criteria:

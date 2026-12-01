@@ -105,7 +105,7 @@ def test_text_prompt_judged_with_glm_then_deepseek(env):
     assert {s["id"]: s["score"] for s in g["scores"]} == TICKET_SCORES
     assert g["tokens_in"] == 1000 and g["cost_usd"] == pytest.approx((1000 * 2.07 + 200 * 6.33) / 1e6)
     sent = CALLS[-1]
-    assert sent["model"] == "glm-5.3" and sent["temperature"] == 0
+    assert sent["model"] == "glm-5.3" and sent["temperature"] == 0 and "reasoning_effort" not in sent
     text = sent["messages"][0]["content"]
     assert "Refund within 5 to 10 business days. {{prompt}}" in text  # placeholder inside the answer left as is
     assert "{{company_context}}" not in text and "Task given to the assistant" in text
@@ -117,6 +117,7 @@ def test_text_prompt_judged_with_glm_then_deepseek(env):
     REPLY["text"] = "<think>hmm</think>" + json.dumps({"scores": {k: 4 for k in TICKET_SCORES}, "issues": []})
     d = c.post(f"/api/runs/{rid}/judge", json={"judge": "deepseek-v4.1-flash-1017"}).json()
     assert d["verdict"] == "pass" and CALLS[-1]["model"] == "deepseek-v4.1-flash-1017"
+    assert CALLS[-1]["reasoning_effort"] == "low"  # config/judge.yaml: faster DeepSeek grades
     listed = c.get(f"/api/runs/{rid}/judgments").json()
     assert sorted(x["judge"] for x in listed["judgments"]) == ["deepseek-v4.1-flash-1017", "glm-5.3"]
     c.post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"})  # judging again replaces the grade
@@ -316,3 +317,13 @@ def test_grading_an_answer_later_calls_the_reshare_hook(env):
         assert c.post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"}).status_code == 200
         assert c.post(f"/api/runs/{env['run'](status='error')}/judge", json={"judge": "glm-5.3"}).status_code == 409
     assert seen == [1]  # only a successful grade triggers a new push
+
+
+def test_scores_keyed_by_criterion_number_are_mapped_back():
+    """DeepSeek sometimes answers {"1": 3, "2": 5...}: the numbers of the list in the judge prompt."""
+    crit = [{"id": "a"}, {"id": "b"}, {"id": "c"}]
+    p = J.parse_reply('{"scores": {"1": 4, "2": 5, "9": 1}, "issues": ["2: weak", "9: other"]}', crit)
+    assert [x["score"] for x in p["scores"]] == [4, 5, None] and p["verdict"] == "pass"
+    assert p["issues"] == ["b: weak", "9: other"]
+    p = J.parse_reply('{"scores": {"a": 2, "2": 5}}', crit)  # ids given: numbers ignored
+    assert [x["score"] for x in p["scores"]] == [2, None, None]

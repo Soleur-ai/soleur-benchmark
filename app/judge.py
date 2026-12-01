@@ -210,12 +210,21 @@ def parse_reply(text: str, criteria: list[dict]) -> dict:
     if obj is None:
         raise ValueError("the judge did not reply with a JSON object")
     raw = obj.get("scores") if isinstance(obj.get("scores"), dict) else {}
+    # Some judges (DeepSeek) key the scores by the criterion NUMBER of the list ("1", "2"...) instead of its id:
+    # the numbers are mapped back to the criteria, in the order they were listed in the judge prompt.
+    by_number = not any(c["id"] in raw for c in criteria)
+    if by_number:
+        raw = {criteria[int(k) - 1]["id"]: v for k, v in raw.items()
+               if str(k).strip().isdigit() and 1 <= int(k) <= len(criteria)}
     scores = [{"id": c["id"], "label": str(c.get("label") or c["id"]), "score": _score(raw.get(c["id"]))}
               for c in criteria]
     given = [x["score"] for x in scores if x["score"] is not None]
     if not given:
         raise ValueError("the judge's reply has no usable score")
     issues = [str(i)[:500] for i in (obj.get("issues") if isinstance(obj.get("issues"), list) else [])][:50]
+    if by_number:  # "3: reason" -> "<id of criterion 3>: reason", so the reason shows next to its criterion
+        issues = [re.sub(r"^\s*(\d+)\s*:", lambda m: f"{criteria[int(m.group(1)) - 1]['id']}:"
+                         if 1 <= int(m.group(1)) <= len(criteria) else m.group(0), i) for i in issues]
     return {"scores": scores, "issues": issues, "verdict": verdict_of(given)}
 
 
@@ -224,6 +233,8 @@ async def call_api(judge: dict, prompt: str, cfg: dict, timeout: float) -> tuple
     """One non-streamed call to the judge (OpenAI-compatible API). Returns (text, tokens in, tokens out)."""
     body = {"model": judge["id"], "messages": [{"role": "user", "content": prompt}],
             "temperature": cfg["temperature"], "max_tokens": cfg["max_tokens"]}
+    if judge.get("reasoning_effort"):  # config/judge.yaml: less hidden reasoning = faster and cheaper grades
+        body["reasoning_effort"] = judge["reasoning_effort"]
     url = judge["base_url"].rstrip("/") + "/chat/completions"
     try:
         async with httpx.AsyncClient(timeout=httpx.Timeout(timeout, connect=10)) as client:
