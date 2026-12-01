@@ -38,6 +38,9 @@ _FENCE = re.compile(r"```(?:json)?\s*(.*?)```", re.S | re.I)
 HARNESS_TASK = ("Follow the instructions in AGENTS.md. The answer to evaluate is in AGENTS.md and also saved in the "
                 "answer/ folder (answer/response.txt, plus answer/files/ for the files the assistant wrote). Run the "
                 "tools listed there, then reply ONLY with the JSON object described in AGENTS.md.")
+# Chained prompt (depends_on): the previous step's answer is also saved, so the tools can open or run it.
+HARNESS_PREVIOUS = (" This task is a chained step: the answer of the previous step (given in the task) is also saved in "
+                    "answer/previous/ (response.txt, plus files/), to compare it with the answer to evaluate.")
 _busy: set[tuple[int, str]] = set()  # grades in progress: a double click or a campaign must never pay twice
 
 
@@ -122,8 +125,10 @@ def _files_of(run: dict) -> dict[str, str]:
 
 
 def answer_text(run: dict) -> tuple[str, bool]:
-    """What the judge grades: the final answer, plus the files a harness wrote. Returns (text, cut)."""
-    text = run.get("response") or ""
+    """What the judge grades: the final answer, plus the files a harness wrote. Returns (text, cut).
+    A <think>...</think> block is the model's reasoning, not its deliverable: several prompts ask for the method
+    "not shown" or for "no text around" the output, so the judge must not penalise (or reward) it."""
+    text = _THINK.sub("", run.get("response") or "").strip()
     for path, content in _files_of(run).items():
         text += f"\n\n--- File written by the assistant: {path} ---\n{content}"
     if len(text) > MAX_ANSWER_CHARS:
@@ -131,12 +136,37 @@ def answer_text(run: dict) -> tuple[str, bool]:
     return text, False
 
 
-def answer_files(run: dict) -> dict[str, str]:
-    """The answer saved in the judge's work folder (harness mode), so its tools can run it."""
-    out = {"answer/response.txt": run.get("response") or ""}
+def answer_files(run: dict, previous: dict | None = None) -> dict[str, str]:
+    """The answer saved in the judge's work folder (harness mode), so its tools can run it. For a chained prompt,
+    the answer of the previous step goes in answer/previous/ (e.g. the landing page to compare with its Tailwind
+    migration, the scripts called by the CI/CD pipeline)."""
+    out = {"answer/response.txt": _THINK.sub("", run.get("response") or "").strip()}
     for path, content in _files_of(run).items():
         out["answer/files/" + path.lstrip("/")] = content  # run_cli refuses anything outside the work folder
+    if previous:
+        out["answer/previous/response.txt"] = _THINK.sub("", previous.get("response") or "").strip()
+        for path, content in _files_of(previous).items():
+            out["answer/previous/files/" + path.lstrip("/")] = content
     return out
+
+
+def task_text(task: str) -> str:
+    """The task sent to the judge. A chained task contains the whole previous answer: it is cut like an answer."""
+    if len(task) > MAX_ANSWER_CHARS:
+        return task[:MAX_ANSWER_CHARS] + "\n[... task cut here by the app: too long ...]"
+    return task
+
+
+def parent_of(s: Settings, prompt_id: str) -> str | None:
+    """Id of the previous prompt of a chained prompt (benchmark.yaml depends_on), None otherwise."""
+    return next((p.get("depends_on") for p in load_prompts(s)["prompts"] if p["id"] == prompt_id), None)
+
+
+def previous_run(db: DB, run: dict, parent: str) -> dict | None:
+    """The run whose answer was given to this chained run: same campaign, model, harness and repetition."""
+    return db.one("SELECT response, files_json FROM runs WHERE campaign_id=? AND model=? AND harness=? AND prompt_id=?"
+                  " AND repetition=? AND status='success' ORDER BY id DESC LIMIT 1",
+                  (run["campaign_id"], run["model"], run["harness"], parent, run["repetition"]))
 
 
 def _json_object(text: str) -> dict | None:
@@ -218,11 +248,12 @@ async def call_api(judge: dict, prompt: str, cfg: dict, timeout: float) -> tuple
 
 
 async def call_harness(judge: dict, harness: dict, prompt: str, files: dict[str, str], s: Settings,
-                       collector: UsageCollector, run_key: str) -> tuple[str, int | None, int | None]:
+                       collector: UsageCollector, run_key: str,
+                       task: str = HARNESS_TASK) -> tuple[str, int | None, int | None]:
     """The judge runs inside the harness (same proxy and isolation as a benchmark run): the judge prompt is
     AGENTS.md, the answer is in answer/. The proxy adds the API key: the judge's shell never sees it."""
     try:
-        res = await run_cli(harness, {**judge, "api": "openai"}, prompt, HARNESS_TASK, s, run_key, collector,
+        res = await run_cli(harness, {**judge, "api": "openai"}, prompt, task, s, run_key, collector,
                             extra_files=files)
     except Exception as e:  # noqa: BLE001 — harness missing, timeout, exit code...: the grade fails, not the app
         raise JudgeError(f"judge in {harness.get('label', harness['id'])}: {e}")
@@ -244,6 +275,8 @@ def refusal(s: Settings, run: dict, judge: dict, spec: dict | None, version: str
         return "only a successful answer can be judged"
     if run.get("prompts_version") != version:
         return "this answer was made with an older version of the benchmark prompts"
+    if parent_of(s, run["prompt_id"]) and not run.get("prompt_text"):
+        return "chained prompt: the task actually sent (with the previous answer) was not saved with this answer"
     if same_family(judge, run["model"]):
         return f"this answer was written by a model of the same family as {judge.get('label', judge['id'])}: pick the other judge"
     if uses_harness(spec):
@@ -287,6 +320,7 @@ async def judge_run(db: DB, s: Settings, collector: UsageCollector, rid: int, ju
     if key in _busy:
         raise JudgeError("this answer is already being judged by this judge", 409)
     _busy.add(key)
+    task = task_text(task)
     version, mode = criteria_version(s), ("harness" if uses_harness(spec) else "api")
     answer, cut = answer_text(run)
     t0 = time.perf_counter()
@@ -303,9 +337,13 @@ async def judge_run(db: DB, s: Settings, collector: UsageCollector, rid: int, ju
     try:
         if mode == "harness":
             harness = next(h for h in load_harnesses(s) if h["id"] == spec["harness_name"])
+            parent = parent_of(s, run["prompt_id"])
+            previous = previous_run(db, run, parent) if parent else None
             text, t_in, t_out = await call_harness(
-                judge, harness, fill(spec["judge_prompt"], prompts["context"], task, answer), answer_files(run),
-                s, collector, f"judge{rid}-{re.sub(r'[^a-z0-9]', '', judge_id.lower())}")
+                judge, harness, fill(spec["judge_prompt"], prompts["context"], task, answer),
+                answer_files(run, previous), s, collector,
+                f"judge{rid}-{re.sub(r'[^a-z0-9]', '', judge_id.lower())}",
+                HARNESS_TASK + (HARNESS_PREVIOUS if previous else ""))
         else:
             text, t_in, t_out = await call_api(
                 judge, fill(spec["text_prompt"], prompts["context"], task, answer), cfg, s.request_timeout)

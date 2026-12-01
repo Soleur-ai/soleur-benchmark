@@ -249,3 +249,37 @@ def test_run_cli_extra_files_written_as_is_and_kept_in_the_work_folder(tmp_path,
                                    UsageCollector(), extra_files=files))
     assert (wd / "answer" / "a.txt").read_text() == "{prompt} stays"
     assert not (tmp_path / "evil.txt").exists() and not (tmp_path / "abs.txt").exists()
+
+
+def test_chained_prompt_judged_with_the_task_sent_and_the_previous_step(env, monkeypatch):
+    """SAE-49 chained prompts: the judge gets the task as sent (previous answer filled in) and, in harness mode,
+    the previous answer in answer/previous/ so it can compare both pages. Without the task sent: refused, free."""
+    seen = {}
+
+    async def fake_run_cli(harness, model, context, prompt, s, run_key, collector, progress=None, extra_files=None):
+        seen.update(context=context, prompt=prompt, files=extra_files)
+        return RunResult(json.dumps({"scores": {"same_rendering": 4}, "issues": []}), 30.0, None, 5000, 300)
+
+    monkeypatch.setattr(J, "run_cli", fake_run_cli)
+    monkeypatch.setattr(J, "find_bin", lambda name: "/usr/local/bin/" + name)
+    db = env["db"]
+    env["run"](prompt="eng-landing", response="<think>plan</think><html>landing v1</html>",
+               files={"index.html": "<html>v1</html>"})
+    rid = env["run"](prompt="eng-tailwind", response="<think>hidden reasoning</think><html>tailwind</html>")
+    r = env["c"].post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"})
+    assert r.status_code == 409 and "chained prompt" in r.json()["detail"] and not seen  # no prompt_text: refused
+
+    db.execute("UPDATE runs SET prompt_text=? WHERE id=?", ("Here is the landing page: <html>landing v1</html>", rid))
+    assert env["c"].post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"}).status_code == 200
+    assert "Here is the landing page: <html>landing v1</html>" in seen["context"]
+    assert "hidden reasoning" not in seen["context"] and "<html>tailwind</html>" in seen["context"]
+    assert "previous step" in seen["context"] and "Assumption:" in seen["context"]  # template rules
+    assert seen["prompt"] == J.HARNESS_TASK + J.HARNESS_PREVIOUS
+    assert seen["files"] == {"answer/response.txt": "<html>tailwind</html>",
+                             "answer/previous/response.txt": "<html>landing v1</html>",
+                             "answer/previous/files/index.html": "<html>v1</html>"}
+
+
+def test_long_chained_task_cut():
+    assert J.task_text("short") == "short"
+    assert "task cut" in J.task_text("x" * (J.MAX_ANSWER_CHARS + 1))
