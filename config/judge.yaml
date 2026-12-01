@@ -17,6 +17,9 @@
 default: glm-5.3
 temperature: 0
 max_tokens: 8192
+# Seconds a judge may take for one answer (direct call). Separate from REQUEST_TIMEOUT (models under test):
+# a reasoning judge on Scaleway often needs 2 to 4 minutes.
+timeout: 900
 judges:
   - id: glm-5.3
     label: GLM 5.3 (Zhipu, Scaleway Paris)

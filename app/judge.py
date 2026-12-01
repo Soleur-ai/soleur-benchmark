@@ -13,6 +13,7 @@
 """
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 import os
@@ -61,7 +62,8 @@ def load_judges(s: Settings) -> dict:
     ids = [j["id"] for j in judges]
     default = cfg.get("default") if cfg.get("default") in ids else (ids[0] if ids else None)
     return {"default": default, "temperature": float(cfg.get("temperature", 0)),
-            "max_tokens": int(cfg.get("max_tokens", 8192)), "judges": judges}
+            "max_tokens": int(cfg.get("max_tokens", 8192)), "timeout": float(cfg.get("timeout", 900)),
+            "judges": judges}
 
 
 def get_judge(s: Settings, judge_id: str | None) -> dict | None:
@@ -236,13 +238,21 @@ async def call_api(judge: dict, prompt: str, cfg: dict, timeout: float) -> tuple
     if judge.get("reasoning_effort"):  # config/judge.yaml: less hidden reasoning = faster and cheaper grades
         body["reasoning_effort"] = judge["reasoning_effort"]
     url = judge["base_url"].rstrip("/") + "/chat/completions"
-    try:
-        async with httpx.AsyncClient(timeout=httpx.Timeout(timeout, connect=10)) as client:
-            r = await client.post(url, json=body, headers={"Authorization": f"Bearer {judge.get('api_key', '')}"})
-    except httpx.TimeoutException:
-        raise JudgeError(f"the judge did not answer within {int(timeout)} s")
-    except httpx.HTTPError as e:
-        raise JudgeError(f"judge unreachable: {e}")
+    for attempt in (1, 2):
+        try:
+            async with httpx.AsyncClient(timeout=httpx.Timeout(timeout, connect=10)) as client:
+                r = await client.post(url, json=body, headers={"Authorization": f"Bearer {judge.get('api_key', '')}"})
+            break
+        except httpx.ConnectError as e:
+            # Connection refused before the request was sent (nothing paid): network hiccup, proxy, or a server
+            # with a wrong TLS certificate (seen once on Scaleway, 01/12/2026). Tried once more after 3 s.
+            if attempt == 2:
+                raise JudgeError(f"judge unreachable (tried twice): {e}")
+            await asyncio.sleep(3)
+        except httpx.TimeoutException:
+            raise JudgeError(f"the judge did not answer within {int(timeout)} s (timeout in config/judge.yaml)")
+        except httpx.HTTPError as e:
+            raise JudgeError(f"judge unreachable: {e}")
     if r.status_code >= 400:
         raise JudgeError(f"judge error HTTP {r.status_code}: {r.text[:300]}")
     try:
@@ -357,7 +367,7 @@ async def judge_run(db: DB, s: Settings, collector: UsageCollector, rid: int, ju
                 HARNESS_TASK + (HARNESS_PREVIOUS if previous else ""))
         else:
             text, t_in, t_out = await call_api(
-                judge, fill(spec["text_prompt"], prompts["context"], task, answer), cfg, s.request_timeout)
+                judge, fill(spec["text_prompt"], prompts["context"], task, answer), cfg, cfg["timeout"])
         try:
             parsed = parse_reply(text, spec["criteria"])
         except ValueError as e:

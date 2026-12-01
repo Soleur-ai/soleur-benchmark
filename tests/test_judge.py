@@ -327,3 +327,33 @@ def test_scores_keyed_by_criterion_number_are_mapped_back():
     assert p["issues"] == ["b: weak", "9: other"]
     p = J.parse_reply('{"scores": {"a": 2, "2": 5}}', crit)  # ids given: numbers ignored
     assert [x["score"] for x in p["scores"]] == [2, None, None]
+
+
+def test_judge_has_its_own_timeout_and_retries_a_failed_connection(env, monkeypatch):
+    """A refused connection (nothing sent, nothing paid) is tried once more; a timeout is not retried."""
+    import httpx
+    assert J.load_judges(env["s"])["timeout"] == 900  # not REQUEST_TIMEOUT (10 s in this test)
+    tries = []
+
+    class Client:
+        def __init__(self, **kw): pass
+        async def __aenter__(self): return self
+        async def __aexit__(self, *a): pass
+        async def post(self, url, **kw):
+            tries.append(url)
+            if len(tries) == 1:
+                raise httpx.ConnectError("certificate verify failed: Hostname mismatch")
+            return httpx.Response(200, json={"choices": [{"message": {"content": "{}"}}], "usage": {}})
+
+    async def no_wait(s): pass
+    monkeypatch.setattr(J.httpx, "AsyncClient", Client)
+    monkeypatch.setattr(J.asyncio, "sleep", no_wait)
+    judge = {"id": "j", "base_url": "http://x/v1"}
+    text, _, _ = asyncio.run(J.call_api(judge, "p", {"temperature": 0, "max_tokens": 10}, 5))
+    assert text == "{}" and len(tries) == 2
+    tries.clear(); tries.append("first call fails again")  # every call now fails to connect
+    async def always_down(self, url, **kw):
+        raise httpx.ConnectError("down")
+    Client.post = always_down
+    with pytest.raises(J.JudgeError, match="tried twice"):
+        asyncio.run(J.call_api(judge, "p", {"temperature": 0, "max_tokens": 10}, 5))
