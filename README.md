@@ -104,6 +104,10 @@ bouton **Récupérer les résultats des autres** (fait aussi au démarrage de l'
   « Vérifier à nouveau ». Une campagne arrêtée n'est pas envoyée, sauf avec le bouton **Partager**.
 - **À chaque lancement**, l'app récupère les derniers résultats de l'équipe (date affichée dans l'onglet), puis
   de nouveau à l'ouverture de l'onglet si la dernière récupération date de plus de 5 minutes.
+- **AI judge grades are shared too.** A campaign launched with an AI judge is graded first, then shared: each answer
+  of the file carries its grades (verdict, score /5 per criterion, the judge's reasons). History > Answers shows them
+  for your campaigns and the team's. An answer graded later from its window pushes the same file again. Failed grades
+  stay on the PC. A campaign without a judge only has the automatic format checks (no quality grade).
 - Copie locale de la branche : `data/partage/` (git worktree). Nom du PC : `PC_NAME=salle-B-4060 ./start.sh`
   (par défaut, un nom anonyme et stable `pc-xxxxxx`, calculé à partir du nom réseau, qui n'est jamais publié).
   Désactiver : `AUTO_SHARE=0 ./start.sh`.

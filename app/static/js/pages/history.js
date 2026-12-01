@@ -19,7 +19,7 @@ import {
   segValue,
   staleBadge,
 } from "../core.js";
-import { loadCampaigns } from "./campaigns.js";
+import { JUDGE_VERDICT, judgmentView, loadCampaigns } from "./campaigns.js";
 import { staleTag } from "./compare.js";
 import { answer, filesView } from "../render.js";
 import { toast } from "../ui/toast.js";
@@ -396,6 +396,7 @@ function renderResponses(rs) {
       `${esc(r.harness)}${r.repetition > 1 ? " · try " + esc(r.repetition) : ""}</span>` +
       `${staleTag({ stale: r.status === "success" && r.harness !== "direct" && r.tokens_estimated })}` +
       `${pill(r.status)}<span>${ok}</span>` +
+      judgePill(r.judgments) +
       `<span class="meta">` +
       `${r.latency_s != null ? f(r.latency_s, 1) + " s · " : ""}${r.tokens_out != null ? esc(r.tokens_out) + " tokens" : ""}${r.finish_reason === "length" ? " · cut off (context too small)" : ""}` +
       `</span></summary>` +
@@ -405,11 +406,41 @@ function renderResponses(rs) {
           `${r.checks.map(k => `<li>${k.ok == null ? "•" : k.ok ? "✔" : "✘"} ${esc(cname(k.name))} — ${esc(k.detail)}</li>`).join("")}` +
           `</ul>`
         : "") +
+      judgeSection(r.judgments) +
       answer(r.response) +
       filesView(r.files) +
       `</details>`;
   }
-  $("#resp-list").innerHTML = html || '<div class="empty"><p>No run in this campaign.</p></div>';
+  $("#resp-list").innerHTML =
+    judgeSummary(rs) + (html || '<div class="empty"><p>No run in this campaign.</p></div>');
+}
+
+// AI judge grades saved with the answers (and shared with the team, app/judge.py shared_judgments).
+// The latest grade is shown in the summary line; every grade (one per judge) is in the answer.
+function judgePill(js) {
+  const g = (js || [])[0];
+  if (!g) return "";
+  return ` <span class="pill ${JUDGE_VERDICT[g.verdict] || ""}" title="AI judge verdict (${esc(g.judge_label)})">judge: ${esc(g.verdict)}</span>`;
+}
+function judgeSection(js) {
+  return js && js.length ? `<div class="judge-shared"><h3>AI judge</h3>${js.map(judgmentView).join("")}</div>` : "";
+}
+function judgeSummary(rs) {
+  const n = {};
+  let judged = 0;
+  for (const r of rs) {
+    const g = (r.judgments || [])[0];
+    if (g) {
+      judged++;
+      n[g.verdict] = (n[g.verdict] || 0) + 1;
+    }
+  }
+  if (!judged) return '<p class="mut judge-summary">Not graded by an AI judge: only the automatic format checks are shown.</p>';
+  return (
+    `<p class="mut judge-summary">AI judge: ${judged} / ${rs.length} answer(s) graded · ` +
+    ["pass", "partial", "fail", "n/a"].filter(k => n[k]).map(k => `${esc(k)} ${n[k]}`).join(" · ") +
+    "</p>"
+  );
 }
 // Delete button of a campaign of this PC (also used by the Campaigns tab).
 export function bindDeleteCampaign(scope) {

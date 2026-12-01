@@ -5,6 +5,9 @@ import json
 
 from fastapi import APIRouter
 
+from ..judge import clean_shared_judgments, criteria_version
+from ..state import settings
+
 router = APIRouter()
 
 
@@ -54,4 +57,5 @@ def clean_run(r: dict) -> dict:
     if not isinstance(out.get("checks"), list):
         out["checks"] = []
     out["files"] = parse_files(out.get("files"))
+    out["judgments"] = clean_shared_judgments(out.get("judgments"), criteria_version(settings))
     return out

@@ -283,3 +283,36 @@ def test_chained_prompt_judged_with_the_task_sent_and_the_previous_step(env, mon
 def test_long_chained_task_cut():
     assert J.task_text("short") == "short"
     assert "task cut" in J.task_text("x" * (J.MAX_ANSWER_CHARS + 1))
+
+
+def test_grades_shared_with_the_team_and_cleaned_when_read_back(env):
+    """A judged campaign is shared with its grades (good ones only); a file from another PC is untrusted."""
+    rid = env["run"]()
+    assert env["c"].post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"}).status_code == 200
+    REPLY["text"] = "not json"
+    env["c"].post(f"/api/runs/{rid}/judge", json={"judge": "deepseek-v4.1-flash-1017"})  # failed grade: stays here
+    shared = J.shared_judgments(env["db"], env["s"], rid)
+    assert [g["judge"] for g in shared] == ["glm-5.3"] and shared[0]["verdict"] == "fail"
+    assert {s["id"]: s["score"] for s in shared[0]["scores"]}["language_quality"] == 2
+    assert "current" not in shared[0] and "error" not in shared[0]
+
+    back = J.clean_shared_judgments(json.loads(json.dumps(shared)), J.criteria_version(env["s"]))
+    assert back[0]["current"] and back[0]["scores"] == shared[0]["scores"] and back[0]["error"] is None
+    evil = [{"verdict": "<script>", "scores": []}, "x",
+            {"verdict": "pass", "judge": 5, "scores": [{"id": "a", "score": 9}, "x"], "issues": "no", "cost_usd": "1",
+             "mode": "<b>", "criteria_version": "old"}]
+    g, = J.clean_shared_judgments(evil, J.criteria_version(env["s"]))
+    assert g["judge"] == "5" and g["scores"] == [{"id": "a", "label": "a", "score": None}] and g["issues"] == []
+    assert g["cost_usd"] is None and g["mode"] == "api" and not g["current"]
+    assert J.clean_shared_judgments("garbage", None) == []
+
+
+def test_grading_an_answer_later_calls_the_reshare_hook(env):
+    seen = []
+    app = FastAPI()
+    app.include_router(J.make_router(env["db"], env["s"], UsageCollector(), seen.append))
+    rid = env["run"]()
+    with TestClient(app) as c:
+        assert c.post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"}).status_code == 200
+        assert c.post(f"/api/runs/{env['run'](status='error')}/judge", json={"judge": "glm-5.3"}).status_code == 409
+    assert seen == [1]  # only a successful grade triggers a new push

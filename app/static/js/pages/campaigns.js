@@ -323,7 +323,7 @@ export function renderLive() {
       : "") +
     `</div>`;
 }
-const JUDGE_VERDICT = { pass: "s-success", partial: "s-running", fail: "s-error", error: "s-error" };
+export const JUDGE_VERDICT = { pass: "s-success", partial: "s-running", fail: "s-error", error: "s-error" };
 // Runs of a campaign (drawer). A column empty for every run (no GPU data, no cost, single repetition…) is hidden,
 // so the table usually fits the drawer without horizontal scrolling.
 const nil = v => v == null || v === "";
@@ -482,7 +482,7 @@ async function judgeBox(rid, msg) {
     judgeBox(rid, m);
   };
 }
-function judgmentView(g) {
+export function judgmentView(g) {
   // Everything here comes from a model or from the database: always escaped.
   const reasons = {},
     other = [];

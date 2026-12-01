@@ -9,7 +9,7 @@
 - A judge never grades an answer written by itself or by a model of its own family (self-preference bias).
 - The judge does not know which model wrote the answer (blind grading).
 - One grade per (answer, judge): judging again replaces it, so both judges can be compared on the same answers.
-  Grades stay on this PC (not shared with the team).
+  Good grades are shared with the team inside the campaign file (shared_judgments, app/main.py _share_payload).
 """
 from __future__ import annotations
 
@@ -382,12 +382,51 @@ async def judge_campaign(db: DB, s: Settings, collector: UsageCollector, cid: in
     progress["current"] = None
 
 
+# ---------- Sharing with the team ----------
+VERDICTS = ("pass", "partial", "fail", "n/a")
+
+
+def shared_judgments(db: DB, s: Settings, rid: int) -> list[dict]:
+    """The good grades of one answer, written into the shared campaign file (app/main.py _share_payload) so that the
+    other members see them. Failed grades stay on this PC."""
+    lab = {j["id"]: j.get("label", j["id"]) for j in load_judges(s)["judges"]}
+    rows = db.query("SELECT * FROM judgments WHERE run_id=? AND error IS NULL ORDER BY created_at DESC", (rid,))
+    return [{k: v for k, v in _out(r, lab.get(r["judge"], r["judge"]), None).items() if k not in ("current", "error")}
+            for r in rows]
+
+
+def _num(v):
+    return v if isinstance(v, (int, float)) and not isinstance(v, bool) and v == v else None
+
+
+def clean_shared_judgments(raw, current_version: str | None) -> list[dict]:
+    """Grades read from a file pushed by another PC: untrusted, so every field is forced to the expected type."""
+    out = []
+    for g in raw if isinstance(raw, list) else []:
+        if not isinstance(g, dict) or g.get("verdict") not in VERDICTS:
+            continue
+        scores = [{"id": str(x.get("id", ""))[:80], "label": str(x.get("label") or x.get("id", ""))[:200],
+                   "score": _score(x.get("score"))}
+                  for x in (g.get("scores") if isinstance(g.get("scores"), list) else []) if isinstance(x, dict)][:50]
+        issues = [str(i)[:500] for i in (g.get("issues") if isinstance(g.get("issues"), list) else [])][:50]
+        cv = g.get("criteria_version") if isinstance(g.get("criteria_version"), str) else None
+        out.append({"judge": str(g.get("judge") or "?")[:80], "judge_label": str(g.get("judge_label") or g.get("judge") or "?")[:200],
+                    "mode": "harness" if g.get("mode") == "harness" else "api", "criteria_version": cv,
+                    "current": cv is not None and cv == current_version, "created_at": str(g.get("created_at") or "")[:40],
+                    "verdict": g["verdict"], "error": None, "scores": scores, "issues": issues,
+                    "answer_cut": bool(g.get("answer_cut")),
+                    **{k: _num(g.get(k)) for k in ("tokens_in", "tokens_out", "cost_usd", "latency_s")}})
+    return out
+
+
 # ---------- API ----------
 class JudgeIn(BaseModel):
     judge: str
 
 
-def make_router(db: DB, s: Settings, collector: UsageCollector) -> APIRouter:
+def make_router(db: DB, s: Settings, collector: UsageCollector, on_judged=None) -> APIRouter:
+    """on_judged(campaign_id): called after an answer is graded from its window (app/main.py shares the campaign
+    again, so the team also sees grades given after the campaign)."""
     router = APIRouter()
 
     def labels() -> dict[str, str]:
@@ -417,9 +456,12 @@ def make_router(db: DB, s: Settings, collector: UsageCollector) -> APIRouter:
     @router.post("/api/runs/{rid}/judge")
     async def judge_one(rid: int, body: JudgeIn):
         try:
-            return await judge_run(db, s, collector, rid, body.judge)
+            out = await judge_run(db, s, collector, rid, body.judge)
         except JudgeError as e:
             raise HTTPException(e.status, str(e))
+        if on_judged:
+            on_judged(load_run(db, rid)["campaign_id"])
+        return out
 
     @router.get("/api/campaigns/{cid}/judgments")
     def campaign_judgments(cid: int):

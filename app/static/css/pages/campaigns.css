@@ -28,3 +28,8 @@
 .campaigns #detail{width:min(1120px,100vw)}
 .drawer #druns td,.drawer #druns th{padding:9px 10px}
 .drawer #druns td:first-child{font:400 12px var(--mono);color:var(--text-3)}
+
+/* AI judge grades shown with the answers in History (own and team campaigns) */
+.judge-shared { margin-top: var(--space-3); }
+.judge-shared h3 { margin: 0 0 4px; font-size: 14px; }
+.judge-summary { margin: 0 0 var(--space-3); }
