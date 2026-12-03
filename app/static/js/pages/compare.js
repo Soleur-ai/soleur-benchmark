@@ -835,9 +835,4 @@ export function initCompare() {
   $("#s-md").onclick = exportMd;
   $("#s-csv").onclick = exportCsv;
   $$(".subnav [data-sub]").forEach(b => (b.onclick = () => showSub(b.dataset.sub)));
-
-  $("#bt-prompt").onchange = () =>
-    $$("#bt tr[data-p]").forEach(r =>
-      r.classList.toggle("hide", !!$("#bt-prompt").value && r.dataset.p !== $("#bt-prompt").value)
-    );
 }

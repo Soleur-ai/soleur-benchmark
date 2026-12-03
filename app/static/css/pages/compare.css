@@ -39,11 +39,6 @@ button.vrev:focus-visible{outline:2px solid var(--text-2);outline-offset:2px}
 .hm.r{background:color-mix(in srgb,var(--danger) 15%,transparent);color:var(--danger)}
 .hm.u{color:var(--text-2)}.hm.x{color:var(--border-strong)}
 .hm.sw{display:inline-block;min-width:0;padding:0 6px;border-radius:4px}
-.bt tr.best td{background:color-mix(in srgb,var(--success) 14%,transparent)}.bt td{vertical-align:top}
-.bt td:first-child{font-family:var(--font);color:var(--text-strong);font-size:13px;white-space:normal;min-width:120px}
-/* Campaign reports: detailed table (prompt x model x result) */
-.bt td:nth-child(4){white-space:normal;min-width:280px}.bt td:nth-child(5){white-space:normal;min-width:200px}
-.bt td:nth-child(8){white-space:normal;min-width:110px}.bt td.over{color:var(--danger)}
 .rng{display:block;font-size:11px;color:var(--text-2)}.few{color:var(--border-field)}
 .wlab{display:inline-flex;align-items:center;gap:6px;font-size:13px}.wlab input{padding:0;width:110px;accent-color:var(--accent-text)}
 .duel{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
