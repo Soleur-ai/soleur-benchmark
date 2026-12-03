@@ -231,6 +231,10 @@ def parse_reply(text: str, criteria: list[dict]) -> dict:
 
 
 # ---------- Calling the judge ----------
+# Wait before the second try after a refused connection (set to 0 by the tests).
+RETRY_DELAY_S = 3
+
+
 async def call_api(judge: dict, prompt: str, cfg: dict, timeout: float) -> tuple[str, int | None, int | None]:
     """One streamed call to the judge (OpenAI-compatible API). Returns (text, tokens in, tokens out).
     Streamed because Scaleway's gateway cuts a long silent request (HTTP 500 / 502 after ~2-3 minutes of hidden
@@ -267,7 +271,7 @@ async def call_api(judge: dict, prompt: str, cfg: dict, timeout: float) -> tuple
             # with a wrong TLS certificate (seen once on Scaleway, 01/12/2026). Tried once more after 3 s.
             if attempt == 2:
                 raise JudgeError(f"judge unreachable (tried twice): {e}")
-            await asyncio.sleep(3)
+            await asyncio.sleep(RETRY_DELAY_S)
         except httpx.TimeoutException:
             raise JudgeError(f"the judge did not answer within {int(timeout)} s (timeout in config/judge.yaml)")
         except httpx.HTTPError as e:

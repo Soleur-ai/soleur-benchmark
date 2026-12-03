@@ -351,9 +351,9 @@ def test_judge_has_its_own_timeout_and_retries_a_failed_connection(env, monkeypa
         return real(self, method, url, **kw)
 
     monkeypatch.setattr(httpx.AsyncClient, "stream", flaky)
-    async def no_wait(seconds):
-        pass
-    monkeypatch.setattr(J.asyncio, "sleep", no_wait)
+    # Only the judge's wait is removed: patching asyncio.sleep itself would also freeze the fake server's
+    # event loop (same process, another thread), and the call would time out.
+    monkeypatch.setattr(J, "RETRY_DELAY_S", 0)
     judge = J.get_judge(env["s"], "glm-5.3")
     text, t_in, t_out = asyncio.run(J.call_api(judge, "p", {"temperature": 0, "max_tokens": 10}, 5))
     assert len(tries) == 2 and "scores" in text and (t_in, t_out) == (1000, 200)
