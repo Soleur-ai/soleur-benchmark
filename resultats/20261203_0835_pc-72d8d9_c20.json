@@ -1,0 +1,149 @@
+{
+ "format": 1,
+ "pc": "pc-72d8d9",
+ "author": "Clem-IUT",
+ "app_commit": "2f3d702",
+ "machine": {
+  "cpu": "AMD Ryzen 5 7535HS with Radeon Graphics",
+  "cores": 12,
+  "ram_gb": 14.9,
+  "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "vram_mb": 4096,
+  "os": "Linux 7.0.0-43-generic",
+  "ollama": "0.35.0"
+ },
+ "campaign": {
+  "id": 20,
+  "name": "Test juge",
+  "created_at": "2026-12-03T08:34:43+00:00",
+  "finished_at": "2026-12-03T08:35:46+00:00",
+  "status": "done",
+  "prompts_version": "c509da1bf681",
+  "config": {
+   "models": [
+    "ministral-3:3b"
+   ],
+   "harnesses": [
+    "direct"
+   ],
+   "prompts": [
+    "mkt-email-subjects",
+    "support-ticket"
+   ],
+   "repetitions": 1,
+   "temperature": 0.7,
+   "timeout": 300.0,
+   "harness_timeout": 1200.0,
+   "retries": 1,
+   "num_ctx": null,
+   "num_thread": null,
+   "judge": "deepseek-v4.1-flash-1017"
+  }
+ },
+ "runs": [
+  {
+   "id": 51,
+   "model": "ministral-3:3b",
+   "harness": "direct",
+   "prompt_id": "mkt-email-subjects",
+   "domain": "marketing",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-03T08:34:45+00:00",
+   "ended_at": "2026-12-03T08:35:26+00:00",
+   "latency_s": 11.129116027999771,
+   "ttft_s": 2.755176140000003,
+   "tokens_in": 1016,
+   "tokens_out": 74,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "[\n  \"Would your pet’s health feel less stressful with a quick online chat?\",\n  \"How often do you worry about a quiet evening when your pet isn’t feeling well?\",\n  \"Did you know regular check-ups can help catch early signs of illness?\"\n]\n*(Assumption: Angles are distinct, all under 50 characters, excluding spaces.)*",
+   "error": null,
+   "passed": 0,
+   "tokens_per_s": 8.8,
+   "finish_reason": "stop",
+   "vram_mb": 1850,
+   "gpu_pct": 48,
+   "num_ctx": 8192,
+   "llm_calls": null,
+   "cpu_pct": 47.4,
+   "gpu_util_pct": 20.8,
+   "vram_peak_mb": 2737,
+   "ram_model_mb": 1988,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "3 éléments (attendu 3)"
+    },
+    {
+     "name": "item_max_chars",
+     "ok": false,
+     "detail": "longueurs [69, 78, 69] (max 50)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": []
+  },
+  {
+   "id": 52,
+   "model": "ministral-3:3b",
+   "harness": "direct",
+   "prompt_id": "support-ticket",
+   "domain": "support",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-03T08:35:26+00:00",
+   "ended_at": "2026-12-03T08:35:42+00:00",
+   "latency_s": 14.926105490999817,
+   "ttft_s": 1.1206517559999156,
+   "tokens_in": 1099,
+   "tokens_out": 132,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "Hello Dr Martin,\n\nWe sincerely apologize for the double subscription charge of €59 this month. **The error occurred due to an unnoticed bug in the billing system, which has since been resolved.**\n\nYour refund of €59 has been processed and will be issued via Stripe within **5–10 business days**. Your clinic is no longer overcharged, and the bug has been fully addressed.\n\nWe appreciate your patience and trust. For any follow-up, please contact us directly at [support@doctoanimo.fr](mailto:support@doctoanimo.fr).\n\n**The DoctoAnimo Support Team**",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": 9.6,
+   "finish_reason": "stop",
+   "vram_mb": 1850,
+   "gpu_pct": 48,
+   "num_ctx": 8192,
+   "llm_calls": null,
+   "cpu_pct": 57.7,
+   "gpu_util_pct": 62.7,
+   "vram_peak_mb": 2737,
+   "ram_model_mb": 1988,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "81 mots (max 150)"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 5\\s*(to|-|–)\\s*10\\s*(business\\s+|working\\s+)?days"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": []
+  }
+ ],
+ "failures": []
+}
