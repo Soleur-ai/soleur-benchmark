@@ -338,3 +338,5 @@ sur Internet ; pour partager entre membres, passer par un VPN (ex. Tailscale) av
 
 `python -m pytest -q` (ou `./test.sh`) : validateurs, agrégats, campagne de bout en bout contre un faux serveur de modèles
 (API OpenAI et API native Ollama), isolation des erreurs, exports, reproductibilité.
+
+<!-- temporary CLA verification PR - close without merging -->
