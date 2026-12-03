@@ -58,3 +58,11 @@ HTML, CSS and JavaScript are read on every page load.
   `data/ollama.pid`) or `./start.sh stop`.
 - A harness run with no call through the proxy is refused: if it answered anyway, it used another model.
 - The CI Docker image has no `git`: tests must not call git directly.
+
+## Contributor License Agreement (CLA)
+
+Before your first pull request can be merged, you must sign the [Individual Contributor License Agreement](https://soleur.ai/legal/individual-cla/) (v1.1). The CLA bot will prompt you automatically on your first PR.
+
+- **How it works:** Comment `I have read the CLA Document and I hereby sign the CLA` on your first PR. You sign once for the entire `Soleur-ai` organization.
+- **Employer / university ownership:** If your employer or academic institution has IP rights over your contributions, email <legal@jikigai.com> before signing so we can coordinate a [Corporate CLA](https://soleur.ai/legal/corporate-cla/) or written clearance.
+- **Clean-title check:** Contribute original work (or properly declared compatible third-party code) on your own time/equipment (or with cleared authorization), with no confidential or proprietary code from any current or former employer or *alternance* host.
