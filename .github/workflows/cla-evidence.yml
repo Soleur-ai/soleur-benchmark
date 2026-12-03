@@ -1,0 +1,28 @@
+name: cla-evidence
+
+# Thin caller delegating to Soleur-ai/.github reusable CLA evidence sidecar.
+# SECURITY: Uses pull_request_target; never checks out PR code.
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+  issue_comment:
+    types: [created, edited, deleted]
+
+permissions:
+  contents: read
+  pull-requests: write
+  statuses: write
+
+concurrency:
+  group: cla-evidence-${{ github.event.pull_request.number || github.event.issue.number }}-${{ github.event.pull_request.head.sha || 'comment' }}
+  cancel-in-progress: false
+
+jobs:
+  cla-evidence:
+    if: |
+      (github.event_name == 'pull_request_target') ||
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request)
+    uses: Soleur-ai/.github/.github/workflows/cla-evidence-reusable.yml@main
+    secrets:
+      DOPPLER_TOKEN_CLA: ${{ secrets.DOPPLER_TOKEN_CLA }}
