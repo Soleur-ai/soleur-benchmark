@@ -558,7 +558,7 @@ def test_delete_running_campaign_refused(client):
 def test_share_all_disabled_in_tests(client):
     # AUTO_SHARE=0 dans les tests : le bouton « tout partager » refuse proprement, sans toucher à git.
     r = client.post("/api/team/share-all")
-    assert r.status_code == 400 and "désactivé" in r.json()["detail"]
+    assert r.status_code == 400 and "disabled" in r.json()["detail"]
 
 
 def test_health_reports_versions(client):

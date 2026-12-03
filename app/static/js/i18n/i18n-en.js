@@ -834,8 +834,6 @@ window.I18N_EN = {
   "git n'est pas installé": "git is not installed",
   "git {0} : délai dépassé (pas de connexion ?)": "git {0}: timeout (no connection?)",
   "git {0} : ": "git {0}: ",
-  "partage désactivé (AUTO_SHARE=0)": "sharing disabled (AUTO_SHARE=0)",
-  "pas de dépôt git ici (mode conteneur ou dossier copié sans .git)": "no git repository here (container mode or folder copied without .git)",
   "Compte GitHub utilisé sur ce PC : {0}. Si ce n'est pas le bon : gh auth logout puis {1}.": "GitHub account used on this PC: {0}. If it is not the right one: gh auth logout then {1}."
 }
 };

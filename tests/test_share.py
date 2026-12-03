@@ -66,8 +66,8 @@ def test_push_failure_is_reported(two_pcs, tmp_path):
 
 
 def test_disabled_or_no_repo(tmp_path):
-    assert "désactivé" in Share(tmp_path, tmp_path / "w", enabled=False).available()
-    assert "pas de dépôt git" in Share(tmp_path, tmp_path / "w").available()
+    assert "disabled" in Share(tmp_path, tmp_path / "w", enabled=False).available()
+    assert "no git repository" in Share(tmp_path, tmp_path / "w").available()
 
 
 def test_classify_git_errors():

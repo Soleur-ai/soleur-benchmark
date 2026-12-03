@@ -112,9 +112,9 @@ class Share:
     def available(self) -> str | None:
         """None si le partage peut marcher, sinon la raison (une phrase)."""
         if not self.enabled:
-            return "partage désactivé (AUTO_SHARE=0)"
+            return "sharing disabled (AUTO_SHARE=0)"
         if self.repo is None or not (self.repo / ".git").exists():
-            return "pas de dépôt git ici (mode conteneur ou dossier copié sans .git)"
+            return "no git repository here (container mode or folder copied without .git)"
         return None
 
     def _remote_has_branch(self) -> bool:
