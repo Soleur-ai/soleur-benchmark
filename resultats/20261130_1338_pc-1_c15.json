@@ -1,0 +1,245 @@
+{
+ "format": 1,
+ "pc": "pc-1",
+ "author": "auteur-1",
+ "app_commit": "3b3a483",
+ "machine": {
+  "cpu": "AMD Ryzen 5 7535HS with Radeon Graphics",
+  "cores": 12,
+  "ram_gb": 14.9,
+  "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "vram_mb": 4096,
+  "os": "Linux 7.0.0-43-generic",
+  "ollama": "0.35.0"
+ },
+ "campaign": {
+  "id": 15,
+  "name": "Quick test",
+  "created_at": "2026-11-30T13:38:19+00:00",
+  "finished_at": "2026-11-30T13:38:44+00:00",
+  "status": "done",
+  "prompts_version": "5501b027420a",
+  "config": {
+   "models": [
+    "ministral-3:3b",
+    "mistral-small-3.2-24b-instruct-2506"
+   ],
+   "harnesses": [
+    "direct"
+   ],
+   "prompts": [
+    "mkt-email-subjects",
+    "support-ticket"
+   ],
+   "repetitions": 1,
+   "temperature": 0.7,
+   "timeout": 300.0,
+   "harness_timeout": 1200.0,
+   "retries": 1,
+   "num_ctx": null,
+   "num_thread": null,
+   "judge": null
+  }
+ },
+ "runs": [
+  {
+   "id": 39,
+   "model": "ministral-3:3b",
+   "harness": "direct",
+   "prompt_id": "mkt-email-subjects",
+   "domain": "marketing",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-11-30T13:38:19+00:00",
+   "ended_at": "2026-11-30T13:38:28+00:00",
+   "latency_s": 3.443599838999944,
+   "ttft_s": 0.6239951859997745,
+   "tokens_in": 840,
+   "tokens_out": 70,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "[\n  \"⚡ Your pet needs urgent care – Book now!\",\n  \"Lost vet appointment? Here’s your quick return: 🐾\",\n  \"6 months too long—let’s reconnect: [Pet’s Name]\"\n]\n**Assumption: No pet names or last names are available to personalize the subject lines further.**",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": 24.8,
+   "finish_reason": "stop",
+   "vram_mb": 1850,
+   "gpu_pct": 48,
+   "num_ctx": 8192,
+   "llm_calls": null,
+   "cpu_pct": 30.3,
+   "gpu_util_pct": 25.4,
+   "vram_peak_mb": 2785,
+   "ram_model_mb": 1988,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "3 éléments (attendu 3)"
+    },
+    {
+     "name": "item_max_chars",
+     "ok": true,
+     "detail": "longueurs [40, 49, 47] (max 50)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   }
+  },
+  {
+   "id": 40,
+   "model": "ministral-3:3b",
+   "harness": "direct",
+   "prompt_id": "support-ticket",
+   "domain": "support",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-11-30T13:38:28+00:00",
+   "ended_at": "2026-11-30T13:38:36+00:00",
+   "latency_s": 8.103590613000051,
+   "ttft_s": 0.24389114899986453,
+   "tokens_in": 903,
+   "tokens_out": 187,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "**Subject:** Issue Resolved – Double Subscription Fee\n\nDear Dr. Martin,\n\nThank you for bringing this to our attention—we sincerely apologize for the oversight. Your subscription was indeed incorrectly billed twice this month due to a recent technical glitch, which we’ve since corrected.\n\nTo resolve this promptly, we’ve processed a full refund of **€118** via Stripe (€59 × 2). Your refund will be processed within **5–10 business days** as per Stripe’s standard timeline.\n\nWe’ve also implemented a new validation step to prevent future errors. If you notice any discrepancies later, please let us know immediately. We’re deeply sorry for the inconvenience and value Clinique des Lices as a partner.\n\nBest regards,\n**DoctoAnimo Support Team**\n\n*Assumption: Stripe refund processing time aligns with the stated 5–10 business days.*",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": 23.8,
+   "finish_reason": "stop",
+   "vram_mb": 1850,
+   "gpu_pct": 48,
+   "num_ctx": 8192,
+   "llm_calls": null,
+   "cpu_pct": 59.2,
+   "gpu_util_pct": 26.5,
+   "vram_peak_mb": 2785,
+   "ram_model_mb": 1988,
+   "checks": [
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "125 mots (max 150)"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 5\\s*(to|-|–)\\s*10\\s*(business\\s+|working\\s+)?days"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   }
+  },
+  {
+   "id": 41,
+   "model": "mistral-small-3.2-24b-instruct-2506",
+   "harness": "direct",
+   "prompt_id": "mkt-email-subjects",
+   "domain": "marketing",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-11-30T13:38:36+00:00",
+   "ended_at": "2026-11-30T13:38:40+00:00",
+   "latency_s": 4.249976890000653,
+   "ttft_s": 4.056701502000578,
+   "tokens_in": 839,
+   "tokens_out": 56,
+   "tokens_estimated": 0,
+   "cost_usd": 0.00016503000000000004,
+   "response": "```json\n[\n  \"Your pet's health matters - Book a teleconsultation today!\",\n  \"6 months since your last visit - Schedule a check-up now!\",\n  \"Don't wait until it's urgent - Book a teleconsultation today\"\n]\n```",
+   "error": null,
+   "passed": 0,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 11.5,
+   "gpu_util_pct": 5.0,
+   "vram_peak_mb": 2785,
+   "ram_model_mb": null,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "3 éléments (attendu 3)"
+    },
+    {
+     "name": "item_max_chars",
+     "ok": false,
+     "detail": "longueurs [58, 57, 60] (max 50)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   }
+  },
+  {
+   "id": 42,
+   "model": "mistral-small-3.2-24b-instruct-2506",
+   "harness": "direct",
+   "prompt_id": "support-ticket",
+   "domain": "support",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-11-30T13:38:40+00:00",
+   "ended_at": "2026-11-30T13:38:44+00:00",
+   "latency_s": 3.01727919699988,
+   "ttft_s": 1.8975321959997018,
+   "tokens_in": 902,
+   "tokens_out": 158,
+   "tokens_estimated": 0,
+   "cost_usd": 0.00021654,
+   "response": "Hello Dr. Martin,\n\nThank you for reaching out and we apologize for the inconvenience caused by the double charge this month. We have identified the bug responsible for this issue, and it has now been fixed to prevent any recurrence.\n\nWe have processed a refund for the duplicate charge via Stripe, which should be reflected in your account within 5 to 10 business days. We understand the importance of accurate billing and assure you that this was an isolated incident.\n\nYour satisfaction is very important to us, and we appreciate your understanding in this matter. If you have any further questions or concerns, please do not hesitate to contact us. We value your partnership with DoctoAnimo and look forward to continuing to support you and your clinic.\n\nBest regards,\nThe DoctoAnimo Team",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 8.9,
+   "gpu_util_pct": 4.7,
+   "vram_peak_mb": 2785,
+   "ram_model_mb": null,
+   "checks": [
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "132 mots (max 150)"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 5\\s*(to|-|–)\\s*10\\s*(business\\s+|working\\s+)?days"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   }
+  }
+ ],
+ "failures": []
+}

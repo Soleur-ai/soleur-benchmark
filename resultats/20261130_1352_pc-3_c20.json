@@ -1,0 +1,357 @@
+{
+ "format": 1,
+ "pc": "pc-3",
+ "author": "auteur-3",
+ "app_commit": "32d77b1",
+ "machine": {
+  "cpu": "13th Gen Intel(R) Core(TM) i5-1335U",
+  "cores": 12,
+  "ram_gb": 15.3,
+  "gpu": "Intel Corporation Raptor Lake-P [UHD Graphics] (rev 04)",
+  "vram_mb": null,
+  "os": "Linux 7.3.5-2-liquorix-amd64",
+  "ollama": "0.40.7"
+ },
+ "campaign": {
+  "id": 20,
+  "name": "Campagne 2026-11-30T13:41:21+00:00",
+  "created_at": "2026-11-30T13:41:21+00:00",
+  "finished_at": "2026-11-30T13:52:33+00:00",
+  "status": "done",
+  "prompts_version": "5501b027420a",
+  "config": {
+   "models": [
+    "mistral-medium-3.5-128b",
+    "qwen3.5-397b-a17b"
+   ],
+   "harnesses": [
+    "direct"
+   ],
+   "prompts": [
+    "ops-access"
+   ],
+   "repetitions": 3,
+   "temperature": 0.7,
+   "timeout": 300.0,
+   "harness_timeout": 1200.0,
+   "retries": 1,
+   "num_ctx": null,
+   "num_thread": null
+  }
+ },
+ "runs": [
+  {
+   "id": 77,
+   "model": "mistral-medium-3.5-128b",
+   "harness": "direct",
+   "prompt_id": "ops-access",
+   "domain": "operations",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-11-30T13:41:21+00:00",
+   "ended_at": "2026-11-30T13:41:38+00:00",
+   "latency_s": 16.471440245999474,
+   "ttft_s": 0.46057995400042273,
+   "tokens_in": 865,
+   "tokens_out": 678,
+   "tokens_estimated": 0,
+   "cost_usd": 0.00734759,
+   "response": "```json\n[\n    {\n        \"tool\": \"GitHub\",\n        \"access\": true,\n        \"rights_level\": \"write\",\n        \"justification\": \"Needs to push code to repositories, but not admin to avoid accidental/deletion or settings changes.\"\n    },\n    {\n        \"tool\": \"GitHub (DoctoAnimo organization)\",\n        \"access\": true,\n        \"rights_level\": \"member\",\n        \"justification\": \"Access to team repositories, but not owner/admin to limit permissions.\"\n    },\n    {\n        \"tool\": \"PostgreSQL (production)\",\n        \"access\": false,\n        \"rights_level\": \"none\",\n        \"justification\": \"No direct access to production database for security reasons.\"\n    },\n    {\n        \"tool\": \"PostgreSQL (staging)\",\n        \"access\": true,\n        \"rights_level\": \"read-write\",\n        \"justification\": \"Needs to test database interactions in staging environment.\"\n    },\n    {\n        \"tool\": \"Stripe (Dashboard)\",\n        \"access\": false,\n        \"rights_level\": \"none\",\n        \"justification\": \"No need for financial data access; handled by finance/CEO.\"\n    },\n    {\n        \"tool\": \"Stripe (API keys)\",\n        \"access\": true,\n        \"rights_level\": \"read-only (test mode)\",\n        \"justification\": \"May need to test payment integrations in sandbox mode.\"\n    },\n    {\n        \"tool\": \"AWS/Cloud Host (HDS-certified)\",\n        \"access\": false,\n        \"rights_level\": \"none\",\n        \"justification\": \"Production infrastructure is managed by CTO; no direct access for new devs.\"\n    },\n    {\n        \"tool\": \"Sentry/Error Tracking\",\n        \"access\": true,\n        \"rights_level\": \"read-write\",\n        \"justification\": \"Needs to monitor and resolve errors in the applications.\"\n    },\n    {\n        \"tool\": \"Slack/Team Communication\",\n        \"access\": true,\n        \"rights_level\": \"member\",\n        \"justification\": \"Full access to team channels for collaboration.\"\n    },\n    {\n        \"tool\": \"Figma/Design\",\n        \"access\": true,\n        \"rights_level\": \"view-only\",\n        \"justification\": \"Needs to reference designs but not modify them.\"\n    },\n    {\n        \"tool\": \"CI/CD Pipeline (GitHub Actions/CircleCI)\",\n        \"access\": true,\n        \"rights_level\": \"write\",\n        \"justification\": \"Needs to trigger and debug builds, but not admin to avoid pipeline misconfigurations.\"\n    },\n    {\n        \"tool\": \"Docker Hub/Container Registry\",\n        \"access\": true,\n        \"rights_level\": \"read-write\",\n        \"justification\": \"Needs to push/pull images for development and testing.\"\n    },\n    {\n        \"tool\": \"Jira/Project Management\",\n        \"access\": true,\n        \"rights_level\": \"member\",\n        \"justification\": \"Needs to view and update tickets, but not admin.\"\n    }\n]\n\nAssumption: The staging database is a separate instance from production, and the new developer does not require production DB access.\n```",
+   "error": null,
+   "passed": 0,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 3.1,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": false,
+     "detail": "pas un tableau JSON"
+    },
+    {
+     "name": "keys_exact",
+     "ok": false,
+     "detail": "pas un tableau d'objets"
+    },
+    {
+     "name": "bool_field",
+     "ok": false,
+     "detail": "pas un tableau d'objets"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   }
+  },
+  {
+   "id": 78,
+   "model": "mistral-medium-3.5-128b",
+   "harness": "direct",
+   "prompt_id": "ops-access",
+   "domain": "operations",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-11-30T13:41:38+00:00",
+   "ended_at": "2026-11-30T13:41:49+00:00",
+   "latency_s": 11.612963968000258,
+   "ttft_s": 0.49160522000056517,
+   "tokens_in": 865,
+   "tokens_out": 621,
+   "tokens_estimated": 0,
+   "cost_usd": 0.00685568,
+   "response": "```json\n[\n    {\n        \"tool\": \"GitHub\",\n        \"access\": true,\n        \"rights_level\": \"write\",\n        \"justification\": \"Needs to push code and create pull requests, but not admin to avoid accidental repo deletion or team management.\"\n    },\n    {\n        \"tool\": \"GitHub (DoctoAnimo organization)\",\n        \"access\": true,\n        \"rights_level\": \"member\",\n        \"justification\": \"Access to private repositories, but no admin rights.\"\n    },\n    {\n        \"tool\": \"PostgreSQL (production)\",\n        \"access\": true,\n        \"rights_level\": \"read-only\",\n        \"justification\": \"Debugging and data inspection, but no write access to avoid accidental data modification.\"\n    },\n    {\n        \"tool\": \"PostgreSQL (staging)\",\n        \"access\": true,\n        \"rights_level\": \"read-write\",\n        \"justification\": \"Needs to test database changes in a non-production environment.\"\n    },\n    {\n        \"tool\": \"Stripe (test mode)\",\n        \"access\": true,\n        \"rights_level\": \"view-only\",\n        \"justification\": \"Inspect payment flows and test data, but no changes to live settings or real transactions.\"\n    },\n    {\n        \"tool\": \"Stripe (live mode)\",\n        \"access\": false,\n        \"rights_level\": null,\n        \"justification\": \"No access to live payment data to minimize financial risk.\"\n    },\n    {\n        \"tool\": \"Cloud Host (HDS-certified)\",\n        \"access\": true,\n        \"rights_level\": \"viewer\",\n        \"justification\": \"Monitor infrastructure and logs, but no permission to modify or deploy.\"\n    },\n    {\n        \"tool\": \"Sentry (error tracking)\",\n        \"access\": true,\n        \"rights_level\": \"member\",\n        \"justification\": \"View and resolve errors, but no admin rights to manage projects or team settings.\"\n    },\n    {\n        \"tool\": \"Slack\",\n        \"access\": true,\n        \"rights_level\": \"member\",\n        \"justification\": \"Team communication, no admin rights needed.\"\n    },\n    {\n        \"tool\": \"Jira/Linear (project management)\",\n        \"access\": true,\n        \"rights_level\": \"member\",\n        \"justification\": \"Create and update tickets, but no project admin rights.\"\n    },\n    {\n        \"tool\": \"Docker Hub / Container Registry\",\n        \"access\": true,\n        \"rights_level\": \"read-write\",\n        \"justification\": \"Push and pull images for development and staging, but no admin to delete repositories.\"\n    },\n    {\n        \"tool\": \"CI/CD Pipeline (GitHub Actions / GitLab CI)\",\n        \"access\": true,\n        \"rights_level\": \"write\",\n        \"justification\": \"Trigger and monitor pipelines, but no admin to modify global workflows or secrets.\"\n    }\n]\n```",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 3.5,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "12 éléments"
+    },
+    {
+     "name": "keys_exact",
+     "ok": true,
+     "detail": "clés exactes"
+    },
+    {
+     "name": "bool_field",
+     "ok": true,
+     "detail": "« access » booléen JSON ok"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   }
+  },
+  {
+   "id": 79,
+   "model": "mistral-medium-3.5-128b",
+   "harness": "direct",
+   "prompt_id": "ops-access",
+   "domain": "operations",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-11-30T13:41:49+00:00",
+   "ended_at": "2026-11-30T13:42:01+00:00",
+   "latency_s": 11.742892415000824,
+   "ttft_s": 0.5643919890007965,
+   "tokens_in": 865,
+   "tokens_out": 510,
+   "tokens_estimated": 0,
+   "cost_usd": 0.00589775,
+   "response": "```json\n[\n    {\n        \"tool\": \"GitHub\",\n        \"access\": true,\n        \"rights_level\": \"read and write on DoctoAnimo repositories\",\n        \"justification\": \"Needs to contribute to the codebase.\"\n    },\n    {\n        \"tool\": \"PostgreSQL (production database)\",\n        \"access\": true,\n        \"rights_level\": \"read-only\",\n        \"justification\": \"Needs to debug and query data, but must not modify production data directly.\"\n    },\n    {\n        \"tool\": \"PostgreSQL (staging database)\",\n        \"access\": true,\n        \"rights_level\": \"read and write\",\n        \"justification\": \"Needs to test changes in a non-production environment.\"\n    },\n    {\n        \"tool\": \"Stripe\",\n        \"access\": false,\n        \"rights_level\": \"none\",\n        \"justification\": \"No need for a developer to access payment processing unless explicitly required.\"\n    },\n    {\n        \"tool\": \"Cloud Host (HDS-certified)\",\n        \"access\": true,\n        \"rights_level\": \"view and deploy (no billing/admin)\",\n        \"justification\": \"Needs to deploy and manage infrastructure, but not handle billing or sensitive admin tasks.\"\n    },\n    {\n        \"tool\": \"Sentry/Error Monitoring\",\n        \"access\": true,\n        \"rights_level\": \"read and write\",\n        \"justification\": \"Needs to monitor and resolve errors.\"\n    },\n    {\n        \"tool\": \"Slack/Team Communication\",\n        \"access\": true,\n        \"rights_level\": \"standard member\",\n        \"justification\": \"Needs to communicate with the team.\"\n    },\n    {\n        \"tool\": \"Jira/Linear/Project Management\",\n        \"access\": true,\n        \"rights_level\": \"standard user\",\n        \"justification\": \"Needs to track tasks and progress.\"\n    },\n    {\n        \"tool\": \"Docker Hub/Container Registry\",\n        \"access\": true,\n        \"rights_level\": \"read and write\",\n        \"justification\": \"Needs to push and pull container images.\"\n    },\n    {\n        \"tool\": \"CI/CD Pipeline (GitHub Actions, GitLab CI, etc.)\",\n        \"access\": true,\n        \"rights_level\": \"read and write\",\n        \"justification\": \"Needs to configure and manage deployment pipelines.\"\n    }\n]\n```",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 3.2,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "10 éléments"
+    },
+    {
+     "name": "keys_exact",
+     "ok": true,
+     "detail": "clés exactes"
+    },
+    {
+     "name": "bool_field",
+     "ok": true,
+     "detail": "« access » booléen JSON ok"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   }
+  },
+  {
+   "id": 80,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "ops-access",
+   "domain": "operations",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-11-30T13:42:01+00:00",
+   "ended_at": "2026-11-30T13:44:45+00:00",
+   "latency_s": 163.69672614199953,
+   "ttft_s": 137.65639005199955,
+   "tokens_in": 865,
+   "tokens_out": 4515,
+   "tokens_estimated": 0,
+   "cost_usd": 0.019288949999999996,
+   "response": "\n\n[\n  {\n    \"tool\": \"GitHub\",\n    \"access\": true,\n    \"rights_level\": \"Write\",\n    \"justification\": \"Allows code contribution and PR creation without admin rights to repository settings or branch protection rules.\"\n  },\n  {\n    \"tool\": \"PostgreSQL (Dev/Staging)\",\n    \"access\": true,\n    \"rights_level\": \"Read/Write\",\n    \"justification\": \"Full access needed for development and testing on non-production data without risking patient health records.\"\n  },\n  {\n    \"tool\": \"PostgreSQL (Production)\",\n    \"access\": true,\n    \"rights_level\": \"Read-Only\",\n    \"justification\": \"HDS compliance requires minimal privilege; read-only allows debugging without risk of data alteration or deletion.\"\n  },\n  {\n    \"tool\": \"Stripe\",\n    \"access\": true,\n    \"rights_level\": \"Test Mode Full / Live Mode Read-Only\",\n    \"justification\": \"Developers need full control in test mode for integration, but only visibility in live mode to protect financial data.\"\n  },\n  {\n    \"tool\": \"Cloud Host (HDS)\",\n    \"access\": true,\n    \"rights_level\": \"Write (Dev) / Read-Only (Prod)\",\n    \"justification\": \"Prevents accidental modification of production infrastructure hosting sensitive health data while allowing dev deployment.\"\n  },\n  {\n    \"tool\": \"Video Infrastructure\",\n    \"access\": true,\n    \"rights_level\": \"API Key (Dev Environment)\",\n    \"justification\": \"Access limited to development keys to prevent unauthorized use of billed video minutes or exposure of live streams.\"\n  },\n  {\n    \"tool\": \"Project Management\",\n    \"access\": true,\n    \"rights_level\": \"Member\",\n    \"justification\": \"Allows task management and roadmap visibility without administrative rights to project settings or billing.\"\n  },\n  {\n    \"tool\": \"Team Communication\",\n    \"access\": true,\n    \"rights_level\": \"Member\",\n    \"justification\": \"Standard access for collaboration channels without admin rights to workspace configuration or data export.\"\n  },\n  {\n    \"tool\": \"Monitoring/Logging\",\n    \"access\": true,\n    \"rights_level\": \"Read-Only\",\n    \"justification\": \"Enables error tracking and performance monitoring without allowing deletion of logs or modification of alert rules.\"\n  },\n  {\n    \"tool\": \"CI/CD Pipeline\",\n    \"access\": true,\n    \"rights_level\": \"Trigger Builds / View Logs\",\n    \"justification\": \"Allows deployment triggering and log inspection without access to modify pipeline secrets or production deployment gates.\"\n  }\n]\nAssumption: A separate Dev/Staging environment exists alongside Production to enforce environment-specific access controls.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 3.3,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "10 éléments"
+    },
+    {
+     "name": "keys_exact",
+     "ok": true,
+     "detail": "clés exactes"
+    },
+    {
+     "name": "bool_field",
+     "ok": true,
+     "detail": "« access » booléen JSON ok"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   }
+  },
+  {
+   "id": 81,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "ops-access",
+   "domain": "operations",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-11-30T13:44:45+00:00",
+   "ended_at": "2026-11-30T13:48:00+00:00",
+   "latency_s": 195.0829720239999,
+   "ttft_s": 161.1557964399999,
+   "tokens_in": 865,
+   "tokens_out": 4252,
+   "tokens_estimated": 0,
+   "cost_usd": 0.01820013,
+   "response": "\n\n[\n  {\n    \"tool\": \"GitHub\",\n    \"access\": true,\n    \"rights_level\": \"Read/Write on feature branches, Protected on main\",\n    \"justification\": \"Develop code without allowing direct merges to production branch to ensure code review.\"\n  },\n  {\n    \"tool\": \"HDS Cloud Host\",\n    \"access\": true,\n    \"rights_level\": \"Read/Write on Staging, Read-Only on Production\",\n    \"justification\": \"HDS compliance requires strict access control; developer needs staging deployment but not direct prod infrastructure changes.\"\n  },\n  {\n    \"tool\": \"PostgreSQL\",\n    \"access\": true,\n    \"rights_level\": \"Read/Write on Dev DB, Read-Only on Prod DB\",\n    \"justification\": \"Protect patient health data; direct writes to production database are forbidden for developers.\"\n  },\n  {\n    \"tool\": \"Stripe\",\n    \"access\": true,\n    \"rights_level\": \"Read-Only\",\n    \"justification\": \"Allow debugging of payment webhooks and transactions without access to financial settings or payouts.\"\n  },\n  {\n    \"tool\": \"Video Infrastructure\",\n    \"access\": true,\n    \"rights_level\": \"API Key Access (Development)\",\n    \"justification\": \"Enable teleconsultation features in testing environments; production keys managed via secrets manager.\"\n  },\n  {\n    \"tool\": \"CI/CD Pipeline\",\n    \"access\": true,\n    \"rights_level\": \"Trigger Build, No Production Deploy\",\n    \"justification\": \"Automate testing and staging deployment; production release requires senior partner approval.\"\n  },\n  {\n    \"tool\": \"Monitoring & Logging\",\n    \"access\": true,\n    \"rights_level\": \"Read-Only\",\n    \"justification\": \"Debug errors and performance without ability to delete logs or access unmasked sensitive health data.\"\n  },\n  {\n    \"tool\": \"Project Management\",\n    \"access\": true,\n    \"rights_level\": \"Full\",\n    \"justification\": \"Full visibility on roadmap, tasks, and sprint planning required for development alignment.\"\n  },\n  {\n    \"tool\": \"Team Communication\",\n    \"access\": true,\n    \"rights_level\": \"Full\",\n    \"justification\": \"Internal coordination with the 4 partners and support team.\"\n  },\n  {\n    \"tool\": \"Secrets Manager\",\n    \"access\": true,\n    \"rights_level\": \"Read-Only (Dev Secrets)\",\n    \"justification\": \"Access development credentials; production secrets restricted to CI/CD and CTO.\"\n  }\n]\nAssumption: The Video Infrastructure provider is assumed to be Twilio or a similar WebRTC PaaS provider not explicitly named in the context.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 3.3,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "10 éléments"
+    },
+    {
+     "name": "keys_exact",
+     "ok": true,
+     "detail": "clés exactes"
+    },
+    {
+     "name": "bool_field",
+     "ok": true,
+     "detail": "« access » booléen JSON ok"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   }
+  },
+  {
+   "id": 82,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "ops-access",
+   "domain": "operations",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-11-30T13:48:00+00:00",
+   "ended_at": "2026-11-30T13:52:33+00:00",
+   "latency_s": 273.2962331029994,
+   "ttft_s": 250.90175063099923,
+   "tokens_in": 865,
+   "tokens_out": 5103,
+   "tokens_estimated": 0,
+   "cost_usd": 0.021723269999999996,
+   "response": "\n\n[\n  {\n    \"tool\": \"GitHub\",\n    \"access\": true,\n    \"rights_level\": \"Write\",\n    \"justification\": \"Allows pushing code and creating pull requests. Admin rights restricted to founders to protect branch protection rules, secrets, and repository settings.\"\n  },\n  {\n    \"tool\": \"PostgreSQL\",\n    \"access\": true,\n    \"rights_level\": \"Read/Write on Dev/Staging, Read-Only on Production\",\n    \"justification\": \"Full access needed for development environments. Production access restricted to Read-Only via bastion to comply with HDS data confidentiality and audit requirements.\"\n  },\n  {\n    \"tool\": \"Stripe\",\n    \"access\": true,\n    \"rights_level\": \"Developer\",\n    \"justification\": \"Access to API keys and test mode required for integration. No access to payout settings or full customer PII to prevent financial fraud and ensure PCI DSS compliance.\"\n  },\n  {\n    \"tool\": \"HDS Cloud Console\",\n    \"access\": true,\n    \"rights_level\": \"Deployer\",\n    \"justification\": \"Permission to deploy applications and view logs. No root access to production servers containing health data to maintain HDS certification integrity.\"\n  },\n  {\n    \"tool\": \"Video Infrastructure Platform\",\n    \"access\": true,\n    \"rights_level\": \"Integration Access\",\n    \"justification\": \"Access to API credentials for implementing video calls. No admin console access to protect patient privacy during consultations.\"\n  },\n  {\n    \"tool\": \"Error Monitoring Tool\",\n    \"access\": true,\n    \"rights_level\": \"Read/Write\",\n    \"justification\": \"Required to track bugs and performance. Must be configured to anonymize health data before ingestion to comply with GDPR and HDS standards.\"\n  },\n  {\n    \"tool\": \"Internal Communication (Slack/Teams)\",\n    \"access\": true,\n    \"rights_level\": \"Member\",\n    \"justification\": \"Standard access for team collaboration. No admin rights to manage organization settings or access audit logs.\"\n  }\n]",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 2.9,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "7 éléments"
+    },
+    {
+     "name": "keys_exact",
+     "ok": true,
+     "detail": "clés exactes"
+    },
+    {
+     "name": "bool_field",
+     "ok": true,
+     "detail": "« access » booléen JSON ok"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   }
+  }
+ ],
+ "failures": []
+}

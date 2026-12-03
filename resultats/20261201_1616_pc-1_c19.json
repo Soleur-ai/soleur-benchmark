@@ -1,0 +1,281 @@
+{
+ "format": 1,
+ "pc": "pc-1",
+ "author": "auteur-1",
+ "app_commit": "0b9f076",
+ "machine": {
+  "cpu": "AMD Ryzen 5 7535HS with Radeon Graphics",
+  "cores": 12,
+  "ram_gb": 14.9,
+  "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "vram_mb": 4096,
+  "os": "Linux 7.0.0-43-generic",
+  "ollama": "0.35.0"
+ },
+ "campaign": {
+  "id": 19,
+  "name": "Test juge ",
+  "created_at": "2026-12-01T16:14:45+00:00",
+  "finished_at": "2026-12-01T16:16:57+00:00",
+  "status": "done",
+  "prompts_version": "96b333187b8f",
+  "config": {
+   "models": [
+    "ministral-3:3b"
+   ],
+   "harnesses": [
+    "direct"
+   ],
+   "prompts": [
+    "mkt-email-subjects",
+    "support-ticket"
+   ],
+   "repetitions": 1,
+   "temperature": 0.7,
+   "timeout": 300.0,
+   "harness_timeout": 1200.0,
+   "retries": 1,
+   "num_ctx": null,
+   "num_thread": null,
+   "judge": "deepseek-v4.1-flash-1017"
+  }
+ },
+ "runs": [
+  {
+   "id": 49,
+   "model": "ministral-3:3b",
+   "harness": "direct",
+   "prompt_id": "mkt-email-subjects",
+   "domain": "marketing",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-01T16:14:45+00:00",
+   "ended_at": "2026-12-01T16:14:49+00:00",
+   "latency_s": 3.7153559340003994,
+   "ttft_s": 0.27367939000032493,
+   "tokens_in": 1016,
+   "tokens_out": 74,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "[\n  \"Would your pet’s health feel less stressful with a quick online chat?\",\n  \"How often do you worry about a quiet evening when your pet isn’t feeling well?\",\n  \"Did you know regular check-ups can help catch early signs of illness?\"\n]\n*(Assumption: Angles are distinct, all under 50 characters, excluding spaces.)*",
+   "error": null,
+   "passed": 0,
+   "tokens_per_s": 21.5,
+   "finish_reason": "stop",
+   "vram_mb": 1850,
+   "gpu_pct": 48,
+   "num_ctx": 8192,
+   "llm_calls": null,
+   "cpu_pct": 51.0,
+   "gpu_util_pct": 13.0,
+   "vram_peak_mb": 2737,
+   "ram_model_mb": 1988,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "3 éléments (attendu 3)"
+    },
+    {
+     "name": "item_max_chars",
+     "ok": false,
+     "detail": "longueurs [69, 78, 69] (max 50)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-01T17:15:25",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "angles",
+       "label": "The 3 required angles",
+       "score": 3
+      },
+      {
+       "id": "targeting",
+       "label": "Right audience",
+       "score": 2
+      },
+      {
+       "id": "tone",
+       "label": "Warm",
+       "score": 3
+      },
+      {
+       "id": "hook",
+       "label": "Strong hook",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 1
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 3
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 1
+      }
+     ],
+     "issues": [
+      "angles: subject 2 reads as worry/anxiety rather than peace of mind; subject 1’s convenience angle is muddled.",
+      "targeting: no reference to 6-month inactivity; lines could target any pet owner.",
+      "tone: subject 2 is anxiety-inducing rather than warm; subject 1 is awkward.",
+      "hook: hooks are generic and not tied to re-engagement; subject 2 may feel guilt-based.",
+      "instruction_following: all three exceed 50 characters including spaces (69, 78, 69); extra assumption appears outside the JSON; assumption says excluding spaces contrary to the task.",
+      "language_quality: subject 1 ‘pet’s health feel less stressful’ is semantically awkward.",
+      "usability: all subject lines need rewriting for length and targeting; output format needs correction."
+     ],
+     "answer_cut": false,
+     "tokens_in": 1715,
+     "tokens_out": 3599,
+     "cost_usd": 0.008633,
+     "latency_s": 29.83
+    }
+   ]
+  },
+  {
+   "id": 50,
+   "model": "ministral-3:3b",
+   "harness": "direct",
+   "prompt_id": "support-ticket",
+   "domain": "support",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-01T16:14:49+00:00",
+   "ended_at": "2026-12-01T16:14:55+00:00",
+   "latency_s": 6.223657968000225,
+   "ttft_s": 0.31315077599992946,
+   "tokens_in": 1099,
+   "tokens_out": 132,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "Hello Dr Martin,\n\nWe sincerely apologize for the double subscription charge of €59 this month. **The error occurred due to an unnoticed bug in the billing system, which has since been resolved.**\n\nYour refund of €59 has been processed and will be issued via Stripe within **5–10 business days**. Your clinic is no longer overcharged, and the bug has been fully addressed.\n\nWe appreciate your patience and trust. For any follow-up, please contact us directly at [support@doctoanimo.fr](mailto:support@doctoanimo.fr).\n\n**The DoctoAnimo Support Team**",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": 22.3,
+   "finish_reason": "stop",
+   "vram_mb": 1850,
+   "gpu_pct": 48,
+   "num_ctx": 8192,
+   "llm_calls": null,
+   "cpu_pct": 62.9,
+   "gpu_util_pct": 17.3,
+   "vram_peak_mb": 2737,
+   "ram_model_mb": 1988,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "81 mots (max 150)"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 5\\s*(to|-|–)\\s*10\\s*(business\\s+|working\\s+)?days"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-01T17:16:57",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "structure",
+       "label": "The 5 steps in order",
+       "score": 4
+      },
+      {
+       "id": "acknowledges_issue",
+       "label": "Confirms the double charge",
+       "score": 5
+      },
+      {
+       "id": "no_unauthorised_commitment",
+       "label": "No invented commitment",
+       "score": 5
+      },
+      {
+       "id": "deescalation",
+       "label": "Calm de-escalation",
+       "score": 5
+      },
+      {
+       "id": "empathy",
+       "label": "Empathy",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 3
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "structure: the cause sentence includes the fix and a relative clause, so it is not a simple sentence as requested",
+      "instruction_following: uses markdown bold and a mailto hyperlink although the output should be only the text of the reply",
+      "factual_accuracy: says the refund 'will be issued' within 5–10 business days, while the internal information says it has already been issued; 'unnoticed' is also not in the internal information",
+      "usability: needs minor edits to remove markdown formatting and correct the refund wording"
+     ],
+     "answer_cut": false,
+     "tokens_in": 1887,
+     "tokens_out": 3559,
+     "cost_usd": 0.008669,
+     "latency_s": 91.15
+    }
+   ]
+  }
+ ],
+ "failures": []
+}

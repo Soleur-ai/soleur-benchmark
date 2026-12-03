@@ -1,0 +1,119 @@
+{
+ "format": 1,
+ "pc": "pc-2",
+ "author": "auteur-2",
+ "app_commit": "41ad4cd",
+ "campaign": {
+  "id": 2,
+  "name": "Campagne 2026-11-23T10:06:54+00:00",
+  "created_at": "2026-11-23T10:06:54+00:00",
+  "finished_at": "2026-11-23T10:31:43+00:00",
+  "status": "cancelled",
+  "prompts_version": "22d07979c9e6",
+  "config": {
+   "models": [
+    "ministral-3:8b"
+   ],
+   "harnesses": [
+    "direct"
+   ],
+   "prompts": [
+    "ops-access"
+   ],
+   "repetitions": 3,
+   "temperature": 0.7,
+   "timeout": 300.0,
+   "retries": 1,
+   "num_ctx": null,
+   "num_thread": null
+  }
+ },
+ "runs": [
+  {
+   "id": 4,
+   "model": "ministral-3:8b",
+   "harness": "direct",
+   "prompt_id": "ops-access",
+   "domain": "operations",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-11-23T10:06:54+00:00",
+   "ended_at": "2026-11-23T10:19:34+00:00",
+   "latency_s": 645.2888123409994,
+   "ttft_s": 178.24873548600044,
+   "tokens_in": 1029,
+   "tokens_out": 854,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "```json\n[\n    {\n        \"outil\": \"GitHub\",\n        \"acces\": true,\n        \"niveau_droits\": \"Lecture seule (read-only) + accès aux dépôts publics et privés de l'équipe avec droits en écriture (push) uniquement sur le dépôt principal et son branch 'dev'\",\n        \"justification\": \"Nécessite un accès en lecture/écriture limitée pour suivre et contribuer au code, sans compromettre la sécurité des branches de production ou des branches sensibles.\"\n    },\n    {\n        \"outil\": \"Stripe\",\n        \"acces\": true,\n        \"niveau_droits\": \"Accès en lecture seule (read-only) sur les informations facturation et paiements\",\n        \"justification\": \"Le développeur n'a pas besoin de modifier les paramètres de paiement ou de créer des objets Stripe (comme les clients ou les abonnements).\"\n    },\n    {\n        \"outil\": \"PostgreSQL (base de données)\",\n        \"acces\": true,\n        \"niveau_droits\": \"Lecture seule (SELECT uniquement) sur la base de données de production, droits en lecture/écriture (INSERT, UPDATE, DELETE) sur la base de développement et de test\",\n        \"justification\": \"Évite toute modification accidentelle ou non autorisée sur les données sensibles de production tout en permettant le développement et les tests.\"\n    },\n    {\n        \"outil\": \"Infrastructure cloud (AWS/GCP/etc.)\",\n        \"acces\": true,\n        \"niveau_droits\": \"Lecture seule (lecture des instances, logs et configurations) + accès limité aux ressources dédiées au développement (ex : serveurs de test)\",\n        \"justification\": \"Nécessite une supervision sans risque d'altération des ressources critiques de production.\"\n    },\n    {\n        \"outil\": \"Slack/Teams\",\n        \"acces\": true,\n        \"niveau_droits\": \"Accès complet aux canaux publics et privés de l'équipe\",\n        \"justification\": \"Communication indispensable pour échanger avec l'équipe, mais sans restrictions de communication interne.\"\n    },\n    {\n        \"outil\": \"DoctoAnimo - Base de données santé (HDS)\",\n        \"acces\": false,\n        \"niveau_droits\": \"-\",\n        \"justification\": \"Accès restreint uniquement aux rôles habilités par le RGPD et la certification HDS. Le développeur ne doit pas manipuler les données de santé des clients ou des animaux.\"\n    },\n    {\n        \"outil\": \"DoctoAnimo - Plateforme web/mobile (backend)\",\n        \"acces\": true,\n        \"niveau_droits\": \"Droits complets pour le dépôt backend (push, pull, merge) mais avec restrictions sur les fichiers sensibles (ex : clés API, mots de passe)\",\n        \"justification\": \"Nécessite une contribution active au code backend, sous supervision pour les fichiers critiques.\"\n    },\n    {\n        \"outil\": \"DoctoAnimo - Plateforme web/mobile (frontend)\",\n        \"acces\": true,\n        \"niveau_droits\": \"Droits complets sur le dépôt frontend (push, pull, merge) sans restrictions majeures\",\n        \"justification\": \"Le frontend est moins sensible que le backend, mais doit être sécurisé contre les fuites d'informations.\"\n    },\n    {\n        \"outil\": \"Google Analytics\",\n        \"acces\": true,\n        \"niveau_droits\": \"Lecture seule (accès aux rapports analytiques)\",\n        \"justification\": \"Nécessite un accès aux données analytiques pour le développement et le suivi, mais sans modification possible.\"\n    },\n    {\n        \"outil\": \"Trello/Notion (gestion de projet)\",\n        \"acces\": true,\n        \"niveau_droits\": \"Lecture/écriture sur les boards/espaces dédiés au projet en développement\",\n        \"justification\": \"Permet au développeur de suivre et mettre à jour les tâches, mais sans accès aux projets sensibles ou stratégiques.\"\n    }\n]\n```",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": 1.8,
+   "finish_reason": "stop",
+   "vram_mb": 0,
+   "gpu_pct": 0,
+   "num_ctx": 8192,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "10 éléments"
+    },
+    {
+     "name": "keys_exact",
+     "ok": true,
+     "detail": "clés exactes"
+    },
+    {
+     "name": "bool_field",
+     "ok": true,
+     "detail": "« acces » booléen JSON ok"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "model": "ministral-3:8b",
+   "harness": "direct",
+   "prompt_id": "ops-access",
+   "domain": "operations",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-11-23T10:19:34+00:00",
+   "ended_at": "2026-11-23T10:27:04+00:00",
+   "latency_s": 449.74647208200076,
+   "ttft_s": 0.699651304001236,
+   "tokens_in": 1029,
+   "tokens_out": 819,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "```json\n[\n    {\n        \"outil\": \"GitHub\",\n        \"acces\": true,\n        \"niveau_droits\": \"lecture/écriture sur les répos publics, lecture seule sur les répos privés\",\n        \"justification\": \"Nécessite l'accès aux dépôts publics et privés pour collaborer sur le développement et maintenir la plateforme. Accès limité à la création/modification pour éviter les erreurs accidentelles sur le code sensible.\"\n    },\n    {\n        \"outil\": \"PostgreSQL (Hébergeur Cloud)\",\n        \"acces\": true,\n        \"niveau_droits\": \"lecture/écriture sur les bases de données opérationnelles (sauf schéma de production critique, comme `sensible_data`)\",\n        \"justification\": \"Nécessite l'accès aux données pour le développement et les tests, mais sans autorisation d'altérer les schémas critiques de production pour éviter les risques de sécurité ou d'erreurs.\"\n    },\n    {\n        \"outil\": \"Stripe (pour les paiements)\",\n        \"acces\": true,\n        \"niveau_droits\": \"lecture seule (comptes et transactions)\",\n        \"justification\": \"Nécessite la surveillance des transactions pour le développement et le support, mais sans accès aux clés API ou modifications financières pour éviter les risques.\"\n    },\n    {\n        \"outil\": \"Système de messagerie interne (Slack/Teams)\",\n        \"acces\": true,\n        \"niveau_droits\": \"participation complète (lecture/écriture)\",\n        \"justification\": \"Nécessite une communication fluide avec l'équipe pour coordonner les tâches, les bugs et les mises à jour.\"\n    },\n    {\n        \"outil\": \"Dossiers de santé des animaux (Stockage sécurisé HDS)\",\n        \"acces\": false,\n        \"niveau_droits\": \"-\",\n        \"justification\": \"Accès strictement réservé aux rôles autorisés (vétérinaires partenaires et support technique formé). Les données de santé sont régies par des contraintes légales strictes.\"\n    },\n    {\n        \"outil\": \"Infrastructure Cloud (AWS/GCP/Azure)\",\n        \"acces\": true,\n        \"niveau_droits\": \"lecture seule sur les ressources (ex : instances, stockage) + accès limité aux logs de sécurité\",\n        \"justification\": \"Nécessite la connaissance de l'infrastructure pour le support et le débogage, sans modification des configurations critiques (sécurité, déploiement).\"\n    },\n    {\n        \"outil\": \"Outils de monitoring (ex : Datadog, Sentry)\",\n        \"acces\": true,\n        \"niveau_droits\": \"lecture complète (alertes, logs, métriques)\",\n        \"justification\": \"Indispensable pour surveiller la stabilité et la performance de l'application, sans besoin de modification.\"\n    },\n    {\n        \"outil\": \"Google Analytics (pour l'analytics web)\",\n        \"acces\": true,\n        \"niveau_droits\": \"lecture seule\",\n        \"justification\": \"Accès aux données d'usage pour améliorer l'UX ou le développement, sans modification des flux de données.\"\n    },\n    {\n        \"outil\": \"Outil de design (Figma/Adobe XD)\",\n        \"acces\": true,\n        \"niveau_droits\": \"lecture seule\",\n        \"justification\": \"Accès aux maquettes pour aligner les fonctionnalités avec le produit, sans modification pour éviter des incohérences.\"\n    },\n    {\n        \"outil\": \"Outil de gestion de projet (Trello/Jira)\",\n        \"acces\": true,\n        \"niveau_droits\": \"participation complète (lecture/écriture)\",\n        \"justification\": \"Nécessaire pour suivre les tâches, les bugs et les sprints.\"\n    }\n]\n```",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": 1.8,
+   "finish_reason": "stop",
+   "vram_mb": 0,
+   "gpu_pct": 0,
+   "num_ctx": 8192,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "10 éléments"
+    },
+    {
+     "name": "keys_exact",
+     "ok": true,
+     "detail": "clés exactes"
+    },
+    {
+     "name": "bool_field",
+     "ok": true,
+     "detail": "« acces » booléen JSON ok"
+    }
+   ]
+  }
+ ]
+}

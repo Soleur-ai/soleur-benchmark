@@ -1,0 +1,96 @@
+{
+ "format": 1,
+ "pc": "pc-2",
+ "author": "auteur-2",
+ "app_commit": "3fac3bf",
+ "machine": {
+  "cpu": "13th Gen Intel(R) Core(TM) i5-1335U",
+  "cores": 12,
+  "ram_gb": 15.3,
+  "gpu": "Intel Corporation Raptor Lake-P [UHD Graphics] (rev 04)",
+  "vram_mb": null,
+  "os": "Linux 7.2.6-1-liquorix-amd64",
+  "ollama": "0.40.7"
+ },
+ "campaign": {
+  "id": 7,
+  "name": "Campagne 2026-11-23T14:52:23+00:00",
+  "created_at": "2026-11-23T14:52:23+00:00",
+  "finished_at": "2026-11-23T15:00:01+00:00",
+  "status": "done",
+  "prompts_version": "22d07979c9e6",
+  "config": {
+   "models": [
+    "hf.co/bartowski/EuroLLM-9B-Instruct-GGUF:Q4_K_M"
+   ],
+   "harnesses": [
+    "direct"
+   ],
+   "prompts": [
+    "legal-rgpd"
+   ],
+   "repetitions": 2,
+   "temperature": 0.7,
+   "timeout": 300.0,
+   "retries": 1,
+   "num_ctx": null,
+   "num_thread": null
+  }
+ },
+ "runs": [
+  {
+   "id": 36,
+   "model": "hf.co/bartowski/EuroLLM-9B-Instruct-GGUF:Q4_K_M",
+   "harness": "direct",
+   "prompt_id": "legal-rgpd",
+   "domain": "legal",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-11-23T14:52:23+00:00",
+   "ended_at": "2026-11-23T14:58:57+00:00",
+   "latency_s": 375.058835111,
+   "ttft_s": 220.3511034009989,
+   "tokens_in": 1085,
+   "tokens_out": 265,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "<h3>Mentions RGPD obligatoires sur la page d'inscription</h3>\n\n<ol>\n<li><strong>Informations sur le traitement des données</strong> : nom du responsable du traitement, coordonnées, finalités du traitement, durée de conservation.</li>\n<li><strong>Base légale du traitement</strong> : consentement, intérêt légitime, obligation contractuelle.</li>\n<li><strong>Droits de l'utilisateur</strong> : accès, rectification, effacement, limitation, portabilité, opposition, droit à la portabilité des données.</li>\n<li><strong>Contact du délégué à la protection des données (DPO)</strong> : adresse email, numéro de téléphone.</li>\n<li><strong>Informations sur les transferts internationaux de données</strong> : cas de transfert, garanties, moyens de s'opposer au transfert.</li>\n<li><strong>Hypothèse :</strong> Ces mentions sont clairement affichées sur une page d'inscription visible et accessible, avec un lien vers une page de politique de confidentialité détaillée.</li>\n</ol>",
+   "error": null,
+   "passed": null,
+   "tokens_per_s": 1.7,
+   "finish_reason": "stop",
+   "vram_mb": 0,
+   "gpu_pct": 0,
+   "num_ctx": 8192,
+   "checks": []
+  },
+  {
+   "id": 37,
+   "model": "hf.co/bartowski/EuroLLM-9B-Instruct-GGUF:Q4_K_M",
+   "harness": "direct",
+   "prompt_id": "legal-rgpd",
+   "domain": "legal",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-11-23T14:58:57+00:00",
+   "ended_at": "2026-11-23T15:00:01+00:00",
+   "latency_s": 63.49023275499894,
+   "ttft_s": 0.6604143459990155,
+   "tokens_in": 1085,
+   "tokens_out": 109,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "Mentions RGPD obligatoires sur la page d'inscription d'un particulier à DoctoAnimo :\n\n• Consentement à la collecte et au traitement des données personnelles\n• Utilisation des données pour la prestation de service\n• Droit d'accès, de rectification, de suppression et d'opposition des données\n• Transmission des données aux vétérinaires partenaires\n• Conservation des données pendant 5 ans\n• Droit d'introduire une réclamation auprès de la CNIL",
+   "error": null,
+   "passed": null,
+   "tokens_per_s": 1.7,
+   "finish_reason": "stop",
+   "vram_mb": 0,
+   "gpu_pct": 0,
+   "num_ctx": 8192,
+   "checks": []
+  }
+ ]
+}

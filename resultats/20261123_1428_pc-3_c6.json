@@ -1,0 +1,166 @@
+{
+ "format": 1,
+ "pc": "pc-3",
+ "author": "auteur-3",
+ "app_commit": "41ad4cd",
+ "campaign": {
+  "id": 6,
+  "name": "Test Analyse PESTEL with Gemma 4",
+  "created_at": "2026-11-23T14:02:52+00:00",
+  "finished_at": "2026-11-23T14:28:16+00:00",
+  "status": "done",
+  "prompts_version": "22d07979c9e6",
+  "config": {
+   "models": [
+    "gemma4:e4b"
+   ],
+   "harnesses": [
+    "direct",
+    "opencode"
+   ],
+   "prompts": [
+    "prod-pestel"
+   ],
+   "repetitions": 2,
+   "temperature": 0.7,
+   "timeout": 300.0,
+   "retries": 1,
+   "num_ctx": null,
+   "num_thread": null
+  }
+ },
+ "runs": [
+  {
+   "id": 23,
+   "model": "gemma4:e4b",
+   "harness": "direct",
+   "prompt_id": "prod-pestel",
+   "domain": "product",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-11-23T14:02:52+00:00",
+   "ended_at": "2026-11-23T14:16:02+00:00",
+   "latency_s": 768.6892828439977,
+   "ttft_s": 501.3653857879999,
+   "tokens_in": 999,
+   "tokens_out": 1802,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "| Facteur | Élément | Opportunité/Menace |\n| :--- | :--- | :--- |\n| **Politique (P)** | Réglementation professionnelle vétérinaire (Ordre) | Opportunité (Légitimation du service) |\n| **Politique (P)** | Cadre législatif sur la santé numérique et la télémédecine | Opportunité (Encouragement de l'adoption) |\n| **Politique (P)** | Exigences strictes en matière de sécurité des données de santé (HDS) | Menace (Coût et complexité de la conformité) |\n| **Économique (E)** | Tendance à l'humanisation des animaux de compagnie | Opportunité (Augmentation du pouvoir d'achat des particuliers pour les soins) |\n| **Économique (E)** | Résilience économique du secteur vétérinaire face aux crises | Opportunité (Besoins de soins constants) |\n| **Économique (E)** | Sensibilité des cliniques à l'adoption de nouveaux outils SaaS | Menace (Frein à l'adoption du modèle d'abonnement) |\n| **Socioculturel (S)** | Acceptation croissante de la téléconsultation par les propriétaires | Opportunité (Expansion du marché B2C) |\n| **Socioculturel (S)** | Perception actuelle de la téléconsultation comme moins fiable que le présentiel | Menace (Barrière psychologique majeure à la conversion) |\n| **Socioculturel (S)** | Attente de simplicité d'usage des outils numériques par toutes les tranches d'âge | Menace (Exigence de UX/UI très élevée) |\n| **Technologique (T)** | Amélioration constante de la fiabilité des solutions vidéo en temps réel | Opportunité (Amélioration de l'expérience utilisateur) |\n| **Technologique (T)** | Nécessité de plateformes hautement sécurisées et évolutives (Cloud, IA) | Menace (Investissement technologique lourd et risque de faille) |\n| **Technologique (T)** | Développement des fonctionnalités d'assistance par IA (pré-diagnostic) | Opportunité (Différenciation concurrentielle et efficacité) |\n| **Environnemental (E)** | Réduction des déplacements physiques entre propriétaires et cliniques | Opportunité (Marketing axé sur la réduction de l'empreinte carbone) |\n| **Environnemental (E)** | Consommation énergétique du stockage cloud (HDS) | Menace (Coût opérationnel et risque CSR) |\n| **Environnemental (E)** | Pression pour une transition écologique du secteur vétérinaire | Opportunité (Alignement de la plateforme sur des pratiques durables) |\n| **Légal (L)** | Responsabilité professionnelle des vétérinaires en cas de faute à distance | Menace (Exigence de protocoles médicaux très stricts) |\n| **Légal (L)** | Conformité stricte du RGPD et des lois spécifiques sur les données de santé | Menace (Risque de sanctions massives en cas de non-conformité) |\n| **Légal (L)** | Réglementation des partenariats avec les assurances santé animales (Futur) | Opportunité (Accès à un nouveau flux de revenus et légitimité accrue) |",
+   "error": null,
+   "passed": null,
+   "tokens_per_s": 2.7,
+   "finish_reason": "stop",
+   "vram_mb": 0,
+   "gpu_pct": 0,
+   "num_ctx": 8192,
+   "checks": [
+    {
+     "name": "table_rows_info",
+     "ok": null,
+     "detail": "18 lignes de tableau (18 attendues) ; contenu à noter à la main"
+    }
+   ]
+  },
+  {
+   "id": 24,
+   "model": "gemma4:e4b",
+   "harness": "direct",
+   "prompt_id": "prod-pestel",
+   "domain": "product",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-11-23T14:16:02+00:00",
+   "ended_at": "2026-11-23T14:23:16+00:00",
+   "latency_s": 432.69428682799844,
+   "ttft_s": 272.9862900570006,
+   "tokens_in": 999,
+   "tokens_out": 1274,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "| Facteur | Élément | Opportunité/Menace |\n| :--- | :--- | :--- |\n| **Politique** | Soutien gouvernemental à la télémédecine (ex. remboursement) | Opportunité |\n| **Politique** | Réglementation stricte de l'exercice vétérinaire | Menace |\n| **Politique** | Stabilité des cadres législatifs de la santé en France | Opportunité |\n| **Économique** | Augmentation du pouvoir d'achat des propriétaires d'animaux | Opportunité |\n| **Économique** | Inflation et hausse des coûts d'exploitation des cliniques | Menace |\n| **Économique** | Évolution des modèles d'abonnement SaaS dans le secteur de la santé | Opportunité |\n| **Socioculturel** | Tendance croissante à l'humanisation et à la professionnalisation des animaux | Opportunité |\n| **Socioculturel** | Réticence des clients face à la fiabilité du diagnostic à distance | Menace |\n| **Socioculturel** | Généralisation de l'adoption de solutions numériques par le grand public | Opportunité |\n| **Technologique** | Amélioration de la qualité et de la fiabilité des outils de visioconférence | Opportunité |\n| **Technologique** | Nécessité d'une infrastructure HDS ultra-sécurisée et coûteuse | Menace |\n| **Technologique** | Pénétration élevée du mobile (pour l'application) | Opportunité |\n| **Environnemental** | Pression vers la dématérialisation des dossiers vétérinaires | Opportunité |\n| **Environnemental** | Impact environnemental des infrastructures cloud (coût énergétique) | Menace |\n| **Environnemental** | Réduction du besoin de déplacement pour les consultations simples | Opportunité |\n| **Légal** | Conformité stricte au RGPD et aux lois de protection des données de santé | Menace |\n| **Légal** | Responsabilité légale des vétérinaires en téléconsultation | Menace |\n| **Légal** | Réglementation de la transmission des données de santé entre professionnels | Opportunité |",
+   "error": null,
+   "passed": null,
+   "tokens_per_s": 3.0,
+   "finish_reason": "stop",
+   "vram_mb": 0,
+   "gpu_pct": 0,
+   "num_ctx": 8192,
+   "checks": [
+    {
+     "name": "table_rows_info",
+     "ok": null,
+     "detail": "18 lignes de tableau (18 attendues) ; contenu à noter à la main"
+    }
+   ]
+  },
+  {
+   "id": 25,
+   "model": "gemma4:e4b",
+   "harness": "opencode",
+   "prompt_id": "prod-pestel",
+   "domain": "product",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-11-23T14:23:16+00:00",
+   "ended_at": "2026-11-23T14:26:16+00:00",
+   "latency_s": 178.99507478300075,
+   "ttft_s": null,
+   "tokens_in": 907,
+   "tokens_out": 1138,
+   "tokens_estimated": 1,
+   "cost_usd": 0.0,
+   "response": "\u001b[0m\n> build · tidepool-alpha-free\n\u001b[0m✱ \u001b[0mGrep \"DoctoAnimo\" \u001b[90m17 matches\u001b[0m\n\u001b[0m◈ \u001b[0mWeb Search via Parallel \"DoctoAnimo compagnie offre services site web\" \n> build · tidepool-alpha-free\n\u001b[0m→ \u001b[0mRead prompts/context.md \n\u001b[0m→ \u001b[0mRead prompts/benchmark.yaml \u001b[90m[limit=30, offset=95]\u001b[0m\n> build · tidepool-alpha-free\n| Facteur | Élément | Opportunité/Menace |\n|---|---|---|\n| Politique | Cadre national de la téléconsultation animale (loi CMP, accès aux cliniques, reconnaissance professionnelle). | Opportunité : le cadre légalition pousse DoctoAnimo vers une référence institutionnelle pour tous les partenaires cliniques. |\n| Politique | Politique publique de subventions pour l'accès aux soins vétérinaires en milieu rural. | Opportunité : budget public mis à disposition pour créer des capacités distantes — DoctoAnimo peut y être porteur. |\n| Politique | Décentralisation des effectifs vétérinaires ; baisse des soins en milieu rural. | Menace : sous-effectif en cliniques physiques pousse vers des alternatives numériques comme DoctoAnimo. |\n| Économique | Croissance des dépenses consacrées aux animaux de compagnie. | Opportunité : plus de potentiel d'adoption ; DoctoAnimo monétise la prévention, diagnostics, suivi continuations. |\n| Économique | Tarifs compétitifs vs concurrence : Liv'Vet 23,70 € en journée, 47,40 € la nuit, CaptainVet 69 €/mois. | Opportunité : fees de DoctoAnimo à 2,90 € par consultation — prix accessible ; abonnement 59 €/mois pour les cliniques très compétitif. |\n| Économique | Ralentissement économique ; baisse des revenus disponibles des propriétaires. | Menace : réduction des dépenses santé, impact sur la consommation des téléconsultations et des soins préventifs. |\n| Social | Routine des consultations : les propriétaires s'habituent à s'authentifier par téléphone. | Opportunité : habitudes de santé animale d'anticipation, création de nouveaux contributeurs. |\n| Social | Diffusion du concept « vétérinaire comme membre de la famille », demandes de dossiers santé rapides. | Opportunité : plus de mots-clés sur les réseaux sociaux ; DoctoAnimo apparaît sur les discussions « est-ce que mon chien a... ? ». |\n| Social | Acceptation croissante de la télémédecine après la pandémie. | Opportunité : culture des gens d'avoir fait des téléconsultations habituellement, taux de conversion plus élevé. |\n| Technologique | Stabilité et qualité des appels vidéo haute qualité (H.264/265), possibilité d'appels de plusieurs consultations simultanément. | Opportunité : visio fiable pour des consultations plus longues, diagnostic précis ; par opposition à la pureté du chat à viewer. |\n| Technologique | IoT, capteurs et objets connectés pour animaux (poids, activité,nutrition, alimentation connectée). | Opportunité : des mesures continues disponibles à consulter ; possible amélioration du suivi médical, réduction des consultations. |\n| Technologique | Pressions sur les plateformes de téléconsultation pour l'humain (Doctolib, Rover, pur pouse de l'expérience utilisateur). | Menace : concurrents améliorent l'expérience utilisateur, réduisant la part de marché de DoctoAnimo. |\n| Environnemental | Réduction du nombre de vétérinaires en milieu rural, fracture géographique des soins. | Menace : sous-offre de cliniques — désert des soins augmente la nécessité d'un prestataire distants. |\n| Environnemental | Transition numérique des dossiers de santé, dossier de santé stocké de façon sécurisée et accessible en HDS. | Opportunité : réduction de la paperasse, accélération de l'adoption des dossiers numériques, less friction with legacy. |\n| Environnemental | Sobriété numérique : réduction des flux de réservations en ligne vs consultations présentielles. | Opportunité : transition vers des solutions numériques à faibles coûts d'infrastructure — DoctoAnimo peut se positionner comme l'alternative durable. |\n| Juridique | Cadre réglementaire de la téléconsultation animale (CMP, partenariat avec l'Ordre, reconnaissance institutionnelle). | Opportunité : DoctoAnimo conforme dès le démarrage, valorisé comme prestataire certifié ; réputation accrue. |\n| Juridique | Responsabilité des vétérinaires, risques de diagnostic en visio et de responsabilité civile augmentée. | Menace : risques de litiges augmentés, perte de confiance des clients si la visio ne permet pas un diagnostic certain. |\n| Juridique | Obligation de consentement des utilisateurs et stockage HDS des données de santé animale. | Opportunité : processus en place, conformité RGPD renforcée ; confiance renforcée des clients. |",
+   "error": null,
+   "passed": null,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": 8192,
+   "checks": [
+    {
+     "name": "table_rows_info",
+     "ok": null,
+     "detail": "18 lignes de tableau (18 attendues) ; contenu à noter à la main"
+    }
+   ]
+  },
+  {
+   "id": 26,
+   "model": "gemma4:e4b",
+   "harness": "opencode",
+   "prompt_id": "prod-pestel",
+   "domain": "product",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-11-23T14:26:16+00:00",
+   "ended_at": "2026-11-23T14:28:16+00:00",
+   "latency_s": 120.25106236099964,
+   "ttft_s": null,
+   "tokens_in": 907,
+   "tokens_out": 578,
+   "tokens_estimated": 1,
+   "cost_usd": 0.0,
+   "response": "\u001b[0m\n> build · tidepool-alpha-free\n\u001b[0m✱ \u001b[0mGrep \"DoctoAnimo|doctoanimo|docto-animo\" \u001b[90m17 matches\u001b[0m\n\u001b[0m◈ \u001b[0mWeb Search via Tavily \"DoctoAnimo docto animo\" \n> build · tidepool-alpha-free\n\u001b[0m→ \u001b[0mRead prompts/context.md \n> build · tidepool-alpha-free\n\u001b[0m→ \u001b[0mRead prompts/benchmark.yaml \n\u001b[0m→ \u001b[0mRead tests/test_e2e.py \u001b[90m[offset=250, limit=80]\u001b[0m\n> build · tidepool-alpha-free\n\u001b[0m✱ \u001b[0mGrep \"Trésoregie|Trésorerie disponible|60 000|42 000|42000|60000\" \u001b[90min prompts/context.md · 1 match\u001b[0m\n> build · tidepool-alpha-free\n| Facteur | Élément | Opportunité/Menace |\n|---|---|---|\n| Politique | Politique nationale de santé animale et réformes sectorielles | Opportunité |\n| Politique | Réglementation renforcée (Ordre des vétérinaires, santé publique) | Menace |\n| Politique | Politique budgétaire et subventions vétérinaires réduites | Menace |\n| Économique | Expansion des propriétaires de compagnie d'animaux de compagnie et hausse des coûts vétérinaires | Opportunité |\n| Économique | Baisse des dépenses des particuliers en période économique difficile | Menace |\n| Économique | Création de marchés indirects assuraç de remboursement des téléconsultations | Opportunité |\n| Social | Perception moins fiable de la téléconsultation face au présentiel | Menace |\n| Social | Difficulté à éduquer les clients dans toutes les tranches d'âge | Opportunité |\n| Social | Rôle montant du vétérinaire comme concgression et réassurance | Opportunité |\n| Technologique | Amélioration des infrastructures de visio et de traitement vidéo | Opportunité |\n| Technologique | Sécurité accrue des données de santé animale (RGPD, HDS) | Opportunité |\n| Technologique | Risques d'infrastructures couvrant n'importe quelle attaque extérieure | Menace |\n| Environnemental | Réduction des déplacements vétérinaires via le téléconsultation | Opportunité |\n| Environnemental | Consommation énergétique des serveurs et du streaming vidéo | Menace |\n| Environnemental | Formation éco-responsable des spécialités (normes croissantes) | Opportunité |\n| Juridique | Responsabilité professionnelle et santé publique des vétérinaires | Menace |\n| Juridique | Exigences RGPD, hébergement HDS, consentement des utilisateurs | Opportunité |\n| Juridique | Litiges possessifs possibles après la perte ou décès d'un animal | Menace |",
+   "error": null,
+   "passed": null,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": 8192,
+   "checks": [
+    {
+     "name": "table_rows_info",
+     "ok": null,
+     "detail": "18 lignes de tableau (18 attendues) ; contenu à noter à la main"
+    }
+   ]
+  }
+ ]
+}

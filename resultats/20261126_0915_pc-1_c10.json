@@ -1,0 +1,144 @@
+{
+ "format": 1,
+ "pc": "pc-1",
+ "author": "auteur-1",
+ "app_commit": "f14a996",
+ "machine": {
+  "cpu": "AMD Ryzen 5 7535HS with Radeon Graphics",
+  "cores": 12,
+  "ram_gb": 14.9,
+  "gpu": "NVIDIA GeForce RTX 3050 Laptop GPU",
+  "vram_mb": 4096,
+  "os": "Linux 7.0.0-43-generic",
+  "ollama": "0.35.0"
+ },
+ "campaign": {
+  "id": 10,
+  "name": "Essai rapide",
+  "created_at": "2026-11-26T09:14:12+00:00",
+  "finished_at": "2026-11-26T09:15:09+00:00",
+  "status": "done",
+  "prompts_version": "22d07979c9e6",
+  "config": {
+   "models": [
+    "ministral-3:3b"
+   ],
+   "harnesses": [
+    "direct"
+   ],
+   "prompts": [
+    "mkt-email-subjects",
+    "support-ticket"
+   ],
+   "repetitions": 1,
+   "temperature": 0.7,
+   "timeout": 300.0,
+   "harness_timeout": 1200.0,
+   "retries": 1,
+   "num_ctx": null,
+   "num_thread": null
+  }
+ },
+ "runs": [
+  {
+   "id": 29,
+   "model": "ministral-3:3b",
+   "harness": "direct",
+   "prompt_id": "mkt-email-subjects",
+   "domain": "marketing",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-11-26T09:14:12+00:00",
+   "ended_at": "2026-11-26T09:14:40+00:00",
+   "latency_s": 15.272779164999974,
+   "ttft_s": 1.5576321620001181,
+   "tokens_in": 1018,
+   "tokens_out": 118,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "```json\n[\n    {\n        \"objet\": \"Votre animal peut consulter à distance dès maintenant !\"\n    },\n    {\n        \"objet\": \"6 mois sans soin ? Proposez une téléconsultation en urgence.\"\n    },\n    {\n        \"objet\": \"Laissez-nous vous rappeler pour une consultation vétérinaire\"\n    }\n]\n```\n**Hypothèse :**\n- Ajout d'un ton engageant et rassurant (\"votre animal\", \"consultation facile\") pour mieux cibler l'attention des propriétaires.",
+   "error": null,
+   "passed": 0,
+   "tokens_per_s": 8.6,
+   "finish_reason": "stop",
+   "vram_mb": 1850,
+   "gpu_pct": 48,
+   "num_ctx": 8192,
+   "llm_calls": null,
+   "cpu_pct": 39.1,
+   "gpu_util_pct": 49.0,
+   "vram_peak_mb": 2785,
+   "ram_model_mb": 1988,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "3 éléments (attendu 3)"
+    },
+    {
+     "name": "item_max_chars",
+     "ok": false,
+     "detail": "pas un tableau de chaînes"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   }
+  },
+  {
+   "id": 30,
+   "model": "ministral-3:3b",
+   "harness": "direct",
+   "prompt_id": "support-ticket",
+   "domain": "support",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-11-26T09:14:41+00:00",
+   "ended_at": "2026-11-26T09:15:09+00:00",
+   "latency_s": 27.99465503500005,
+   "ttft_s": 0.8755635429999984,
+   "tokens_in": 1101,
+   "tokens_out": 232,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "**Objet : Remboursement abonnement – Clinique des Lices**\n\nBonjour la Dr Martin,\n\nNous nous excusons sincèrement pour ce double prélèvement, un bug corrigé récemment ayant causé cette erreur. Nous avons déjà déclenché un remboursement intégral par Stripe pour votre compte – le retour vous sera crédité sous **5 à 10 jours ouvrés**.\n\nPour éviter toute confusion à l’avenir, rappelons que notre abonnement est **unique et facturé mensuellement** (59 € HT). Si vous souhaitez une confirmation de l’état de votre réclamation, n’hésitez pas à nous contacter.\n\nNous restons à votre disposition pour toute précision et vous remercions de votre compréhension.\n\nBien cordialement,\nDoctoAnimo\n[Coordonnées : support@doctoanimo.fr / 01 23 45 67 89]\n\n---\n**Hypothèse :** Si le remboursement Stripe échoue, proposer un virement manuel vers le même IBAN que le prélèvement initial.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": 8.6,
+   "finish_reason": "stop",
+   "vram_mb": 1850,
+   "gpu_pct": 48,
+   "num_ctx": 8192,
+   "llm_calls": null,
+   "cpu_pct": 56.7,
+   "gpu_util_pct": 80.0,
+   "vram_peak_mb": 2785,
+   "ram_model_mb": 1988,
+   "checks": [
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "131 mots (max 150)"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 5\\s*(à|a|-|–)\\s*10\\s*jours"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   }
+  }
+ ],
+ "failures": []
+}

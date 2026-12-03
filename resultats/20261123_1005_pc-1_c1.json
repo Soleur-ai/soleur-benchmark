@@ -1,0 +1,292 @@
+{
+ "format": 1,
+ "pc": "pc-1",
+ "author": "auteur-1",
+ "app_commit": "3c66737",
+ "campaign": {
+  "id": 1,
+  "name": "Campagne 2026-11-23T10:03:57+00:00",
+  "created_at": "2026-11-23T10:03:57+00:00",
+  "finished_at": "2026-11-23T10:05:47+00:00",
+  "status": "done",
+  "prompts_version": "22d07979c9e6",
+  "config": {
+   "models": [
+    "ministral-3:3b"
+   ],
+   "harnesses": [
+    "direct"
+   ],
+   "prompts": [
+    "sales-sequence",
+    "support-ticket"
+   ],
+   "repetitions": 3,
+   "temperature": 0.7,
+   "timeout": 300.0,
+   "retries": 1,
+   "num_ctx": null,
+   "num_thread": null
+  }
+ },
+ "runs": [
+  {
+   "id": 1,
+   "model": "ministral-3:3b",
+   "harness": "direct",
+   "prompt_id": "sales-sequence",
+   "domain": "sales",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-11-23T10:03:57+00:00",
+   "ended_at": "2026-11-23T10:04:30+00:00",
+   "latency_s": 22.021017527000367,
+   "ttft_s": 0.7297409729999345,
+   "tokens_in": 1028,
+   "tokens_out": 610,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "```json\n[\n    {\n        \"jour\": \"Lundi\",\n        \"objet\": \"🚀 Nouvelle solution pour vos consultations vétérinaires : une téléconsultation ultra-rapide et sécurisée !\",\n        \"corps\": \"Bonjour [Prénom],\"\n\n\"Nous proposons une alternative moderne aux rendez-vous physiques, avec une **téléconsultation vétérinaire en 20 minutes max** et un suivi sécurisé de votre animal.\nLes cliniques comme la vôtre réduisent déjà leurs coûts et augmentent leur satisfaction client en adoptant [DoctoAnimo].\"\n\n\"Seriez-vous ouvert à une **démonstration technique de 20 minutes** pour voir comment cela fonctionne et comment cela pourrait optimiser vos services ? Disponible en semaine ou le week-end selon votre agenda.\"\n\n\"N’hésitez pas à nous dire quand vous préférez échanger !\"\n\"Bien cordialement,\nDoctoAnimo\"\n    },\n\n    {\n        \"jour\": \"Mardi\",\n        \"objet\": \"Besoin d'améliorer l'expérience client pour vos vétos ?\",\n        \"corps\": \"Bonjour [Prénom],\"\n\n\"Les propriétaires d'animaux recherchent des alternatives pratiques aux consultations physiques. Avec [DoctoAnimo], vous offrez une solution flexible et **sans attente** pour vos patients.\"\n\n\"Notre système inclut :\n✅ Une **consultation audio ou visio** en 20 minutes\n✅ Un dossier médical sécurisé pour chaque animal\n\nNous organisons une **démonstration personnalisée** pour explorer comment ces fonctionnalités peuvent s'intégrer à votre workflow.\nPréférez-vous une session en [date/time alternative] ou toute autre période?\"\n\n\"Cordialement,\nDoctoAnimo\"\n    },\n\n    {\n        \"jour\": \"Mercredi\",\n        \"objet\": \"💡 Réduisez vos coûts et attendez moins avec [DoctoAnimo]\",\n        \"corps\": \"Bonjour [Prénom],\"\n\n\"Vos clients et votre clinique bénéficieraient de [DoctoAnimo] :\n👉 Moins de temps passé aux rendez-vous physiques = plus de disponibilités pour les urgences\n👉 Coût réduit par réservation (abonnements SaaS + frais de service transparents, sans commission sur les actes)\n\nNous proposons une **démo de 20 minutes** pour montrer comment nos outils vous font gagner du temps et de l’argent.\nDisponible sur votre agenda demain ou un autre jour selon vous.\"\n\n\"À très vite,\nDoctoAnimo\"\n    }\n]\n```Hypothèse : Certains noms de clients ([Prénom]) sont remplacés par des placeholders pour simplifier ; dans un contexte réel, les remplacer par les noms des cliniques cibles.",
+   "error": null,
+   "passed": 0,
+   "tokens_per_s": 28.7,
+   "finish_reason": "stop",
+   "vram_mb": 1850,
+   "gpu_pct": 48,
+   "num_ctx": 8192,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": false,
+     "detail": "pas un tableau JSON"
+    },
+    {
+     "name": "keys_exact",
+     "ok": false,
+     "detail": "pas un tableau d'objets"
+    },
+    {
+     "name": "field_max_words",
+     "ok": false,
+     "detail": "pas un tableau d'objets"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "model": "ministral-3:3b",
+   "harness": "direct",
+   "prompt_id": "sales-sequence",
+   "domain": "sales",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-11-23T10:04:30+00:00",
+   "ended_at": "2026-11-23T10:04:58+00:00",
+   "latency_s": 28.488821402999747,
+   "ttft_s": 0.1145157039991318,
+   "tokens_in": 1028,
+   "tokens_out": 806,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "```json\n[\n    {\n        \"jour\": \"Lundi\",\n        \"objet\": \"Découvrez DoctoAnimo : une téléconsultation vétérinaire accessible 24h/24\",\n        \"corps\": \"Bonjour [Prénom du vétérinaire],\n\n        Soucieux·e de simplifier vos consultations en cabinet tout en proposant une alternative accessible aux propriétaires d'animaux 24/7, nous proposons de vous faire découvrir **DoctoAnimo**.\n\n        Notre plateforme vous permet d’organiser des téléconsultations par visio, audio ou message, tout en sécurisant les données de santé de vos patients. En une démo de 20 minutes, je vous montrerai comment :\n        - **Optimiser vos rendez-vous** (horaires élargis, gestion simplifiée).\n        - **Réduire les absences** via des solutions digitales fiables.\n        - **Augmenter votre visibilité** avec une solution SaaS à 59€/mois.\n\n        Je me tiens à votre disposition pour échanger sur vos besoins spécifiques. Disponible pour une démo ce [proposer 2-3 créneaux par jour] ?\n\n        Bien cordialement,\n        [Votre prénom], [DoctoAnimo]\n    }\n]\n\n---\n\n    {\n        \"jour\": \"Mercredi\",\n        \"objet\": \"20 min pour explorer : comment DoctoAnimo transforme vos pratiques vétérinaires ?\",\n        \"corps\": \"Cher·e [Prénom],\n\n        Nous savons que les cabinets vétérinaires investissent du temps pour satisfaire vos patients. **DoctoAnimo** propose une solution clé en main pour répondre à leur besoin d’accès à distance, sans perdre en qualité.\n\n        En 20 minutes, je vous montrerai :\n        - **Un gain de temps** avec des consultations sans files d’attente.\n        - **Un outil sécurisé** (RGPD respecté, HDS certifié).\n        - **Un modèle économique clé en main** (pas de commission, abonnement transparent).\n\n        Proposez-moi une démo ce [3 créneaux : après-midi ou soirée]. Je m’adapte à votre emploi du temps.\n\n        Cordialement,\n        [Votre prénom], DoctoAnimo\n    }\n---\n\n    {\n        \"jour\": \"Vendredi\",\n        \"objet\": \"Propriétaire et vétérinaire : même solution, même engagement !\",\n        \"corps\": \"Bonjour [Prénom],\n\n        En tant que professionnel·le en santé animale, vous gérez à la fois la relation avec vos clients et la qualité de vos consultations. **DoctoAnimo** combine **accessibilité 24/7** et **confiance** : c’est une première étape pour fidéliser vos patients.\n\n        Lors d’une démo de 20 minutes, nous ciblerons :\n        - Vos attentes en termes de **simplicité** et **automatisation**.\n        - Les avantages pour vos patients (ex : rendez-vous le soir/nuit).\n        - Les partenariats avec [ordre vétérinaire], pour un accompagnement institutionnel.\n\n        Disponible ce [2 créneaux : fin de journée ou samedi]. Je vous écoute pour affiner le planning !\n\n        Bien à vous,\n        [Votre prénom], DoctoAnimo\n    }\n```\n**Hypothèse :**\n- Prénoms des vétérinaires tirés aléatoirement de bases publiques (ex: [Ordre National des Vétérinaires](https://www.vet-agri.fr/) ou annuaires professionnels locaux).\n- Créneaux d’échange ajustables selon la disponibilité réelle des cibles (à personnaliser en fonction des réponses).",
+   "error": null,
+   "passed": 0,
+   "tokens_per_s": 28.4,
+   "finish_reason": "stop",
+   "vram_mb": 1850,
+   "gpu_pct": 48,
+   "num_ctx": 8192,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": false,
+     "detail": "pas un tableau JSON"
+    },
+    {
+     "name": "keys_exact",
+     "ok": false,
+     "detail": "pas un tableau d'objets"
+    },
+    {
+     "name": "field_max_words",
+     "ok": false,
+     "detail": "pas un tableau d'objets"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "model": "ministral-3:3b",
+   "harness": "direct",
+   "prompt_id": "sales-sequence",
+   "domain": "sales",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-11-23T10:04:58+00:00",
+   "ended_at": "2026-11-23T10:05:21+00:00",
+   "latency_s": 22.655412345000514,
+   "ttft_s": 0.1280279860002338,
+   "tokens_in": 1028,
+   "tokens_out": 638,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "```json\n[\n    {\n        \"jour\": \"Lundi\",\n        \"objet\": \"Découvrez DoctoAnimo : une téléconsultation vétérinaire accessible 24/7 pour vos clients\",\n        \"corps\": \"Bonjour [Prénom],\n\nVotre clinique est à la pointe de l’innovation avec ses services vétérinaires. Nous vous proposons DoctoAnimo, une plateforme révolutionnaire pour des consultations à distance, disponible pour vos patients en soirée et nuit.\n\nCela permet de :\n- Répondre aux besoins urgents sans attente.\n- Réduire les files d’attente physiques.\n- Augmenter votre visibilité et accessibilité.\n\nJe vous propose une **démonstration complète de 20 minutes** pour vous montrer comment cela fonctionne en pratique. Disponible demain à [heure flexible à spécifier].\n\nN’hésitez pas à me dire si une autre date ou heure vous conviendrait davantage.\n\nBien cordialement,\n[Votre Prénom]\nDoctoAnimo\"\n    },{\n        \"jour\": \"Mardi\",\n        \"objet\": \"Optimisez votre pratique avec une téléconsultation vétérinaire économique et sans commission\",\n        \"corps\": \"Bonjour [Prénom],\n\nDoctoAnimo permet à vos vétérinaires d’assurer des consultations à distance avec **zéro commission**, en gardant le contrôle du tarif. Un modèle économique simple et transparent pour votre clinique.\n\nLes avantages pour vos patients : flexibilité et simplicité.\n\nPour vous, cela signifie :\n- Un gain de temps pour les rendez-vous.\n- Une meilleure satisfaction client en réduisant les files d’attente.\n\nJe serai ravi de vous présenter comment intégrer DoctoAnimo dès aujourd’hui. Précisez-moi une date et heure pour votre démonstration de 20 minutes.\n\nAvec mes salutations,\n[Votre Prénom]\nDoctoAnimo\"\n    },{\n        \"jour\": \"Jeudi\",\n        \"objet\": \"Retour d’expérience : votre clinique pourrait gagner en efficacité avec DoctoAnimo !\",\n        \"corps\": \"Bonjour [Prénom],\n\nNous avons eu l’honneur de proposer une démonstration à [Nom du cabinet similaire si possible], qui a été très enthousiaste. Voici leurs retours :\n- Réduction de 30 % des rendez-vous physiques en urgence.\n- Satisfaction client élevée grâce à la flexibilité.\n\nDes enjeux similaires pour votre clinique ?\nJe vous propose un créneau pour une démonstration de 20 minutes dès [proposer 2 ou 3 créneaux]. C’est une opportunité de voir comment DoctoAnimo peut contribuer à améliorer votre efficacité quotidienne.\n\nÀ bientôt,\n[Votre Prénom]\nDoctoAnimo\"\n    }\n]\nHypothèse : Ajout de la mention \"Prenez rendez-vous via [lien de démo] pour une session de 20 minutes\" pour inciter à l'action.",
+   "error": null,
+   "passed": 0,
+   "tokens_per_s": 28.3,
+   "finish_reason": "stop",
+   "vram_mb": 1850,
+   "gpu_pct": 48,
+   "num_ctx": 8192,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": false,
+     "detail": "pas un tableau JSON"
+    },
+    {
+     "name": "keys_exact",
+     "ok": false,
+     "detail": "pas un tableau d'objets"
+    },
+    {
+     "name": "field_max_words",
+     "ok": false,
+     "detail": "pas un tableau d'objets"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "model": "ministral-3:3b",
+   "harness": "direct",
+   "prompt_id": "support-ticket",
+   "domain": "support",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-11-23T10:05:21+00:00",
+   "ended_at": "2026-11-23T10:05:30+00:00",
+   "latency_s": 8.444573819000652,
+   "ttft_s": 0.25844722500005446,
+   "tokens_in": 1101,
+   "tokens_out": 232,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "**Objet : Remboursement abonnement – Clinique des Lices**\n\nBonjour la Dr Martin,\n\nNous nous excusons sincèrement pour ce double prélèvement, un bug corrigé récemment ayant causé cette erreur. Nous avons déjà déclenché un remboursement intégral par Stripe pour votre compte – le retour vous sera crédité sous **5 à 10 jours ouvrés**.\n\nPour éviter toute confusion à l’avenir, rappelons que notre abonnement est **unique et facturé mensuellement** (59 € HT). Si vous souhaitez une confirmation de l’état de votre réclamation, n’hésitez pas à nous contacter.\n\nNous restons à votre disposition pour toute précision et vous remercions de votre compréhension.\n\nBien cordialement,\nDoctoAnimo\n[Coordonnées : support@doctoanimo.fr / 01 23 45 67 89]\n\n---\n**Hypothèse :** Si le remboursement Stripe échoue, proposer un virement manuel vers le même IBAN que le prélèvement initial.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": 28.3,
+   "finish_reason": "stop",
+   "vram_mb": 1850,
+   "gpu_pct": 48,
+   "num_ctx": 8192,
+   "checks": [
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "131 mots (max 150)"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 5\\s*(à|a|-|–)\\s*10\\s*jours"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "model": "ministral-3:3b",
+   "harness": "direct",
+   "prompt_id": "support-ticket",
+   "domain": "support",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-11-23T10:05:30+00:00",
+   "ended_at": "2026-11-23T10:05:38+00:00",
+   "latency_s": 7.876634279000427,
+   "ttft_s": 0.11605317999965337,
+   "tokens_in": 1101,
+   "tokens_out": 217,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "**Objet : Réfutation de prélèvement et remboursement en cours**\n\nBonjour Madame la Dr Martin,\n\nNous comprenons parfaitement votre réaction et nous tenons à vous remercier pour votre confiance, malgré cette erreur regrettable.\n\nEn effet, ce prélèvement est dû à un bug temporaire, correcté depuis quelques jours. Vous avez déjà bénéficié d’un remboursement intégral sous **Stripe**, avec un retour vers vous dès 5 à 10 jours ouvrés.\n\nPour éviter toute confusion, nous vous avons noté que votre prochaine facturation (si applicable) s’effectuera **uniquement une fois par mois**, et avec un préavis de 3 jours.\n\nNous restons à votre disposition pour un échange si besoin, et vous remercions de votre patience pendant cette période de transition.\n\nBien cordialement,\n**DoctoAnimo**\n[Service Client – Réf. [X]]\n\n\n*Hypothèse : Aucun remboursement physique n'est attendu pour ce cas (réversible instantanément via Stripe).*",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": 28.0,
+   "finish_reason": "stop",
+   "vram_mb": 1850,
+   "gpu_pct": 48,
+   "num_ctx": 8192,
+   "checks": [
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "136 mots (max 150)"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 5\\s*(à|a|-|–)\\s*10\\s*jours"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "model": "ministral-3:3b",
+   "harness": "direct",
+   "prompt_id": "support-ticket",
+   "domain": "support",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-11-23T10:05:38+00:00",
+   "ended_at": "2026-11-23T10:05:47+00:00",
+   "latency_s": 8.988755560001664,
+   "ttft_s": 0.11583489300028305,
+   "tokens_in": 1101,
+   "tokens_out": 252,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "**Objet : Référence à votre abonnement – Correction en cours**\n\nMadame la Dr Martin,\n\nNous regrettons vivement cette situation et nous tenons à vous remercier pour votre confiance malgré ce dysfonctionnement passé.\n\nUn bug de prélèvement double a été identifié et corrigé le **10 octobre**. Le remboursé de **118 € (59 € x 2)** a été déjà traité par Stripe – vous recevrez le crédit sous **5 à 10 jours ouvrés**, selon le délai de traitement Stripe.\n\nPour éviter ce genre d’anomalie à l’avenir, nous déployons une **validation en double en temps réel** sur nos prélevements. Vous pouvez vérifier l’historique avec votre compte DoctoAnimo ou consulter Stripe (compte client).\n\nN’hésitez pas à nous faire part de vos retours pour renforcer la fiabilité de notre processus. Nous restons à votre disposition pour échanger sur un éventuel remboursement anticipé si besoin.\n\nCordialement,\nL’équipe DoctoAnimo\n**P.S.** – Notre objectif est de résoudre ce problème dès que possible pour vous et vos partenaires.",
+   "error": null,
+   "passed": 0,
+   "tokens_per_s": 28.4,
+   "finish_reason": "stop",
+   "vram_mb": 1850,
+   "gpu_pct": 48,
+   "num_ctx": 8192,
+   "checks": [
+    {
+     "name": "max_words",
+     "ok": false,
+     "detail": "159 mots (max 150)"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 5\\s*(à|a|-|–)\\s*10\\s*jours"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    }
+   ]
+  }
+ ]
+}

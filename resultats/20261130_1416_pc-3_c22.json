@@ -1,0 +1,87 @@
+{
+ "format": 1,
+ "pc": "pc-3",
+ "author": "auteur-3",
+ "app_commit": "accbba1",
+ "machine": {
+  "cpu": "13th Gen Intel(R) Core(TM) i5-1335U",
+  "cores": 12,
+  "ram_gb": 15.3,
+  "gpu": "Intel Corporation Raptor Lake-P [UHD Graphics] (rev 04)",
+  "vram_mb": null,
+  "os": "Linux 7.3.5-2-liquorix-amd64",
+  "ollama": "0.40.7"
+ },
+ "campaign": {
+  "id": 22,
+  "name": "Test afzqgeqzhseohmdtkomodrijh",
+  "created_at": "2026-11-30T14:14:25+00:00",
+  "finished_at": "2026-11-30T14:16:38+00:00",
+  "status": "done",
+  "prompts_version": "5501b027420a",
+  "config": {
+   "models": [
+    "gpt-oss-120b"
+   ],
+   "harnesses": [
+    "direct"
+   ],
+   "prompts": [
+    "eng-landing"
+   ],
+   "repetitions": 1,
+   "temperature": 0.7,
+   "timeout": 300.0,
+   "harness_timeout": 1200.0,
+   "retries": 1,
+   "num_ctx": null,
+   "num_thread": null,
+   "judge": "glm-5.3"
+  }
+ },
+ "runs": [
+  {
+   "id": 84,
+   "model": "gpt-oss-120b",
+   "harness": "direct",
+   "prompt_id": "eng-landing",
+   "domain": "engineering",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-11-30T14:14:26+00:00",
+   "ended_at": "2026-11-30T14:15:04+00:00",
+   "latency_s": 38.41550207200271,
+   "ttft_s": 4.7858079460020235,
+   "tokens_in": 916,
+   "tokens_out": 2296,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0017399599999999998,
+   "response": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n<title>DoctoAnimo – Veterinary Teleconsultations for Pet Owners</title>\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n<style>\n:root{\n    --navy:#1F3F6E;\n    --light:#4A86C5;\n    --white:#ffffff;\n    --gray:#f5f5f5;\n}\nbody{margin:0;font-family:Arial,Helvetica,sans-serif;background:#fff;color:#333;}\na{color:var(--light);text-decoration:none;}\nheader{\n    background:var(--navy);\n    color:var(--white);\n    padding:1rem 2rem;\n    display:flex;\n    justify-content:space-between;\n    align-items:center;\n}\nheader .logo{font-size:1.5rem;font-weight:bold;}\nheader nav a{margin-left:1rem;color:var(--white);}\n.hero{\n    background:linear-gradient(rgba(31,63,110,0.8),rgba(31,63,110,0.8)),url('https://via.placeholder.com/1500x600') center/cover no-repeat;\n    color:var(--white);\n    text-align:center;\n    padding:4rem 1rem;\n}\n.hero h1{font-size:2.5rem;margin:0.5rem 0;}\n.hero p{font-size:1.2rem;margin:1rem 0;}\n.hero button{\n    background:var(--light);\n    border:none;\n    color:var(--white);\n    padding:0.8rem 1.5rem;\n    font-size:1rem;\n    cursor:pointer;\n    border-radius:4px;\n}\nsection{padding:3rem 1rem;max-width:1200px;margin:auto;}\nh2{color:var(--navy);text-align:center;margin-bottom:2rem;}\n.steps,.modes,.reassure,.pricing{display:flex;flex-wrap:wrap;gap:2rem;justify-content:center;}\n.card{\n    background:var(--gray);\n    border-radius:8px;\n    padding:1.5rem;\n    flex:1 1 250px;\n    text-align:center;\n}\n.card img{max-width:80px;margin-bottom:1rem;}\n.btn{\n    background:var(--light);\n    color:var(--white);\n    border:none;\n    padding:0.6rem 1.2rem;\n    border-radius:4px;\n    cursor:pointer;\n}\n.faq-item{border-top:1px solid #ddd;padding:1rem 0;}\n.faq-question{\n    font-weight:bold;\n    cursor:pointer;\n    position:relative;\n    padding-right:1.5rem;\n}\n.faq-question::after{\n    content:\"▼\";\n    position:absolute;\n    right:0;\n    transition:transform .3s;\n}\n.faq-question.active::after{transform:rotate(180deg);}\n.faq-answer{display:none;padding-top:0.5rem;}\nfooter{\n    background:var(--navy);\n    color:var(--white);\n    text-align:center;\n    padding:2rem 1rem;\n    font-size:0.9rem;\n}\n@media (max-width:768px){\n    .hero h1{font-size:2rem;}\n    .steps,.modes,.reassure,.pricing{flex-direction:column;align-items:center;}\n}\n</style>\n</head>\n<body>\n<header>\n    <div class=\"logo\">DoctoAnimo</div>\n    <nav>\n        <a href=\"#how-it-works\">How it works</a>\n        <a href=\"#pricing\">Pricing</a>\n        <a href=\"#faq\">FAQ</a>\n    </nav>\n</header>\n\n<section class=\"hero\">\n    <h1>Fast, Safe Veterinary Care for Your Pet</h1>\n    <p>Connect with licensed veterinarians anytime, anywhere – video, call or message.</p>\n    <button onclick=\"location.href='#pricing'\">Book a Consultation</button>\n</section>\n\n<section id=\"how-it-works\">\n    <h2>How It Works</h2>\n    <div class=\"steps\">\n        <div class=\"card\">\n            <img src=\"https://via.placeholder.com/80?text=1\" alt=\"Step 1\">\n            <h3>Choose a Service</h3>\n            <p>Select video, call or message consultation.</p>\n        </div>\n        <div class=\"card\">\n            <img src=\"https://via.placeholder.com/80?text=2\" alt=\"Step 2\">\n            <h3>Book Instantly</h3>\n            <p>Pick a convenient time, even evenings or nights.</p>\n        </div>\n        <div class=\"card\">\n            <img src=\"https://via.placeholder.com/80?text=3\" alt=\"Step 3\">\n            <h3>Get Expert Help</h3>\n            <p>Talk to a licensed veterinarian and receive a digital health record.</p>\n        </div>\n    </div>\n</section>\n\n<section id=\"consultation-modes\">\n    <h2>Consultation Modes</h2>\n    <div class=\"modes\">\n        <div class=\"card\">\n            <img src=\"https://via.placeholder.com/80?text=Video\" alt=\"Video\">\n            <h3>Video Call</h3>\n            <p>Live face‑to‑face with your vet.</p>\n        </div>\n        <div class=\"card\">\n            <img src=\"https://via.placeholder.com/80?text=Call\" alt=\"Call\">\n            <h3>Audio Call</h3>\n            <p>Speak directly, no camera needed.</p>\n        </div>\n        <div class=\"card\">\n            <img src=\"https://via.placeholder.com/80?text=Msg\" alt=\"Message\">\n            <h3>Message</h3>\n            <p>Send photos and questions at any time.</p>\n        </div>\n    </div>\n</section>\n\n<section id=\"reassurance\">\n    <h2>Why Trust DoctoAnimo?</h2>\n    <div class=\"reassure\">\n        <div class=\"card\">\n            <img src=\"https://via.placeholder.com/80?text=Vet\" alt=\"Veterinarians\">\n            <h3>Licensed Veterinarians</h3>\n            <p>All professionals are fully certified and insured.</p>\n        </div>\n        <div class=\"card\">\n            <img src=\"https://via.placeholder.com/80?text=GDPR\" alt=\"GDPR\">\n            <h3>GDPR Compliant</h3>\n            <p>Your data is stored securely with your consent.</p>\n        </div>\n        <div class=\"card\">\n            <img src=\"https://via.placeholder.com/80?text=HDS\" alt=\"HDS\">\n            <h3>HDS‑Certified Hosting</h3>\n            <p>Health data is protected on a certified French cloud.</p>\n        </div>\n    </div>\n</section>\n\n<section id=\"pricing\">\n    <h2>Transparent Pricing</h2>\n    <div class=\"pricing\">\n        <div class=\"card\">\n            <h3>Pay per Consultation</h3>\n            <p><strong>€2.90</strong> per booking (excl. VAT)</p>\n            <button class=\"btn\" onclick=\"location.href='#'\">Start Now</button>\n        </div>\n    </div>\n</section>\n\n<section id=\"faq\">\n    <h2>Frequently Asked Questions</h2>\n    <div class=\"faq-item\">\n        <div class=\"faq-question\">How do I book a consultation?</div>\n        <div class=\"faq-answer\">Choose the service you need, select a date and time, and confirm your booking. You’ll receive a link to join the session.</div>\n    </div>\n    <div class=\"faq-item\">\n        <div class=\"faq-question\">What if I need an in‑person visit?</div>\n        <div class=\"faq-answer\">Your vet will advise you and can refer you to a nearby clinic for a physical examination.</div>\n    </div>\n    <div class=\"faq-item\">\n        <div class=\"faq-question\">Is my pet’s data safe?</div>\n        <div class=\"faq-answer\">Yes. All data is stored on HDS‑certified servers in France and handled according to GDPR regulations.</div>\n    </div>\n    <div class=\"faq-item\">\n        <div class=\"faq-question\">Can I use the service outside of France?</div>\n        <div class=\"faq-answer\">Currently we operate within France, but we plan to expand to other EU countries later this year.</div>\n    </div>\n</section>\n\n<footer>\n    <p>&copy; 2026 DoctoAnimo. All rights reserved.</p>\n    <p>Contact: <a href=\"mailto:support@doctoanimo.com\">support@doctoanimo.com</a> | Phone: +33 1 23 45 67 89</p>\n</footer>\n\n<script>\ndocument.querySelectorAll('.faq-question').forEach(q=>{\n    q.addEventListener('click',()=>{\n        const active = q.classList.toggle('active');\n        const answer = q.nextElementSibling;\n        answer.style.display = active?'block':'none';\n    });\n});\n</script>\n</body>\n</html>",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 7.8,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "checks": [
+    {
+     "name": "landing_html",
+     "ok": true,
+     "detail": "13/13 contrôles ; rendu à juger à l'œil"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   }
+  }
+ ],
+ "failures": []
+}

@@ -1,0 +1,139 @@
+{
+ "format": 1,
+ "pc": "pc-3",
+ "author": "auteur-3",
+ "app_commit": "443a283",
+ "machine": {
+  "cpu": "13th Gen Intel(R) Core(TM) i5-1335U",
+  "cores": 12,
+  "ram_gb": 15.3,
+  "gpu": "Intel Corporation Raptor Lake-P [UHD Graphics] (rev 04)",
+  "vram_mb": null,
+  "os": "Linux 7.3.5-2-liquorix-amd64",
+  "ollama": "0.40.7"
+ },
+ "campaign": {
+  "id": 10,
+  "name": "Lucie 7B vs Gemma (sales)",
+  "created_at": "2026-11-23T15:34:23+00:00",
+  "finished_at": "2026-11-23T17:14:51+00:00",
+  "status": "done",
+  "prompts_version": "22d07979c9e6",
+  "config": {
+   "models": [
+    "gemma4:e4b",
+    "hf.co/mradermacher/Lucie-7B-Instruct-GGUF:Q4_K_M"
+   ],
+   "harnesses": [
+    "direct",
+    "opencode"
+   ],
+   "prompts": [
+    "sales-sequence"
+   ],
+   "repetitions": 1,
+   "temperature": 0.7,
+   "timeout": 300.0,
+   "harness_timeout": 1200.0,
+   "retries": 1,
+   "num_ctx": null,
+   "num_thread": null
+  }
+ },
+ "runs": [
+  {
+   "id": 43,
+   "model": "gemma4:e4b",
+   "harness": "direct",
+   "prompt_id": "sales-sequence",
+   "domain": "sales",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-11-23T15:34:23+00:00",
+   "ended_at": "2026-11-23T15:43:39+00:00",
+   "latency_s": 535.1041242050014,
+   "ttft_s": 334.7839448650011,
+   "tokens_in": 1017,
+   "tokens_out": 1246,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": "```json\n[\n  {\n    \"jour\": 1,\n    \"objet\": \"Optimisez la gestion de votre cabinet vétérinaire\",\n    \"corps\": \"Bonjour [Nom du contact],\\n\\nEn tant que cabinet vétérinaire, votre temps est une ressource précieuse. Nous savons que la gestion des rendez-vous et l'attente des clients peuvent être chronophages.\\n\\nDoctoAnimo est la plateforme qui vous permet d'intégrer la téléconsultation en toute simplicité, sans bouleverser votre pratique existante. Nos outils permettent de libérer du temps administratif et d'atteindre de nouveaux clients.\\n\\nSeriez-vous disponible pour une courte démonstration de 20 minutes la semaine prochaine ?\\nCordialement,\\n[Votre Nom]\"\n  },\n  {\n    \"jour\": 4,\n    \"objet\": \"Atteindre vos clients même après les heures d'ouverture\",\n    \"corps\": \"Bonjour [Nom du contact],\\n\\nNous continuons de penser à l'efficacité de votre cabinet. Les clients ont des besoins en dehors des heures classiques d'ouverture. C'est là que DoctoAnimo intervient.\\n\\nNotre solution SaaS vous permet de proposer des téléconsultations en soirée et la nuit. Non seulement cela augmente votre accessibilité, mais cela sécurise également le dossier de santé de chaque animal dans un environnement HDS.\\n\\nSi l'idée d'augmenter votre portée de consultation vous intéresse, un appel de 20 minutes serait idéal pour vous montrer comment cela fonctionne.\\nCordialement,\\n[Votre Nom]\"\n  },\n  {\n    \"jour\": 8,\n    \"objet\": \"Dernière tentative : Moderniser votre pratique vétérinaire\",\n    \"corps\": \"Bonjour [Nom du contact],\\n\\nJe comprends que vous êtes très sollicité. Je ne veux pas insister, mais je voulais m'assurer que vous connaissiez DoctoAnimo.\\n\\nNos 40 cliniques partenaires utilisent déjà notre solution pour transformer leur gestion et capter de nouveaux revenus avec un abonnement simple. C'est une manière simple de vous démarquer de la concurrence.\\n\\nSi le temps est trop court en ce moment, pas de souci. Sinon, seriez-vous disponible pour cette démo de 20 minutes ?\\nBien à vous,\\n[Votre Nom]\"\n  }\n]\n```",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": 2.8,
+   "finish_reason": "stop",
+   "vram_mb": 0,
+   "gpu_pct": 0,
+   "num_ctx": 8192,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "3 éléments (attendu 3)"
+    },
+    {
+     "name": "keys_exact",
+     "ok": true,
+     "detail": "clés exactes"
+    },
+    {
+     "name": "field_max_words",
+     "ok": true,
+     "detail": "mots de « corps » [76, 89, 82] (max 120)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   }
+  },
+  {
+   "id": 45,
+   "model": "hf.co/mradermacher/Lucie-7B-Instruct-GGUF:Q4_K_M",
+   "harness": "direct",
+   "prompt_id": "sales-sequence",
+   "domain": "sales",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-11-23T16:23:40+00:00",
+   "ended_at": "2026-11-23T16:34:51+00:00",
+   "latency_s": 648.4683031139975,
+   "ttft_s": 158.0095218409988,
+   "tokens_in": 1066,
+   "tokens_out": 1060,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": " 1. Prospection - Jour J: Objet: Présentation de DoctoAnimo pour cliniques vétérinaires [#2026-1]\n\n Bonjour,\n\n Nous sommes une start-up française spécialisée dans la téléconsultation vétérinaire. Notre modèle est basé sur celui de Doctolib mais nous l' avons adapté spécifiquement aux animaux de compagnie. Nos services comprennent des consultations à distance en visio, par appel audio ou message, ainsi qu' un suivi personnalisé pour chaque animal.\n\n Nous sommes convaincus que notre solution peut être une véritable valeur ajoutée pour votre clinique vétérinaire. Voici les points clés :\n\n- **Simplicité d' utilisation**: Notre plateforme est conçue pour tous types de dispositifs et navigateurs web.\n- **Fonctionnalités avancées**: Prise de rendez-vous en ligne, historique des échanges avec le patient, et dossier médical sécurisé.\n- **Performance**: Nous avons une solution vidéo fiable qui supporte plusieurs consultations simultanément.\n\n Lors d' un appel découverte gratuit, nous vous proposons une démonstration détaillée de notre plateforme pendant 20 minutes pour que vous puissiez constater par vous-même l' efficacité de DoctoAnimo.\n\n---\n\n 2. Prospection - Jour J: Objet: Présentation de DoctoAnimo pour cliniques vétérinaires [#2026-2]\n\n Bonjour,\n\n Nous avons le plaisir de vous inviter à un appel découverte gratuit avec notre équipe technique. Cette session virtuelle nous permettra de vous présenter en détail les fonctionnalités et l' interface utilisateur de DoctoAnimo, spécialement conçues pour répondre aux besoins des cliniques vétérinaires modernes.\n\n Au cours de cet échange d' environ 20 minutes, nous aborderons notamment:\n\n- **Témoignages clients**\n- **Fonctionnalités clés** ( consultation à distance, historique patient)\n- **Support technique et formation**\n- **Options de personnalisation** pour votre clinique vétérinaire\n\n Nous sommes convaincus que cette démonstration sera l' occasion idéale pour vous de prendre une décision informée quant au déploiement de DoctoAnimo dans votre établissement.\n\n---\n\n 3. Prospection - Jour J: Objet: Présentation de DoctoAnimo pour cliniques vétérinaires [#2026-3]\n\n Bonjour,\n\n Dans le cadre d' un événement professionnel où nous serons présents, nous avons l' opportunité de vous présenter plus en détails notre solution de téléconsultation vétérinaire. Cet événement est ouvert à tous les professionnels du secteur animalier et vise à rassembler ceux qui souhaitent découvrir comment DoctoAnimo peut transformer leur pratique quotidienne.\n\n Rejoignez-nous le [ date] à [ heure] pour une démonstration live d' environ 20 minutes. Vous découvrirez notamment :\n\n- **Démonstration de la plateforme**\n- **Témoignages clients** ( vétérinaires et propriétaires)\n- **Opportunités de partenariat** avec DoctoAnimo\n\n Nous sommes impatients de vous voir lors de cet événement, car nous pensons que c' est le moyen idéal pour établir une relation de confiance. Si cela vous convient, envoyez simplement un email à [ adresse e-mail] pour confirmer votre présence.\n\n---\n\n Format JSON:\n```json\n{\n   \" jour\": \" Jour J\",\n   \" objet\": \" Présentation de DoctoAnimo pour cliniques vétérinaires\",\n   \" corps\": [\n     \" Bonjour,\",\n     \" Nous sommes une start-up française spécialisée dans la téléconsultation vétérinaire. Notre modèle est basé sur celui de Doctolib mais nous l' avons adapté spécifiquement aux animaux de compagnie.\",\n     \" Voici les points clés :\",\n     \"- **Simplicité d' utilisation**: Notre plateforme est conçue pour tous types de dispositifs et navigateurs web.\",\n     \"- **Fonctionnalités avancées**: Prise de rendez-vous en ligne, historique des échanges avec le patient, et dossier médical sécurisé.\",\n     \"- **Performance**: Nous avons une solution vidéo fiable qui supporte plusieurs consultations simultanément.\",\n     \"---\",\n     \" Bonjour,\",\n     \" Nous avons le plaisir de vous inviter à un appel découverte gratuit avec notre équipe technique. Cette session virtuelle nous permettra de vous présenter en détail les fonctionnalités et l' interface utilisateur de DoctoAnimo, spécialement conçues pour répondre aux besoins des cliniques vétérinaires modernes.\",\n     \"---\",\n     \" Bonjour,\",\n     \" Nous serons présents lors d' un événement professionnel où nous avons l' opportunité de vous présenter plus en détails notre solution de téléconsultation vétérinaire. Cet événement est ouvert à tous les professionnels du secteur animalier et vise à rassembler ceux qui souhaitent découvrir comment DoctoAnimo peut transformer leur pratique quotidienne.\",\n     \"---\",\n     \" Rejoignez-nous le [ date] à [ heure] pour une démonstration live d' environ 20 minutes. Vous découvrirez notamment :\",\n     \"[ Liste des points clés détaillés]\"\n   ]\n}\n```",
+   "error": null,
+   "passed": 0,
+   "tokens_per_s": 2.2,
+   "finish_reason": "stop",
+   "vram_mb": 0,
+   "gpu_pct": 0,
+   "num_ctx": 8192,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": false,
+     "detail": "pas un tableau JSON"
+    },
+    {
+     "name": "keys_exact",
+     "ok": false,
+     "detail": "pas un tableau d'objets"
+    },
+    {
+     "name": "field_max_words",
+     "ok": false,
+     "detail": "pas un tableau d'objets"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   }
+  }
+ ]
+}

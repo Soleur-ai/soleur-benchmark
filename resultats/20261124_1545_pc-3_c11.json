@@ -1,0 +1,81 @@
+{
+ "format": 1,
+ "pc": "pc-3",
+ "author": "auteur-3",
+ "app_commit": "443a283",
+ "machine": {
+  "cpu": "13th Gen Intel(R) Core(TM) i5-1335U",
+  "cores": 12,
+  "ram_gb": 15.3,
+  "gpu": "Intel Corporation Raptor Lake-P [UHD Graphics] (rev 04)",
+  "vram_mb": null,
+  "os": "Linux 7.3.5-2-liquorix-amd64",
+  "ollama": "0.40.7"
+ },
+ "campaign": {
+  "id": 11,
+  "name": "Test Lucie 7B - SQL",
+  "created_at": "2026-11-24T14:56:25+00:00",
+  "finished_at": "2026-11-24T15:45:48+00:00",
+  "status": "done",
+  "prompts_version": "22d07979c9e6",
+  "config": {
+   "models": [
+    "hf.co/mradermacher/Lucie-7B-Instruct-GGUF:Q4_K_M"
+   ],
+   "harnesses": [
+    "direct",
+    "opencode"
+   ],
+   "prompts": [
+    "eng-sql"
+   ],
+   "repetitions": 1,
+   "temperature": 0.7,
+   "timeout": 300.0,
+   "harness_timeout": 1200.0,
+   "retries": 1,
+   "num_ctx": null,
+   "num_thread": null
+  }
+ },
+ "runs": [
+  {
+   "id": 47,
+   "model": "hf.co/mradermacher/Lucie-7B-Instruct-GGUF:Q4_K_M",
+   "harness": "direct",
+   "prompt_id": "eng-sql",
+   "domain": "engineering",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-11-24T14:56:25+00:00",
+   "ended_at": "2026-11-24T15:18:53+00:00",
+   "latency_s": 1329.338091832,
+   "ttft_s": 159.613071602,
+   "tokens_in": 1113,
+   "tokens_out": 2215,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0,
+   "response": " I would like a SQL database schema for DoctoAnimo, including the table names and some explanations about their content and relationships within the system. Here' s an example of what this schema could look like:\n\n```sql\n CREATE TABLE `particuliers` (\n   `idParticulier` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,\n   `nom` VARCHAR( 255) NOT NULL,\n   `prenom` VARCHAR( 255) NOT NULL,\n   `email` VARCHAR( 255) UNIQUE NOT NULL,\n   `adresse` VARCHAR( 255),\n   `telephone` VARCHAR( 255),\n   `dateEntreeEnContact` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,\n   FOREIGN KEY (`email`) REFERENCES `clients`(`email`) ON DELETE CASCADE ON UPDATE CASCADE,\n   CONSTRAINT `fk_particuliers_clients_email`\n);\n\n CREATE TABLE `animaux` (\n   `idAnimal` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,\n   `nom` VARCHAR( 255) NOT NULL,\n   `espece` VARCHAR( 255),\n   `race` VARCHAR( 255),\n   `dateNaissance` DATE,\n   FOREIGN KEY (`idAnimal`) REFERENCES `clients`(`idParticulier`) ON DELETE CASCADE ON UPDATE CASCADE,\n);\n\n CREATE TABLE `cliniques` (\n   `idClinique` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,\n   `nom` VARCHAR( 255) NOT NULL,\n   `adresse` VARCHAR( 255),\n   `telephone` VARCHAR( 255),\n   FOREIGN KEY (`idClinique`) REFERENCES `clients`(`email`) ON DELETE CASCADE ON UPDATE CASCADE,\n);\n\n CREATE TABLE `veterinaires` (\n   `idVeterinaire` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,\n   `nom` VARCHAR( 255) NOT NULL,\n   `prenom` VARCHAR( 255),\n   `specialite` VARCHAR( 255),\n   `email` VARCHAR( 255) UNIQUE NOT NULL,\n   FOREIGN KEY (`idVeterinaire`) REFERENCES `clients`(`email`) ON DELETE CASCADE ON UPDATE CASCADE,\n);\n\n CREATE TABLE `abonnements` (\n   `idAbonnement` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,\n   `dateDebut` DATE,\n   `dateFin` DATE,\n   `clinique_id` INT NOT NULL,\n   FOREIGN KEY (`clinique_id`) REFERENCES `clients`(`idClinique`) ON DELETE CASCADE ON UPDATE CASCADE,\n);\n\n CREATE TABLE `teleconsultatitions` (\n   `idTelConsultation` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,\n   `date` DATE,\n   `animal_id` INT NOT NULL,\n   `veterinaire_id` INT NOT NULL,\n   `message` TEXT,\n   FOREIGN KEY (`animal_id`) REFERENCES `animaux`(`idAnimal`) ON DELETE CASCADE ON UPDATE CASCADE,\n   FOREIGN KEY (`veterinaire_id`) REFERENCES `veterinaires`(`idVeterinaire`) ON DELETE CASCADE ON UPDATE CASCADE,\n);\n\n CREATE TABLE `consultations` (\n   `idConsultation` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,\n   `date` DATE,\n   `animal_id` INT NOT NULL,\n   `veterinaire_id` INT NOT NULL,\n   `message` TEXT,\n   FOREIGN KEY (`animal_id`) REFERENCES `animaux`(`idAnimal`) ON DELETE CASCADE ON UPDATE CASCADE,\n   FOREIGN KEY (`veterinaire_id`) REFERENCES `veterinaires`(`idVeterinaire`) ON DELETE CASCADE ON UPDATE CASCADE,\n);\n\n CREATE TABLE `dossier_de_sante_animaux` (\n   `idDosAnimal` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,\n   `animal_id` INT NOT NULL,\n   `nom` VARCHAR( 255) NOT NULL,\n   `espece` VARCHAR( 255),\n   `race` VARCHAR( 255),\n   `dateNaissance` DATE,\n   FOREIGN KEY (`animal_id`) REFERENCES `animaux`(`idAnimal`) ON DELETE CASCADE ON UPDATE CASCADE,\n);\n\n CREATE TABLE `paiements` (\n   `idPaiement` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,\n   `montant` DECIMAL( 10,2),\n   `datePaiement` DATE,\n   `veterinaire_id` INT NOT NULL,\n   FOREIGN KEY (`veterinaire_id`) REFERENCES `veterinaires`(`idVeterinaire`) ON DELETE CASCADE ON UPDATE CASCADE,\n);\n\n CREATE TABLE `consentements_RGDP` (\n   `idConsentement` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,\n   `dateAcceptation` DATE,\n   `veterinaire_id` INT NOT NULL,\n   FOREIGN KEY (`veterinaire_id`) REFERENCES `veterinaires`(`idVeterinaire`) ON DELETE CASCADE ON UPDATE CASCADE,\n);\n\n CREATE TABLE `consentements_HebergeurCloud` (\n   `idConsentement` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,\n   `dateAcceptation` DATE,\n   `veterinaire_id` INT NOT NULL,\n   FOREIGN KEY (`veterinaire_id`) REFERENCES `veterinaires`(`idVeterinaire`) ON DELETE CASCADE ON UPDATE CASCADE,\n);\n\n CREATE TABLE `message_particuliers` (\n   `idMessageParticulier` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,\n   `email` VARCHAR( 255) NOT NULL,\n   `contenu` TEXT,\n   FOREIGN KEY (`email`) REFERENCES `particuliers`(`email`) ON DELETE CASCADE ON UPDATE CASCADE,\n);\n\n CREATE TABLE `message_veterinaires` (\n   `idMessageVeterinaire` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,\n   `email` VARCHAR( 255) NOT NULL,\n   `contenu` TEXT,\n   FOREIGN KEY (`email`) REFERENCES `veterinaires`(`email`) ON DELETE CASCADE ON UPDATE CASCADE,\n);\n\n CREATE TABLE `message_teleconsultatitions` (\n   `idMessageTelConsultation` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,\n   `email` VARCHAR( 255) NOT NULL,\n   `contenu` TEXT,\n   FOREIGN KEY (`email`) REFERENCES `particuliers`(`email`) ON DELETE CASCADE ON UPDATE CASCADE,\n);\n\n CREATE TABLE `message_dossier_de_sante_animaux` (\n   `idMessageDosAnimal` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,\n   `email` VARCHAR( 255) NOT NULL,\n   `contenu` TEXT,\n   FOREIGN KEY (`email`) REFERENCES `particuliers`(`email`) ON DELETE CASCADE ON UPDATE CASCADE,\n);\n\n CREATE TABLE `message_paiements` (\n   `idMessagePaiement` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,\n   `email` VARCHAR( 255) NOT NULL,\n   `contenu` TEXT,\n   FOREIGN KEY (`email`) REFERENCES `particuliers`(`email`) ON DELETE CASCADE ON UPDATE CASCADE,\n);\n\n CREATE TABLE `message_consentements_RGDP` (\n   `idMessageConsentement` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,\n   `dateAcceptation` DATE,\n   `email` VARCHAR( 255) NOT NULL,\n   FOREIGN KEY (`email`) REFERENCES `consentements_RGDP`(`idConsentement`) ON DELETE CASCADE ON UPDATE CASCADE,\n);\n\n CREATE TABLE `message_consentements_HebergeurCloud` (\n   `idMessageConsentement` INT NOT NULL AUTO_INCREMENT PRIMARY KEY,\n   `dateAcceptation` DATE,\n   `email` VARCHAR( 255) NOT NULL,\n   FOREIGN KEY (`email`) REFERENCES `consentements_HebergeurCloud`(`idConsentement`) ON DELETE CASCADE ON UPDATE CASCADE,\n);\n```sql\n\n Note that this is a simple example and the actual database schema would likely be more complex to reflect the specific features of DoctoAnimo. This schema provides a starting point for understanding how the tables might be structured to support the various functionalities of the platform.",
+   "error": null,
+   "passed": 0,
+   "tokens_per_s": 1.9,
+   "finish_reason": "stop",
+   "vram_mb": 0,
+   "gpu_pct": 0,
+   "num_ctx": 8192,
+   "checks": [
+    {
+     "name": "sql_sqlite",
+     "ok": false,
+     "detail": "SQLite : 17 erreur(s) sur 18 instructions, 1 tables ; cliniques 0/3, vétérinaires 0/5, particuliers 0/10, animaux 0/15, consultations 0/20 ; 1re erreur : near \")\": syntax error"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   }
+  }
+ ]
+}

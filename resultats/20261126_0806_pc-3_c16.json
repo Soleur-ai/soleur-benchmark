@@ -1,0 +1,233 @@
+{
+ "format": 1,
+ "pc": "pc-3",
+ "author": "auteur-3",
+ "app_commit": "f14a996",
+ "machine": {
+  "cpu": "13th Gen Intel(R) Core(TM) i5-1335U",
+  "cores": 12,
+  "ram_gb": 15.3,
+  "gpu": "Intel Corporation Raptor Lake-P [UHD Graphics] (rev 04)",
+  "vram_mb": null,
+  "os": "Linux 7.3.5-2-liquorix-amd64",
+  "ollama": "0.40.7"
+ },
+ "campaign": {
+  "id": 16,
+  "name": "GLM VS Deepseek - finance",
+  "created_at": "2026-11-26T08:04:59+00:00",
+  "finished_at": "2026-11-26T08:06:58+00:00",
+  "status": "done",
+  "prompts_version": "22d07979c9e6",
+  "config": {
+   "models": [
+    "glm-5.3",
+    "deepseek-v4.1-flash-1017"
+   ],
+   "harnesses": [
+    "direct"
+   ],
+   "prompts": [
+    "fin-treasury"
+   ],
+   "repetitions": 2,
+   "temperature": 0.7,
+   "timeout": 300.0,
+   "harness_timeout": 1200.0,
+   "retries": 1,
+   "num_ctx": null,
+   "num_thread": null
+  }
+ },
+ "runs": [
+  {
+   "id": 63,
+   "model": "glm-5.3",
+   "harness": "direct",
+   "prompt_id": "fin-treasury",
+   "domain": "finance",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-11-26T08:04:59+00:00",
+   "ended_at": "2026-11-26T08:05:33+00:00",
+   "latency_s": 34.26191335600015,
+   "ttft_s": 33.228219180999986,
+   "tokens_in": 1144,
+   "tokens_out": 7871,
+   "tokens_estimated": 0,
+   "cost_usd": 0.052152155000000006,
+   "response": "| Mois | Revenus | Dépenses | Flux net | Trésorerie de fin de mois |\n|---|---:|---:|---:|---:|\n| Octobre 2026 | 4 862 € | 7 500 € | -2 638 € | 57 362 € |\n| Novembre 2026 | 5 624 € | 7 500 € | -1 876 € | 55 486 € |\n| Décembre 2026 | 6 386 € | 10 500 € | -4 114 € | 51 372 € |\n| Janvier 2027 | 7 148 € | 7 500 € | -352 € | 51 020 € |\n| Février 2027 | 7 910 € | 7 500 € | +410 € | 51 430 € |\n| Mars 2027 | 8 672 € | 7 500 € | +1 172 € | 52 602 € |\n| **Total** | **40 602 €** | **48 000 €** | **-7 398 €** | **52 602 €** |\n\nHypothèse : la croissance (+8 cliniques, +100 téléconsultations) prend effet dès octobre (48 cliniques et 700 téléconsultations en octobre), les revenus étant calculés sur les effectifs de chaque mois ; la trésorerie de la ligne « Total » correspond au solde de fin mars 2027.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 3.5,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "checks": [
+    {
+     "name": "numbers_all",
+     "ok": true,
+     "detail": "6/6 valeurs attendues"
+    },
+    {
+     "name": "numbers_all",
+     "ok": true,
+     "detail": "3/3 valeurs attendues"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   }
+  },
+  {
+   "id": 64,
+   "model": "glm-5.3",
+   "harness": "direct",
+   "prompt_id": "fin-treasury",
+   "domain": "finance",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-11-26T08:05:33+00:00",
+   "ended_at": "2026-11-26T08:06:21+00:00",
+   "latency_s": 47.15608130999999,
+   "ttft_s": 46.10872992400027,
+   "tokens_in": 1144,
+   "tokens_out": 7703,
+   "tokens_estimated": 0,
+   "cost_usd": 0.051089555,
+   "response": "| Mois | Revenus (€) | Dépenses (€) | Flux net (€) | Trésorerie fin de mois (€) |\n|---|---:|---:|---:|---:|\n| Octobre 2026 | 4 862 | 7 500 | -2 638 | 57 362 |\n| Novembre 2026 | 5 624 | 7 500 | -1 876 | 55 486 |\n| Décembre 2026 | 6 386 | 10 500 | -4 114 | 51 372 |\n| Janvier 2027 | 7 148 | 7 500 | -352 | 51 020 |\n| Février 2027 | 7 910 | 7 500 | +410 | 51 430 |\n| Mars 2027 | 8 672 | 7 500 | +1 172 | 52 602 |\n| **Totaux (6 mois)** | **40 602** | **48 000** | **-7 398** | **52 602** |\n\nHypothèse : les hausses s'appliquent dès octobre (48 cliniques et 700 téléconsultations en octobre, le point de départ 40/600 correspondant à la situation de fin septembre 2026) ; la trésorerie de la ligne Totaux correspond au solde final au 31 mars 2027 (60 000 € - 7 398 €).",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 3.4,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "checks": [
+    {
+     "name": "numbers_all",
+     "ok": true,
+     "detail": "6/6 valeurs attendues"
+    },
+    {
+     "name": "numbers_all",
+     "ok": true,
+     "detail": "3/3 valeurs attendues"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   }
+  },
+  {
+   "id": 65,
+   "model": "deepseek-v4.1-flash-1017",
+   "harness": "direct",
+   "prompt_id": "fin-treasury",
+   "domain": "finance",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-11-26T08:06:21+00:00",
+   "ended_at": "2026-11-26T08:06:37+00:00",
+   "latency_s": 16.561130804000186,
+   "ttft_s": 15.6548633780003,
+   "tokens_in": 1185,
+   "tokens_out": 2390,
+   "tokens_estimated": 0,
+   "cost_usd": 0.005764949999999999,
+   "response": "| Mois | Revenus | Dépenses | Flux net | Trésorerie de fin de mois |\n|---|---:|---:|---:|---:|\n| Octobre 2026 | 4 862 € | 7 500 € | -2 638 € | 57 362 € |\n| Novembre 2026 | 5 624 € | 7 500 € | -1 876 € | 55 486 € |\n| Décembre 2026 | 6 386 € | 10 500 € | -4 114 € | 51 372 € |\n| Janvier 2027 | 7 148 € | 7 500 € | -352 € | 51 020 € |\n| Février 2027 | 7 910 € | 7 500 € | 410 € | 51 430 € |\n| Mars 2027 | 8 672 € | 7 500 € | 1 172 € | 52 602 € |\n| **Total** | **40 602 €** | **48 000 €** | **-7 398 €** | **52 602 €** |\n\nHypothèse : les augmentations de +8 cliniques et +100 téléconsultations s’appliquent dès octobre, soit 48 cliniques et 700 téléconsultations facturées en octobre.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 4.8,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "checks": [
+    {
+     "name": "numbers_all",
+     "ok": true,
+     "detail": "6/6 valeurs attendues"
+    },
+    {
+     "name": "numbers_all",
+     "ok": true,
+     "detail": "3/3 valeurs attendues"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   }
+  },
+  {
+   "id": 66,
+   "model": "deepseek-v4.1-flash-1017",
+   "harness": "direct",
+   "prompt_id": "fin-treasury",
+   "domain": "finance",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-11-26T08:06:37+00:00",
+   "ended_at": "2026-11-26T08:06:58+00:00",
+   "latency_s": 20.639782074999857,
+   "ttft_s": 19.819608832000085,
+   "tokens_in": 1185,
+   "tokens_out": 4098,
+   "tokens_estimated": 0,
+   "cost_usd": 0.009300509999999998,
+   "response": "| Mois | Revenus (€) | Dépenses (€) | Flux net (€) | Trésorerie de fin de mois (€) |\n|---|---:|---:|---:|---:|\n| Oct. 2026 | 4 862 | 7 500 | -2 638 | 57 362 |\n| Nov. 2026 | 5 624 | 7 500 | -1 876 | 55 486 |\n| Déc. 2026 | 6 386 | 10 500 | -4 114 | 51 372 |\n| Janv. 2027 | 7 148 | 7 500 | -352 | 51 020 |\n| Févr. 2027 | 7 910 | 7 500 | +410 | 51 430 |\n| Mars 2027 | 8 672 | 7 500 | +1 172 | 52 602 |\n| **Total** | **40 602** | **48 000** | **-7 398** | **52 602** |\n\nHypothèse : les +8 cliniques et +100 téléconsultations s’appliquent dès octobre, sur la base des effectifs de fin de mois.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 3.5,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "checks": [
+    {
+     "name": "numbers_all",
+     "ok": true,
+     "detail": "6/6 valeurs attendues"
+    },
+    {
+     "name": "numbers_all",
+     "ok": true,
+     "detail": "3/3 valeurs attendues"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   }
+  }
+ ],
+ "failures": []
+}
