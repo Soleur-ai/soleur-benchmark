@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 
 from .. import machine as machine_info
 from ..config import load_prompts
+from ..judge import criteria_version, shared_judgments
 from ..state import current_machine, db, manager, settings
 from .common import STALE_HARNESS_SQL, parse_files
 from .team import share_campaign
@@ -94,6 +95,8 @@ def campaign_responses(cid: int):
     for r in rows:
         r["checks"] = json.loads(r.pop("checks_json") or "[]")
         r["files"] = parse_files(r.pop("files_json"))
+        r["judgments"] = [dict(g, current=g["criteria_version"] == criteria_version(settings))
+                          for g in shared_judgments(db, settings, r["id"])]
     return rows
 
 

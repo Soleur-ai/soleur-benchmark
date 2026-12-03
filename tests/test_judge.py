@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 import uvicorn
 from fastapi import FastAPI, Request
-from fastapi.responses import StreamingResponse
+from fastapi.responses import PlainTextResponse, StreamingResponse
 from fastapi.testclient import TestClient
 
 from app import judge as J
@@ -34,15 +34,23 @@ fake = FastAPI()
 @fake.post("/v1/chat/completions")
 async def chat(req: Request):
     body = await req.json()
-    if body.get("stream"):  # the model under test (campaign test)
+    judge = body["model"] in ("glm-5.3", "deepseek-v4.1-flash-1017")
+    if judge:
+        CALLS.append(body)
+        if REPLY.get("status"):  # Scaleway gateway error
+            return PlainTextResponse(REPLY["status_body"], status_code=REPLY["status"])
+    content = REPLY["text"] if judge else "We are sorry. Refund within 5 to 10 business days."
+    usage = {"prompt_tokens": 1000, "completion_tokens": 200} if judge else {"prompt_tokens": 11, "completion_tokens": 7}
+    finish = REPLY.get("finish", "stop") if judge else "stop"
+    if body.get("stream"):  # the model under test, and the judge (streamed since 01/12/2026)
         async def gen():
-            yield "data: " + json.dumps({"choices": [{"delta": {"content": "We are sorry. Refund within 5 to 10 business days."}}]}) + "\n\n"
-            yield "data: " + json.dumps({"choices": [], "usage": {"prompt_tokens": 11, "completion_tokens": 7}}) + "\n\n"
+            for i in range(0, len(content), 7):  # the reply arrives in small pieces
+                yield "data: " + json.dumps({"choices": [{"delta": {"content": content[i:i + 7]}}]}) + "\n\n"
+            yield "data: " + json.dumps({"choices": [{"delta": {}, "finish_reason": finish}]}) + "\n\n"
+            yield "data: " + json.dumps({"choices": [], "usage": usage}) + "\n\n"
             yield "data: [DONE]\n\n"
         return StreamingResponse(gen(), media_type="text/event-stream")
-    CALLS.append(body)  # the judge
-    return {"choices": [{"message": {"content": REPLY["text"]}, "finish_reason": "stop"}],
-            "usage": {"prompt_tokens": 1000, "completion_tokens": 200}}
+    return {"choices": [{"message": {"content": content}, "finish_reason": finish}], "usage": usage}
 
 
 @pytest.fixture()
@@ -80,6 +88,7 @@ def env(tmp_path, monkeypatch):
     app = FastAPI()
     app.include_router(J.make_router(db, s, UsageCollector()))
     CALLS.clear()
+    REPLY.clear()
     REPLY["text"] = "```json\n" + json.dumps({"scores": TICKET_SCORES, "issues": ["language_quality: typos"]}) + "\n```"
     with TestClient(app) as c:
         yield {"c": c, "run": run, "s": s, "db": db, "prompts": prompts}
@@ -117,6 +126,7 @@ def test_text_prompt_judged_with_glm_then_deepseek(env):
     REPLY["text"] = "<think>hmm</think>" + json.dumps({"scores": {k: 4 for k in TICKET_SCORES}, "issues": []})
     d = c.post(f"/api/runs/{rid}/judge", json={"judge": "deepseek-v4.1-flash-1017"}).json()
     assert d["verdict"] == "pass" and CALLS[-1]["model"] == "deepseek-v4.1-flash-1017"
+    assert CALLS[-1]["reasoning_effort"] == "low"  # config/judge.yaml: faster DeepSeek grades
     listed = c.get(f"/api/runs/{rid}/judgments").json()
     assert sorted(x["judge"] for x in listed["judgments"]) == ["deepseek-v4.1-flash-1017", "glm-5.3"]
     c.post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"})  # judging again replaces the grade
@@ -249,3 +259,120 @@ def test_run_cli_extra_files_written_as_is_and_kept_in_the_work_folder(tmp_path,
                                    UsageCollector(), extra_files=files))
     assert (wd / "answer" / "a.txt").read_text() == "{prompt} stays"
     assert not (tmp_path / "evil.txt").exists() and not (tmp_path / "abs.txt").exists()
+
+
+def test_chained_prompt_judged_with_the_task_sent_and_the_previous_step(env, monkeypatch):
+    """SAE-49 chained prompts: the judge gets the task as sent (previous answer filled in) and, in harness mode,
+    the previous answer in answer/previous/ so it can compare both pages. Without the task sent: refused, free."""
+    seen = {}
+
+    async def fake_run_cli(harness, model, context, prompt, s, run_key, collector, progress=None, extra_files=None):
+        seen.update(context=context, prompt=prompt, files=extra_files)
+        return RunResult(json.dumps({"scores": {"same_rendering": 4}, "issues": []}), 30.0, None, 5000, 300)
+
+    monkeypatch.setattr(J, "run_cli", fake_run_cli)
+    monkeypatch.setattr(J, "find_bin", lambda name: "/usr/local/bin/" + name)
+    db = env["db"]
+    env["run"](prompt="eng-landing", response="<think>plan</think><html>landing v1</html>",
+               files={"index.html": "<html>v1</html>"})
+    rid = env["run"](prompt="eng-tailwind", response="<think>hidden reasoning</think><html>tailwind</html>")
+    r = env["c"].post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"})
+    assert r.status_code == 409 and "chained prompt" in r.json()["detail"] and not seen  # no prompt_text: refused
+
+    db.execute("UPDATE runs SET prompt_text=? WHERE id=?", ("Here is the landing page: <html>landing v1</html>", rid))
+    assert env["c"].post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"}).status_code == 200
+    assert "Here is the landing page: <html>landing v1</html>" in seen["context"]
+    assert "hidden reasoning" not in seen["context"] and "<html>tailwind</html>" in seen["context"]
+    assert "previous step" in seen["context"] and "Assumption:" in seen["context"]  # template rules
+    assert seen["prompt"] == J.HARNESS_TASK + J.HARNESS_PREVIOUS
+    assert seen["files"] == {"answer/response.txt": "<html>tailwind</html>",
+                             "answer/previous/response.txt": "<html>landing v1</html>",
+                             "answer/previous/files/index.html": "<html>v1</html>"}
+
+
+def test_long_chained_task_cut():
+    assert J.task_text("short") == "short"
+    assert "task cut" in J.task_text("x" * (J.MAX_ANSWER_CHARS + 1))
+
+
+def test_grades_shared_with_the_team_and_cleaned_when_read_back(env):
+    """A judged campaign is shared with its grades (good ones only); a file from another PC is untrusted."""
+    rid = env["run"]()
+    assert env["c"].post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"}).status_code == 200
+    REPLY["text"] = "not json"
+    env["c"].post(f"/api/runs/{rid}/judge", json={"judge": "deepseek-v4.1-flash-1017"})  # failed grade: stays here
+    shared = J.shared_judgments(env["db"], env["s"], rid)
+    assert [g["judge"] for g in shared] == ["glm-5.3"] and shared[0]["verdict"] == "fail"
+    assert {s["id"]: s["score"] for s in shared[0]["scores"]}["language_quality"] == 2
+    assert "current" not in shared[0] and "error" not in shared[0]
+
+    back = J.clean_shared_judgments(json.loads(json.dumps(shared)), J.criteria_version(env["s"]))
+    assert back[0]["current"] and back[0]["scores"] == shared[0]["scores"] and back[0]["error"] is None
+    evil = [{"verdict": "<script>", "scores": []}, "x",
+            {"verdict": "pass", "judge": 5, "scores": [{"id": "a", "score": 9}, "x"], "issues": "no", "cost_usd": "1",
+             "mode": "<b>", "criteria_version": "old"}]
+    g, = J.clean_shared_judgments(evil, J.criteria_version(env["s"]))
+    assert g["judge"] == "5" and g["scores"] == [{"id": "a", "label": "a", "score": None}] and g["issues"] == []
+    assert g["cost_usd"] is None and g["mode"] == "api" and not g["current"]
+    assert J.clean_shared_judgments("garbage", None) == []
+
+
+def test_grading_an_answer_later_calls_the_reshare_hook(env):
+    seen = []
+    app = FastAPI()
+    app.include_router(J.make_router(env["db"], env["s"], UsageCollector(), seen.append))
+    rid = env["run"]()
+    with TestClient(app) as c:
+        assert c.post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"}).status_code == 200
+        assert c.post(f"/api/runs/{env['run'](status='error')}/judge", json={"judge": "glm-5.3"}).status_code == 409
+    assert seen == [1]  # only a successful grade triggers a new push
+
+
+def test_scores_keyed_by_criterion_number_are_mapped_back():
+    """DeepSeek sometimes answers {"1": 3, "2": 5...}: the numbers of the list in the judge prompt."""
+    crit = [{"id": "a"}, {"id": "b"}, {"id": "c"}]
+    p = J.parse_reply('{"scores": {"1": 4, "2": 5, "9": 1}, "issues": ["2: weak", "9: other"]}', crit)
+    assert [x["score"] for x in p["scores"]] == [4, 5, None] and p["verdict"] == "pass"
+    assert p["issues"] == ["b: weak", "9: other"]
+    p = J.parse_reply('{"scores": {"a": 2, "2": 5}}', crit)  # ids given: numbers ignored
+    assert [x["score"] for x in p["scores"]] == [2, None, None]
+
+
+def test_judge_has_its_own_timeout_and_retries_a_failed_connection(env, monkeypatch):
+    """A refused connection (nothing sent, nothing paid) is tried once more; a timeout is not retried."""
+    import httpx
+    assert J.load_judges(env["s"])["timeout"] == 900  # not REQUEST_TIMEOUT (10 s in this test)
+    real, tries = httpx.AsyncClient.stream, []
+
+    def flaky(self, method, url, **kw):
+        tries.append(url)
+        if len(tries) == 1:
+            raise httpx.ConnectError("certificate verify failed: Hostname mismatch")
+        return real(self, method, url, **kw)
+
+    monkeypatch.setattr(httpx.AsyncClient, "stream", flaky)
+    async def no_wait(seconds):
+        pass
+    monkeypatch.setattr(J.asyncio, "sleep", no_wait)
+    judge = J.get_judge(env["s"], "glm-5.3")
+    text, t_in, t_out = asyncio.run(J.call_api(judge, "p", {"temperature": 0, "max_tokens": 10}, 5))
+    assert len(tries) == 2 and "scores" in text and (t_in, t_out) == (1000, 200)
+
+    def down(self, method, url, **kw):
+        raise httpx.ConnectError("down")
+    monkeypatch.setattr(httpx.AsyncClient, "stream", down)
+    with pytest.raises(J.JudgeError, match="tried twice"):
+        asyncio.run(J.call_api(judge, "p", {"temperature": 0, "max_tokens": 10}, 5))
+
+
+def test_judge_streamed_with_low_reasoning_and_errors_explained(env):
+    """Streamed call (Scaleway cuts long silent requests), reasoning_effort low for both judges, readable errors."""
+    c, rid = env["c"], env["run"]()
+    assert c.post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"}).status_code == 200
+    assert CALLS[-1]["stream"] is True and CALLS[-1]["reasoning_effort"] == "low"
+    REPLY.update(status=502, status_body="<h1>502 Bad Gateway</h1>")
+    r = c.post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"})
+    assert r.status_code == 502 and "HTTP 502" in r.json()["detail"] and "Bad Gateway" in r.json()["detail"]
+    REPLY.clear(); REPLY.update(text="", finish="length")
+    r = c.post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"})
+    assert r.status_code == 502 and "ran out of max_tokens" in r.json()["detail"]

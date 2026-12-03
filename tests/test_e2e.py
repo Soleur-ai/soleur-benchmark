@@ -864,3 +864,23 @@ def test_archive_campaigns(client):
     assert e["20261123_1005_pc-1_c1.json"] == {"archived": True, "by": "mate", "at": "2999-01-01T00:00:00+00:00"}
     assert e["old.json"]["archived"] is False
     assert _json.loads(m._archive_path().read_text(encoding="utf-8"))["entries"]["old.json"]["archived"] is False
+
+
+def test_judge_grades_in_shared_file_and_history(client):
+    """The shared campaign file carries the AI judge grades, and History shows them with the answers."""
+    from app.api.common import clean_run
+    from app.api.team import _share_payload
+    from app.state import db
+    cid = db.execute("INSERT INTO campaigns (name, created_at, status, prompts_version, config_json) "
+                     "VALUES ('judged', '2026-12-01', 'done', 'v', '{\"judge\": \"glm-5.3\"}')")
+    rid = db.execute("INSERT INTO runs (campaign_id, model, harness, prompt_id, domain, repetition, status, response)"
+                     " VALUES (?, 'good-model', 'direct', 'support-ticket', 'support', 1, 'success', 'Sorry')", (cid,))
+    db.execute("INSERT INTO judgments (run_id, judge, mode, criteria_version, created_at, verdict, scores_json,"
+               " issues_json, error, answer_cut) VALUES (?, 'glm-5.3', 'api', 'abc', '2026-12-01T10:00:00', 'partial',"
+               " ?, ?, NULL, 0)", (rid, json.dumps([{"id": "empathy", "label": "Empathy", "score": 3}]),
+                                   json.dumps(["empathy: cold"])))
+    run = next(r for r in _share_payload(cid)["runs"] if r["id"] == rid)
+    assert run["judgments"][0]["verdict"] == "partial" and run["judgments"][0]["scores"][0]["score"] == 3
+    assert clean_run(json.loads(json.dumps(run)))["judgments"][0]["issues"] == ["empathy: cold"]  # read back on another PC
+    resp = client.get(f"/api/campaigns/{cid}/responses").json()
+    assert resp[0]["judgments"][0]["judge"] == "glm-5.3" and resp[0]["judgments"][0]["current"] is False

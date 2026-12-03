@@ -9,10 +9,11 @@
 - A judge never grades an answer written by itself or by a model of its own family (self-preference bias).
 - The judge does not know which model wrote the answer (blind grading).
 - One grade per (answer, judge): judging again replaces it, so both judges can be compared on the same answers.
-  Grades stay on this PC (not shared with the team).
+  Good grades are shared with the team inside the campaign file (shared_judgments, app/main.py _share_payload).
 """
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 import os
@@ -38,6 +39,9 @@ _FENCE = re.compile(r"```(?:json)?\s*(.*?)```", re.S | re.I)
 HARNESS_TASK = ("Follow the instructions in AGENTS.md. The answer to evaluate is in AGENTS.md and also saved in the "
                 "answer/ folder (answer/response.txt, plus answer/files/ for the files the assistant wrote). Run the "
                 "tools listed there, then reply ONLY with the JSON object described in AGENTS.md.")
+# Chained prompt (depends_on): the previous step's answer is also saved, so the tools can open or run it.
+HARNESS_PREVIOUS = (" This task is a chained step: the answer of the previous step (given in the task) is also saved in "
+                    "answer/previous/ (response.txt, plus files/), to compare it with the answer to evaluate.")
 _busy: set[tuple[int, str]] = set()  # grades in progress: a double click or a campaign must never pay twice
 
 
@@ -58,7 +62,8 @@ def load_judges(s: Settings) -> dict:
     ids = [j["id"] for j in judges]
     default = cfg.get("default") if cfg.get("default") in ids else (ids[0] if ids else None)
     return {"default": default, "temperature": float(cfg.get("temperature", 0)),
-            "max_tokens": int(cfg.get("max_tokens", 8192)), "judges": judges}
+            "max_tokens": int(cfg.get("max_tokens", 8192)), "timeout": float(cfg.get("timeout", 900)),
+            "judges": judges}
 
 
 def get_judge(s: Settings, judge_id: str | None) -> dict | None:
@@ -122,8 +127,10 @@ def _files_of(run: dict) -> dict[str, str]:
 
 
 def answer_text(run: dict) -> tuple[str, bool]:
-    """What the judge grades: the final answer, plus the files a harness wrote. Returns (text, cut)."""
-    text = run.get("response") or ""
+    """What the judge grades: the final answer, plus the files a harness wrote. Returns (text, cut).
+    A <think>...</think> block is the model's reasoning, not its deliverable: several prompts ask for the method
+    "not shown" or for "no text around" the output, so the judge must not penalise (or reward) it."""
+    text = _THINK.sub("", run.get("response") or "").strip()
     for path, content in _files_of(run).items():
         text += f"\n\n--- File written by the assistant: {path} ---\n{content}"
     if len(text) > MAX_ANSWER_CHARS:
@@ -131,12 +138,37 @@ def answer_text(run: dict) -> tuple[str, bool]:
     return text, False
 
 
-def answer_files(run: dict) -> dict[str, str]:
-    """The answer saved in the judge's work folder (harness mode), so its tools can run it."""
-    out = {"answer/response.txt": run.get("response") or ""}
+def answer_files(run: dict, previous: dict | None = None) -> dict[str, str]:
+    """The answer saved in the judge's work folder (harness mode), so its tools can run it. For a chained prompt,
+    the answer of the previous step goes in answer/previous/ (e.g. the landing page to compare with its Tailwind
+    migration, the scripts called by the CI/CD pipeline)."""
+    out = {"answer/response.txt": _THINK.sub("", run.get("response") or "").strip()}
     for path, content in _files_of(run).items():
         out["answer/files/" + path.lstrip("/")] = content  # run_cli refuses anything outside the work folder
+    if previous:
+        out["answer/previous/response.txt"] = _THINK.sub("", previous.get("response") or "").strip()
+        for path, content in _files_of(previous).items():
+            out["answer/previous/files/" + path.lstrip("/")] = content
     return out
+
+
+def task_text(task: str) -> str:
+    """The task sent to the judge. A chained task contains the whole previous answer: it is cut like an answer."""
+    if len(task) > MAX_ANSWER_CHARS:
+        return task[:MAX_ANSWER_CHARS] + "\n[... task cut here by the app: too long ...]"
+    return task
+
+
+def parent_of(s: Settings, prompt_id: str) -> str | None:
+    """Id of the previous prompt of a chained prompt (benchmark.yaml depends_on), None otherwise."""
+    return next((p.get("depends_on") for p in load_prompts(s)["prompts"] if p["id"] == prompt_id), None)
+
+
+def previous_run(db: DB, run: dict, parent: str) -> dict | None:
+    """The run whose answer was given to this chained run: same campaign, model, harness and repetition."""
+    return db.one("SELECT response, files_json FROM runs WHERE campaign_id=? AND model=? AND harness=? AND prompt_id=?"
+                  " AND repetition=? AND status='success' ORDER BY id DESC LIMIT 1",
+                  (run["campaign_id"], run["model"], run["harness"], parent, run["repetition"]))
 
 
 def _json_object(text: str) -> dict | None:
@@ -180,49 +212,79 @@ def parse_reply(text: str, criteria: list[dict]) -> dict:
     if obj is None:
         raise ValueError("the judge did not reply with a JSON object")
     raw = obj.get("scores") if isinstance(obj.get("scores"), dict) else {}
+    # Some judges (DeepSeek) key the scores by the criterion NUMBER of the list ("1", "2"...) instead of its id:
+    # the numbers are mapped back to the criteria, in the order they were listed in the judge prompt.
+    by_number = not any(c["id"] in raw for c in criteria)
+    if by_number:
+        raw = {criteria[int(k) - 1]["id"]: v for k, v in raw.items()
+               if str(k).strip().isdigit() and 1 <= int(k) <= len(criteria)}
     scores = [{"id": c["id"], "label": str(c.get("label") or c["id"]), "score": _score(raw.get(c["id"]))}
               for c in criteria]
     given = [x["score"] for x in scores if x["score"] is not None]
     if not given:
         raise ValueError("the judge's reply has no usable score")
     issues = [str(i)[:500] for i in (obj.get("issues") if isinstance(obj.get("issues"), list) else [])][:50]
+    if by_number:  # "3: reason" -> "<id of criterion 3>: reason", so the reason shows next to its criterion
+        issues = [re.sub(r"^\s*(\d+)\s*:", lambda m: f"{criteria[int(m.group(1)) - 1]['id']}:"
+                         if 1 <= int(m.group(1)) <= len(criteria) else m.group(0), i) for i in issues]
     return {"scores": scores, "issues": issues, "verdict": verdict_of(given)}
 
 
 # ---------- Calling the judge ----------
 async def call_api(judge: dict, prompt: str, cfg: dict, timeout: float) -> tuple[str, int | None, int | None]:
-    """One non-streamed call to the judge (OpenAI-compatible API). Returns (text, tokens in, tokens out)."""
+    """One streamed call to the judge (OpenAI-compatible API). Returns (text, tokens in, tokens out).
+    Streamed because Scaleway's gateway cuts a long silent request (HTTP 500 / 502 after ~2-3 minutes of hidden
+    reasoning, seen 01/12/2026): a stream keeps the connection alive until the judge has finished."""
     body = {"model": judge["id"], "messages": [{"role": "user", "content": prompt}],
-            "temperature": cfg["temperature"], "max_tokens": cfg["max_tokens"]}
+            "temperature": cfg["temperature"], "max_tokens": cfg["max_tokens"],
+            "stream": True, "stream_options": {"include_usage": True}}
+    if judge.get("reasoning_effort"):  # config/judge.yaml: less hidden reasoning = faster and cheaper grades
+        body["reasoning_effort"] = judge["reasoning_effort"]
     url = judge["base_url"].rstrip("/") + "/chat/completions"
-    try:
-        async with httpx.AsyncClient(timeout=httpx.Timeout(timeout, connect=10)) as client:
-            r = await client.post(url, json=body, headers={"Authorization": f"Bearer {judge.get('api_key', '')}"})
-    except httpx.TimeoutException:
-        raise JudgeError(f"the judge did not answer within {int(timeout)} s")
-    except httpx.HTTPError as e:
-        raise JudgeError(f"judge unreachable: {e}")
-    if r.status_code >= 400:
-        raise JudgeError(f"judge error HTTP {r.status_code}: {r.text[:300]}")
-    try:
-        data = r.json()
-        choice = (data.get("choices") or [{}])[0]
-        text = (choice.get("message") or {}).get("content") or ""
-    except (ValueError, AttributeError, IndexError):
-        raise JudgeError("the judge's reply is not valid JSON from the API")
+    headers = {"Authorization": f"Bearer {judge.get('api_key', '')}"}
+    text, finish, usage = "", None, {}
+    for attempt in (1, 2):
+        try:
+            async with httpx.AsyncClient(timeout=httpx.Timeout(timeout, connect=10)) as client:
+                async with client.stream("POST", url, json=body, headers=headers) as r:
+                    if r.status_code >= 400:
+                        detail = (await r.aread()).decode("utf-8", "replace")
+                        raise JudgeError(f"judge error HTTP {r.status_code}: {detail[:300]}")
+                    async for line in r.aiter_lines():
+                        if not line.startswith("data:") or line[5:].strip() == "[DONE]":
+                            continue
+                        try:
+                            chunk = json.loads(line[5:])
+                        except ValueError:
+                            continue
+                        usage = chunk.get("usage") or usage
+                        for c in chunk.get("choices") or []:
+                            text += (c.get("delta") or {}).get("content") or ""
+                            finish = c.get("finish_reason") or finish
+            break
+        except httpx.ConnectError as e:
+            # Connection refused before the request was sent (nothing paid): network hiccup, proxy, or a server
+            # with a wrong TLS certificate (seen once on Scaleway, 01/12/2026). Tried once more after 3 s.
+            if attempt == 2:
+                raise JudgeError(f"judge unreachable (tried twice): {e}")
+            await asyncio.sleep(3)
+        except httpx.TimeoutException:
+            raise JudgeError(f"the judge did not answer within {int(timeout)} s (timeout in config/judge.yaml)")
+        except httpx.HTTPError as e:
+            raise JudgeError(f"judge unreachable: {e}")
     if not text.strip():
-        hint = " (it ran out of max_tokens, probably while reasoning)" if choice.get("finish_reason") == "length" else ""
+        hint = " (it ran out of max_tokens, probably while reasoning)" if finish == "length" else ""
         raise JudgeError("the judge returned an empty reply" + hint)
-    usage = data.get("usage") or {}
     return text, usage.get("prompt_tokens"), usage.get("completion_tokens")
 
 
 async def call_harness(judge: dict, harness: dict, prompt: str, files: dict[str, str], s: Settings,
-                       collector: UsageCollector, run_key: str) -> tuple[str, int | None, int | None]:
+                       collector: UsageCollector, run_key: str,
+                       task: str = HARNESS_TASK) -> tuple[str, int | None, int | None]:
     """The judge runs inside the harness (same proxy and isolation as a benchmark run): the judge prompt is
     AGENTS.md, the answer is in answer/. The proxy adds the API key: the judge's shell never sees it."""
     try:
-        res = await run_cli(harness, {**judge, "api": "openai"}, prompt, HARNESS_TASK, s, run_key, collector,
+        res = await run_cli(harness, {**judge, "api": "openai"}, prompt, task, s, run_key, collector,
                             extra_files=files)
     except Exception as e:  # noqa: BLE001 — harness missing, timeout, exit code...: the grade fails, not the app
         raise JudgeError(f"judge in {harness.get('label', harness['id'])}: {e}")
@@ -244,6 +306,8 @@ def refusal(s: Settings, run: dict, judge: dict, spec: dict | None, version: str
         return "only a successful answer can be judged"
     if run.get("prompts_version") != version:
         return "this answer was made with an older version of the benchmark prompts"
+    if parent_of(s, run["prompt_id"]) and not run.get("prompt_text"):
+        return "chained prompt: the task actually sent (with the previous answer) was not saved with this answer"
     if same_family(judge, run["model"]):
         return f"this answer was written by a model of the same family as {judge.get('label', judge['id'])}: pick the other judge"
     if uses_harness(spec):
@@ -287,6 +351,7 @@ async def judge_run(db: DB, s: Settings, collector: UsageCollector, rid: int, ju
     if key in _busy:
         raise JudgeError("this answer is already being judged by this judge", 409)
     _busy.add(key)
+    task = task_text(task)
     version, mode = criteria_version(s), ("harness" if uses_harness(spec) else "api")
     answer, cut = answer_text(run)
     t0 = time.perf_counter()
@@ -303,12 +368,16 @@ async def judge_run(db: DB, s: Settings, collector: UsageCollector, rid: int, ju
     try:
         if mode == "harness":
             harness = next(h for h in load_harnesses(s) if h["id"] == spec["harness_name"])
+            parent = parent_of(s, run["prompt_id"])
+            previous = previous_run(db, run, parent) if parent else None
             text, t_in, t_out = await call_harness(
-                judge, harness, fill(spec["judge_prompt"], prompts["context"], task, answer), answer_files(run),
-                s, collector, f"judge{rid}-{re.sub(r'[^a-z0-9]', '', judge_id.lower())}")
+                judge, harness, fill(spec["judge_prompt"], prompts["context"], task, answer),
+                answer_files(run, previous), s, collector,
+                f"judge{rid}-{re.sub(r'[^a-z0-9]', '', judge_id.lower())}",
+                HARNESS_TASK + (HARNESS_PREVIOUS if previous else ""))
         else:
             text, t_in, t_out = await call_api(
-                judge, fill(spec["text_prompt"], prompts["context"], task, answer), cfg, s.request_timeout)
+                judge, fill(spec["text_prompt"], prompts["context"], task, answer), cfg, cfg["timeout"])
         try:
             parsed = parse_reply(text, spec["criteria"])
         except ValueError as e:
@@ -344,12 +413,51 @@ async def judge_campaign(db: DB, s: Settings, collector: UsageCollector, cid: in
     progress["current"] = None
 
 
+# ---------- Sharing with the team ----------
+VERDICTS = ("pass", "partial", "fail", "n/a")
+
+
+def shared_judgments(db: DB, s: Settings, rid: int) -> list[dict]:
+    """The good grades of one answer, written into the shared campaign file (app/main.py _share_payload) so that the
+    other members see them. Failed grades stay on this PC."""
+    lab = {j["id"]: j.get("label", j["id"]) for j in load_judges(s)["judges"]}
+    rows = db.query("SELECT * FROM judgments WHERE run_id=? AND error IS NULL ORDER BY created_at DESC", (rid,))
+    return [{k: v for k, v in _out(r, lab.get(r["judge"], r["judge"]), None).items() if k not in ("current", "error")}
+            for r in rows]
+
+
+def _num(v):
+    return v if isinstance(v, (int, float)) and not isinstance(v, bool) and v == v else None
+
+
+def clean_shared_judgments(raw, current_version: str | None) -> list[dict]:
+    """Grades read from a file pushed by another PC: untrusted, so every field is forced to the expected type."""
+    out = []
+    for g in raw if isinstance(raw, list) else []:
+        if not isinstance(g, dict) or g.get("verdict") not in VERDICTS:
+            continue
+        scores = [{"id": str(x.get("id", ""))[:80], "label": str(x.get("label") or x.get("id", ""))[:200],
+                   "score": _score(x.get("score"))}
+                  for x in (g.get("scores") if isinstance(g.get("scores"), list) else []) if isinstance(x, dict)][:50]
+        issues = [str(i)[:500] for i in (g.get("issues") if isinstance(g.get("issues"), list) else [])][:50]
+        cv = g.get("criteria_version") if isinstance(g.get("criteria_version"), str) else None
+        out.append({"judge": str(g.get("judge") or "?")[:80], "judge_label": str(g.get("judge_label") or g.get("judge") or "?")[:200],
+                    "mode": "harness" if g.get("mode") == "harness" else "api", "criteria_version": cv,
+                    "current": cv is not None and cv == current_version, "created_at": str(g.get("created_at") or "")[:40],
+                    "verdict": g["verdict"], "error": None, "scores": scores, "issues": issues,
+                    "answer_cut": bool(g.get("answer_cut")),
+                    **{k: _num(g.get(k)) for k in ("tokens_in", "tokens_out", "cost_usd", "latency_s")}})
+    return out
+
+
 # ---------- API ----------
 class JudgeIn(BaseModel):
     judge: str
 
 
-def make_router(db: DB, s: Settings, collector: UsageCollector) -> APIRouter:
+def make_router(db: DB, s: Settings, collector: UsageCollector, on_judged=None) -> APIRouter:
+    """on_judged(campaign_id): called after an answer is graded from its window (app/main.py shares the campaign
+    again, so the team also sees grades given after the campaign)."""
     router = APIRouter()
 
     def labels() -> dict[str, str]:
@@ -379,9 +487,12 @@ def make_router(db: DB, s: Settings, collector: UsageCollector) -> APIRouter:
     @router.post("/api/runs/{rid}/judge")
     async def judge_one(rid: int, body: JudgeIn):
         try:
-            return await judge_run(db, s, collector, rid, body.judge)
+            out = await judge_run(db, s, collector, rid, body.judge)
         except JudgeError as e:
             raise HTTPException(e.status, str(e))
+        if on_judged:
+            on_judged(load_run(db, rid)["campaign_id"])
+        return out
 
     @router.get("/api/campaigns/{cid}/judgments")
     def campaign_judgments(cid: int):

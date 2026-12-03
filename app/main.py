@@ -90,8 +90,17 @@ app.include_router(cloud_router(
     settings,
     lambda: [m["id"] for m in _load_yaml(settings.config_dir / "models.yaml").get("models", [])],
     lambda: bool(manager.tasks)))
+
+
+def _reshare_after_judgment(cid: int) -> None:
+    """An answer of an already shared campaign was graded: push the file again (same file, never counted twice)."""
+    c = db.one("SELECT status, share_status FROM campaigns WHERE id=?", (cid,))
+    if c and c["share_status"] == "ok" and c["status"] != "running":
+        asyncio.create_task(share_campaign(cid, c["status"], manual=True))
+
+
 # AI judge (config/judge.yaml, prompts/evaluation.yaml).
-app.include_router(judge_router(db, settings, collector))
+app.include_router(judge_router(db, settings, collector, _reshare_after_judgment))
 
 
 # ---------- Interface ----------

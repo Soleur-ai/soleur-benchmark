@@ -8,6 +8,7 @@ from pathlib import Path
 from fastapi import APIRouter, HTTPException
 
 from .. import machine as machine_info
+from ..judge import shared_judgments
 from ..share import HELP, ShareError, author, filename_for, pc_name, scrub_home
 from ..state import (
     REPO,
@@ -16,6 +17,7 @@ from ..state import (
     machine_cache,
     manager,
     now,
+    settings,
     share,
     team_state,
 )
@@ -32,6 +34,8 @@ def _share_payload(cid: int) -> dict:
         r["checks"] = json.loads(r.pop("checks_json") or "[]")
         r["files"] = parse_files(r.pop("files_json", None))
         r.pop("campaign_id", None)
+        # AI judge grades (campaign judged at the end, or answer judged from its window): seen by the whole team.
+        r["judgments"] = shared_judgments(db, settings, r["id"])
     # Machine relevée au lancement ; campagnes d'avant cette fonction : machine actuelle de ce PC.
     mach = json.loads(c["machine_json"]) if c.get("machine_json") else (machine_cache or current_machine())
     try:
