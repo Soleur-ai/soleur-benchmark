@@ -1,0 +1,10 @@
+/* Harnesses page: installed harnesses, then the catalog (one card per harness). Shared parts: components.css. */
+.page-harnesses .inst .tr{grid-template-columns:28px minmax(0,1.3fr) 110px minmax(0,1.5fr) 140px;cursor:default}
+.page-harnesses .inst .tr .ver{font:400 12.5px var(--mono);color:var(--text-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.page-harnesses .inst .tr .act{justify-self:start}
+.page-harnesses .icard-foot .acts{display:flex;align-items:center;gap:var(--space-2)}
+.page-harnesses .icard-log{cursor:help;text-decoration:underline dotted}
+@media (max-width:700px){
+  .page-harnesses .inst .tr{grid-template-columns:28px minmax(0,1fr) auto}
+  .page-harnesses .inst .tr>:nth-child(3),.page-harnesses .inst .tr>:nth-child(4){display:none}
+}

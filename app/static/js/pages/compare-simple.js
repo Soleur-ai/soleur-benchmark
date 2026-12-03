@@ -1,0 +1,318 @@
+// Compare tab: the 4 tabs (Answers, Leaderboard, Analysis, Criteria) and the Answers view (one instruction,
+// the chosen models side by side, LMArena style). Leaderboard / Analysis / Criteria reuse the views of compare.js
+// and criteria.js (sub-views #sub-*).
+import { state } from "../state.js";
+import { $, $$, api, cname, esc } from "../core.js";
+import { DSHORT, loadCompare, renderFailures, renderHardware, renderHarnessView, sum } from "./compare.js";
+import { loadCompareResponses, loadDetail, loadDuel } from "./compare-runs.js";
+import { loadCriteria, loadVerdicts } from "./criteria.js";
+import { answer, filesView } from "../render.js";
+
+// ---------- Compare: Answers tab (one instruction, answers side by side) ----------
+// ---------- Comparer (vue simple) ----------
+let scRuns = [],
+  scBench = null;
+const scKey = r => `${r.model}|${r.harness}|${r.pc}`;
+export const scModel = id => {
+  const m = (state.cat.models || []).find(x => x.id === id);
+  return m ? m.label.replace(/\s*\(.*\)\s*$/, "") : id;
+};
+const scHarn = id =>
+  id === "direct"
+    ? T("sans harnais")
+    : T("avec ") + ((state.cat.harnesses || []).find(h => h.id === id) || { label: id }).label;
+export const scDur = s =>
+  s == null
+    ? "–"
+    : s < 60
+      ? `${Math.round(s)} s`
+      : T`${Math.floor(s / 60)} min ${String(Math.round(s % 60)).padStart(2, "0")} s`;
+let scCamps = [];
+async function loadSimple() {
+  if (!$("#sc-prompt").options.length) {
+    $("#sc-prompt").innerHTML = state.cat.prompts
+      .map(p => `<option value="${esc(p.id)}">${esc((DSHORT[p.domain] || p.domain) + " — " + p.title)}</option>`)
+      .join("");
+    $("#sc-prompt").onchange = () => {
+      state.scRep = {};
+      loadPrompt();
+    };
+    $("#sc-pc").onchange = $("#sc-harn").onchange = () => {
+      state.scRep = {};
+      loadPrompt();
+    };
+  }
+  try {
+    scCamps = await api("/api/compare/campaigns");
+  } catch {
+    scCamps = [];
+  }
+  loadPrompt();
+}
+async function loadPrompt() {
+  const pid = $("#sc-prompt").value;
+  try {
+    scBench = scBench || (await api("/api/benchmark"));
+  } catch {}
+  const pr = (scBench?.prompts || []).find(p => p.id === pid);
+  $("#sc-ptext").textContent = pr ? pr.prompt.trim() : "";
+  let rs;
+  try {
+    rs = await api("/api/compare/responses?prompt_id=" + encodeURIComponent(pid));
+  } catch (e) {
+    $("#sc-msg").textContent = e.message;
+    return;
+  }
+  if (pid !== $("#sc-prompt").value) return; // another instruction was picked in the meantime
+  // Runs made with these instructions (same version), without the runs "to redo" (old OpenCode); a
+  // campaign shared twice counts once (list deduplicated by /api/compare/campaigns).
+  const ok = new Set(scCamps.map(c => c.key));
+  scRuns = rs
+    .filter(r => !r.stale && r.version === state.cat.prompts_version && (!ok.size || ok.has(r.campaign_key)))
+    .sort(
+      (a, b) => String(a.date || "").localeCompare(String(b.date || "")) || (a.repetition || 0) - (b.repetition || 0)
+    );
+  // Machine / Harness filters: options come from the runs of this instruction; the choice is kept when still available.
+  const fill = (sel, opts) => {
+    const cur = sel.value;
+    sel.innerHTML =
+      `<option value="">all</option>` + opts.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join("");
+    if (opts.some(o => o[0] === cur)) sel.value = cur;
+  };
+  const uniq = (f, l) => [...new Map(scRuns.map(r => [f(r), l(r)])).entries()].sort((a, b) => a[1].localeCompare(b[1]));
+  fill(
+    $("#sc-pc"),
+    uniq(
+      r => r.pc,
+      r => scMach(r.machine || r.pc)
+    )
+  );
+  fill(
+    $("#sc-harn"),
+    uniq(
+      r => r.harness,
+      r => (r.harness === "direct" ? "No harness" : scHarn(r.harness))
+    )
+  );
+  const shown = scRuns.filter(
+    r =>
+      (!$("#sc-pc").value || r.pc === $("#sc-pc").value) && (!$("#sc-harn").value || r.harness === $("#sc-harn").value)
+  );
+  const multiPC = new Set(shown.map(r => r.pc)).size > 1,
+    seen = new Map();
+  for (const r of shown) if (!seen.has(scKey(r))) seen.set(scKey(r), r);
+  const combos = [...seen.values()].sort(
+    (a, b) =>
+      (a.harness !== "direct") - (b.harness !== "direct") ||
+      scModel(a.model).localeCompare(scModel(b.model)) ||
+      a.harness.localeCompare(b.harness)
+  );
+  const keys = combos.map(scKey);
+  // Keep the previous selection if these models answered; else 3 different models, without harness first.
+  scSel = scSel.filter(k => keys.includes(k));
+  if (!scSel.length) {
+    // By default: the machine with the most answers (fair comparison), then different models.
+    const per = {};
+    combos.forEach(r => (per[r.pc] = (per[r.pc] || 0) + 1));
+    const main = Object.keys(per).sort((a, b) => per[b] - per[a])[0];
+    for (const k of keys.filter(k => k.endsWith("|" + main))) {
+      if (scSel.length >= 3) break;
+      if (!scSel.some(x => x.split("|")[0] === k.split("|")[0])) scSel.push(k);
+    }
+  }
+  scMulti = multiPC;
+  scCombos = combos;
+  renderChips();
+  const nm = new Set(combos.map(r => r.model)).size;
+  $("#sc-pinfo").textContent = combos.length
+    ? T`${nm} modèle${nm > 1 ? T("s ont") : " a"} répondu à cette consigne (${combos.length} combinaison${combos.length > 1 ? "s" : ""} modèle + harnais${multiPC ? T(", sur plusieurs machines : comparez de préférence sur la même") : ""}).`
+    : "";
+  $("#sc-msg").textContent = combos.length
+    ? ""
+    : T(
+        "Aucun modèle n'a encore répondu à cette consigne (avec la version actuelle des consignes). Lancez une campagne (onglet Nouvelle campagne)."
+      );
+  renderSimple();
+}
+let scSel = [],
+  scMulti = false,
+  scCombos = [];
+// Short names: "Gemma 4 E4B + OpenCode", short machine name ("RTX 4060", "CPU i5-1335U") when there are several.
+const scMach = m =>
+  String(m || "")
+    .replace(/\s+\d+\s*(Go|GB)$/, "")
+    .replace(/\s*Laptop GPU/i, "")
+    .replace(/^(sans|no) GPU\s*·\s*/, "CPU ");
+const scShort = r =>
+  scModel(r.model) +
+  (r.harness === "direct"
+    ? ""
+    : " + " + ((state.cat.harnesses || []).find(h => h.id === r.harness) || { label: r.harness }).label);
+// Chosen models as removable chips, plus a "+ Add a model" menu listing the others that answered.
+function renderChips() {
+  const label = r => scShort(r) + (scMulti ? " · " + scMach(r.machine || r.pc) : "");
+  const chosen = scCombos.filter(r => scSel.includes(scKey(r))),
+    others = scCombos.filter(r => !scSel.includes(scKey(r)));
+  $("#sc-chips").innerHTML =
+    chosen
+      .map(
+        r =>
+          `<span class="mchip" title="${esc(scModel(r.model) + " · " + scHarn(r.harness) + " · " + (r.machine || r.pc))}">` +
+          `${esc(label(r))}` +
+          `<button type="button" class="mchip-x" data-rm="${esc(scKey(r))}" aria-label="Remove ${esc(label(r))}">✕</button>` +
+          `</span>`
+      )
+      .join("") +
+    (others.length
+      ? `<details class="madd"><summary class="mchip add">+ Add a model · ${scCombos.length} answered</summary>` +
+        `<div class="madd-menu">` +
+        `${others.map(r => `<button type="button" data-add="${esc(scKey(r))}">${esc(label(r))}</button>`).join("")}` +
+        `</div></details>`
+      : "");
+  $$("#sc-chips [data-rm]").forEach(
+    b =>
+      (b.onclick = () => {
+        scSel = scSel.filter(x => x !== b.dataset.rm);
+        renderChips();
+        renderSimple();
+      })
+  );
+  $$("#sc-chips [data-add]").forEach(
+    b =>
+      (b.onclick = () => {
+        scSel = [...scSel, b.dataset.add];
+        renderChips();
+        renderSimple();
+      })
+  );
+}
+// One column per chosen model: header (name, verdict, time, tokens, cost, run picker), answer, automatic checks.
+function renderSimple() {
+  const order = scCombos.map(scKey),
+    cols = scSel.slice().sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  const box = $("#sc-cols");
+  box.style.setProperty("--n", Math.max(1, cols.length));
+  box.innerHTML =
+    cols
+      .map(key => {
+        const runs = scRuns.filter(r => scKey(r) === key);
+        if (!runs.length) return "";
+        const k = Math.min(state.scRep[key] || 0, runs.length - 1),
+          r = runs[k],
+          m = (state.cat.models || []).find(x => x.id === r.model) || {};
+        const maker = (String(m.label || "").match(/\((.*?)[,)]/) || [])[1] || "";
+        const verdict =
+          r.passed === 1 || r.passed === true
+            ? '<span class="pill s-success">Passed</span>'
+            : r.passed === 0 || r.passed === false
+              ? '<span class="pill s-error">Failed</span>'
+              : '<span class="pill">To grade by hand</span>';
+        const cost =
+          m.cloud || (r.cost_usd || 0) > 0
+            ? `$${(r.cost_usd || 0).toLocaleString("en-US", { maximumFractionDigits: 4 })}`
+            : "Free";
+        const checks = (r.checks || []).filter(c => c.ok != null);
+        return (
+          `<article class="ac">` +
+          `<header class="ac-head"><div class="ac-title"><b>${esc(scModel(r.model))}</b>` +
+          `<span>` +
+          `${esc([maker, r.harness === "direct" ? "no harness" : scHarn(r.harness), scMach(r.machine || r.pc)].filter(Boolean).join(" · "))}` +
+          `</span></div>` +
+          `<div class="ac-meta">${verdict}<span class="chip-m" title="Total time to get the answer">` +
+          `${esc(scDur(r.latency_s))}</span>` +
+          `${r.tokens_out != null ? `<span class="chip-m" title="Tokens of the answer">${esc(r.tokens_out.toLocaleString("en-US"))} tokens</span>` : ""}` +
+          `<span class="chip-m" title="Estimated cost of this run">${esc(cost)}</span></div>` +
+          (runs.length > 1
+            ? `<div class="ac-reps"><span>Run</span>` +
+              `${runs.map((_, n) => `<button type="button" class="${n === k ? "on" : ""}" data-col="${esc(key)}" data-rep="${n}" aria-pressed="${n === k}">${n + 1}</button>`).join("")}` +
+              `</div>`
+            : "") +
+          `</header>` +
+          `<div class="ac-body">${answer(r.response)}${filesView(r.files)}</div>` +
+          (checks.length
+            ? `<footer class="ac-foot"><p>Automatic checks</p><ul>` +
+              `${checks.map(c => `<li class="${c.ok ? "ok" : "ko"}">${c.ok ? "✔" : "✘"} ${esc(cname(c.name))}${c.detail ? ` · ${esc(c.detail)}` : ""}</li>`).join("")}` +
+              `</ul></footer>`
+            : "") +
+          `</article>`
+        );
+      })
+      .join("") ||
+    (scCombos.length
+      ? '<div class="panel sc-empty"><div class="empty"><p>Pick at least one model above.</p></div></div>'
+      : `<div class="panel sc-empty"><div class="empty">` +
+        `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">` +
+        `<rect x="3" y="4" width="7" height="16" rx="1.5"/>` +
+        `<rect x="14" y="4" width="7" height="16" rx="1.5"/>` +
+        `</svg>
+      <p>No answer to compare for this instruction yet. Launch a campaign with it, then come back here.</p>` +
+        `<button class="sec" type="button" data-go="new">New campaign</button></div></div>`);
+  $$("#sc-cols [data-rep]").forEach(
+    b =>
+      (b.onclick = () => {
+        state.scRep[b.dataset.col] = +b.dataset.rep;
+        renderSimple();
+      })
+  );
+}
+// ---------- The 4 tabs of Compare ----------
+// Leaderboard = sub-view "sum"; Analysis and Criteria each have their own row of sub-tabs (#nav-analysis, #nav-criteria).
+const CTAB_SUBS = {
+  board: ["sum"],
+  analysis: ["harn", "hw", "fail", "duel", "det"],
+  criteria: ["res", "crit"],
+};
+const ctabOf = s => Object.keys(CTAB_SUBS).find(t => CTAB_SUBS[t].includes(s));
+export let cTab = "answers",
+  cLoaded = false;
+const lastSub = { board: "sum", analysis: "harn", criteria: "res" };
+function setCtab(t) {
+  cTab = t;
+  $$(".compare [data-ctab]").forEach(b => b.setAttribute("aria-selected", b.dataset.ctab === t ? "true" : "false"));
+  $("#c-answers").classList.toggle("hide", t !== "answers");
+  $("#c-adv").classList.toggle("hide", t === "answers");
+  $("#nav-analysis").classList.toggle("hide", t !== "analysis");
+  $("#nav-criteria").classList.toggle("hide", t !== "criteria");
+}
+export function showCompareTab(t) {
+  setCtab(t);
+  if (t === "answers") {
+    loadSimple();
+    return;
+  }
+  if (!cLoaded) {
+    cLoaded = true;
+    loadCompare();
+    loadCriteria();
+  }
+  showSub(lastSub[t]);
+}
+export function showSub(s) {
+  const t = ctabOf(s);
+  if (t) {
+    lastSub[t] = s;
+    if (cTab !== t) setCtab(t);
+  }
+  $$(".subnav [data-sub]").forEach(b => {
+    const on = b.dataset.sub === s;
+    b.classList.toggle("on", on);
+    b.setAttribute("aria-selected", on);
+  });
+  ["sum", "harn", "hw", "fail", "duel", "det", "res", "crit"].forEach(x =>
+    $("#sub-" + x).classList.toggle("hide", x !== s)
+  );
+  if (sum && s === "harn") renderHarnessView();
+  if (sum && s === "hw") renderHardware();
+  if (sum && s === "fail") renderFailures();
+  if (s === "res") {
+    loadVerdicts();
+    loadCompareResponses();
+  }
+  if (s === "duel") loadDuel();
+  if (s === "det") loadDetail();
+}
+
+// Runs once, from main.js, when every module is loaded: event bindings of this file.
+export function initCompareSimple() {
+  $$(".compare [data-ctab]").forEach(b => (b.onclick = () => showCompareTab(b.dataset.ctab)));
+}

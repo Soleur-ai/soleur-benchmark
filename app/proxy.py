@@ -1,0 +1,104 @@
+"""Proxy de mesure : le harnais parle à /proxy/{run}/v1/..., on relaie vers le serveur de modèles
+et on cumule les tokens (champ `usage`) de chaque requête."""
+from __future__ import annotations
+
+import json
+import time
+
+import httpx
+from fastapi import APIRouter, Request
+from fastapi.responses import JSONResponse, StreamingResponse
+
+from .runner import UsageCollector
+
+
+def make_router(collector: UsageCollector, timeout: float) -> APIRouter:
+    router = APIRouter()
+
+    @router.api_route("/proxy/{run_key}/v1/{path:path}", methods=["GET", "POST"])
+    async def relay(run_key: str, path: str, request: Request):
+        st = collector.get(run_key)
+        if st is None:
+            return JSONResponse({"error": "run inconnu ou terminé"}, status_code=404)
+        up = st["upstream"]
+        url = up["base_url"].rstrip("/") + "/" + path
+        headers = {"Authorization": f"Bearer {up.get('api_key', '')}", "Content-Type": "application/json"}
+        raw = await request.body()
+        body = json.loads(raw) if raw else None
+        # Appels au modèle : API Chat Completions (la plupart des harnais) ou Responses (Codex, accepté par Ollama).
+        is_responses = path.startswith("responses")
+        is_chat = path.startswith("chat/completions") or is_responses
+        streaming = bool(body and body.get("stream"))
+        if is_chat and body is not None:
+            body["model"] = up["id"]  # le harnais est forcé sur le modèle testé
+            if streaming and not is_responses:
+                body["stream_options"] = {**body.get("stream_options", {}), "include_usage": True}
+        client = httpx.AsyncClient(timeout=httpx.Timeout(timeout, connect=10))
+
+        def watch(data: dict):
+            """Réponse coupée par la fenêtre de contexte (finish_reason = length) et morceaux générés (≈ tokens)."""
+            for ch in data.get("choices") or []:
+                if not isinstance(ch, dict):
+                    continue
+                if ch.get("finish_reason") == "length":
+                    st["cut"] += 1
+                delta = ch.get("delta") if isinstance(ch.get("delta"), dict) else {}
+                if any(delta.get(k) for k in ("content", "reasoning_content", "reasoning", "tool_calls")):
+                    st["chunks"] += 1
+
+        def add_usage(usage: dict | None):
+            if isinstance(usage, dict) and usage:  # Chat : prompt/completion_tokens ; Responses : input/output_tokens
+                st["in"] += usage.get("prompt_tokens") or usage.get("input_tokens") or 0
+                st["out"] += usage.get("completion_tokens") or usage.get("output_tokens") or 0
+                st["seen_usage"] = True
+
+        def usage_of(d: dict):
+            # Responses en flux : les tokens arrivent dans l'événement final « response.completed ».
+            return d.get("usage") or (d.get("response") or {}).get("usage") if isinstance(d, dict) else None
+
+        if request.method == "GET" or not streaming:
+            if is_chat:
+                st["active"] += 1
+            try:
+                r = await client.request(request.method, url, json=body, headers=headers)
+            finally:
+                await client.aclose()
+                if is_chat:
+                    st["active"] -= 1
+            if is_chat:
+                st["calls"] += 1
+                st["first_byte"] = st["first_byte"] or time.perf_counter()
+                try:
+                    data = r.json()
+                    add_usage(usage_of(data))
+                    watch(data)
+                except (ValueError, AttributeError):
+                    pass
+            try:
+                out = r.json() if r.content else {}
+            except ValueError:  # erreur d'une API en ligne en texte/HTML (ex. 502) : on la transmet lisible
+                out = {"error": r.text[:500]}
+            return JSONResponse(out, status_code=r.status_code)
+
+        async def stream():
+            st["calls"] += 1
+            st["active"] += 1
+            try:
+                async with client.stream("POST", url, json=body, headers=headers) as r:
+                    async for line in r.aiter_lines():
+                        if line.startswith("data:") and line[5:].strip() not in ("", "[DONE]"):
+                            st["first_byte"] = st["first_byte"] or time.perf_counter()
+                            try:
+                                data = json.loads(line[5:])
+                                add_usage(usage_of(data))
+                                watch(data)
+                            except (ValueError, AttributeError):
+                                pass
+                        yield line + "\n"
+            finally:
+                st["active"] -= 1
+                await client.aclose()
+
+        return StreamingResponse(stream(), media_type="text/event-stream")
+
+    return router

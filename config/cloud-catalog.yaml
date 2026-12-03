@@ -1,0 +1,33 @@
+# Catalogue des modèles EN LIGNE, pour la barre de recherche de « Nouvelle campagne » > Cloud.
+# Avec la clé dans .env, l'app demande aussi la liste en direct au fournisseur (GET /v1/models) : un modèle
+# absent d'ici y apparaît quand même, mais sans prix. Les modèles ajoutés par la recherche sont gardés dans
+# data/cloud-models.json (propre à chaque PC, jamais partagé).
+#
+# Scaleway Generative APIs (Serverless, Paris) : docs « Supported models » + page de prix, relevés en nov. 2026.
+# Prix en € HT par million de tokens (null = non publié par Scaleway) ; ctx = fenêtre de contexte en tokens.
+providers:
+  - id: scaleway
+    label: Scaleway
+    key_env: SCW_SECRET_KEY
+    base_url: ${SCW_BASE_URL:-https://api.scaleway.ai/v1}
+    max_tokens: 16384
+    eur_to_usd: 1.15      # la colonne « Coût » de l'app est en $ (taux approximatif)
+    models:
+      - {id: mistral-medium-3.5-128b, label: "Mistral Medium 3.5 128B (Mistral)", ctx: 180000, in_eur: 1.50, out_eur: 7.50}
+      - {id: mistral-small-3.2-24b-instruct-2506, label: "Mistral Small 3.2 24B (Mistral)", ctx: 128000, in_eur: 0.15, out_eur: 0.35}
+      - {id: devstral-2-123b-instruct-2512, label: "Devstral 2 123B, code (Mistral)", ctx: 200000, in_eur: null, out_eur: null}
+      - {id: pixtral-12b-2409, label: "Pixtral 12B (Mistral)", ctx: 128000, in_eur: null, out_eur: null}
+      - {id: gemma-4-26b-a4b-it, label: "Gemma 4 26B A4B (Google)", ctx: 256000, in_eur: 0.25, out_eur: 0.50}
+      - {id: gemma-3-27b-it, label: "Gemma 3 27B (Google)", ctx: 40000, in_eur: null, out_eur: null}
+      - {id: gpt-oss-120b, label: "gpt-oss 120B (OpenAI open-weight)", ctx: 128000, in_eur: 0.15, out_eur: 0.60}
+      - {id: llama-3.3-70b-instruct, label: "Llama 3.3 70B (Meta)", ctx: 100000, in_eur: 0.90, out_eur: 0.90}
+      - {id: qwen3-235b-a22b-instruct-2507, label: "Qwen 3 235B A22B (Alibaba)", ctx: 250000, in_eur: 0.75, out_eur: 2.25}
+      - {id: qwen3.5-397b-a17b, label: "Qwen 3.5 397B A17B (Alibaba)", ctx: 250000, in_eur: 0.60, out_eur: 3.60}
+      - {id: qwen3.6-35b-a3b, label: "Qwen 3.6 35B A3B (Alibaba)", ctx: 256000, in_eur: 0.25, out_eur: 1.50}
+      - {id: qwen3.8-27b, label: "Qwen 3.8 27B (Alibaba)", ctx: 256000, in_eur: 0.60, out_eur: 3.30}
+      - {id: qwen3-coder-30b-a3b-instruct, label: "Qwen 3 Coder 30B A3B (Alibaba)", ctx: null, in_eur: null, out_eur: null}
+      - {id: deepseek-v4-flash-0731, label: "DeepSeek V4 Flash", ctx: 256000, in_eur: 0.40, out_eur: 0.80}
+      - {id: deepseek-v4.1-flash-1017, label: "DeepSeek V4.1 Flash", ctx: 256000, in_eur: 0.60, out_eur: 1.80}
+      - {id: glm-5.3, label: "GLM 5.3 (Zhipu)", ctx: 256000, in_eur: 1.80, out_eur: 5.50}
+      - {id: glm-5.2, label: "GLM 5.2 (Zhipu)", ctx: 256000, in_eur: null, out_eur: null}
+      - {id: holo2-30b-a3b, label: "Holo2 30B A3B (H Company)", ctx: 22000, in_eur: null, out_eur: null}

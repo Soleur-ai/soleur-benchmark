@@ -1,0 +1,38 @@
+<section id="tab-campaigns" class="hide campaigns">
+  <div class="page-head" translate="no">
+    <div>
+      <p class="eyebrow">Workspace</p>
+      <h1 class="page-title">Campaigns</h1>
+      <p class="page-sub">Every campaign launched on this PC. Click one to follow it live or to read its runs.</p>
+    </div>
+    <button class="pri" type="button" data-go="new">New campaign</button>
+  </div>
+  <div class="panel">
+    <div class="tw">
+      <table id="ctable" class="data">
+        <tbody aria-hidden="true">
+          <tr>
+            <td><i class="skeleton sk-line"></i></td>
+          </tr>
+          <tr>
+            <td><i class="skeleton sk-line"></i></td>
+          </tr>
+          <tr>
+            <td><i class="skeleton sk-line"></i></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div class="drawer-backdrop" id="detail-bd"></div>
+  <div class="card hide drawer" id="detail" role="region" aria-labelledby="dtitle">
+    <div class="drawer-head">
+      <h2 id="dtitle"></h2><span id="dstop"></span><button class="icon-btn" id="dclose" type="button" aria-label="Close" title="Close (Esc)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    </div>
+    <div id="dbar"></div>
+    <div id="dlive"></div>
+    <div class="tw" id="druns-wrap">
+      <table id="druns"></table>
+    </div>
+  </div>
+</section>

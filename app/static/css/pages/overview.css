@@ -1,0 +1,39 @@
+/* Overview tab: hero with a soft gold halo and a fine grid (like RoTrack), two columns, leaderboard. */
+.overview{position:relative}
+.overview::before{content:"";position:absolute;z-index:-1;left:-32px;right:-32px;top:-32px;height:420px;pointer-events:none;
+  background:radial-gradient(60% 70% at 70% 0%,rgba(201,169,98,.13),transparent 70%),
+    linear-gradient(var(--border) 1px,transparent 1px) 0 0/40px 40px,
+    linear-gradient(90deg,var(--border) 1px,transparent 1px) 0 0/40px 40px;
+  -webkit-mask-image:linear-gradient(to bottom,black 10%,transparent 90%);mask-image:linear-gradient(to bottom,black 10%,transparent 90%);opacity:.9}
+:root[data-theme=light] .overview::before{opacity:.6}
+.ov-hero{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--space-4);flex-wrap:wrap;margin:var(--space-2) 0 var(--space-6)}
+.ov-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:var(--space-4);margin-bottom:var(--space-4)}
+@media (max-width:1000px){.ov-cols{grid-template-columns:minmax(0,1fr)}}
+.ov-cols .panel{margin:0}
+
+/* Running campaign */
+.live-num{display:flex;align-items:baseline;gap:8px;margin:var(--space-4) 0 var(--space-3)}
+.live-num b{font:600 36px/1 var(--mono);letter-spacing:-.02em;color:var(--text-strong)}
+.live-num span{color:var(--text-2)}
+.live-num em{margin-left:auto;font:500 14px var(--mono);font-style:normal;color:var(--info)}
+.panel-head h2 .dot{display:inline-block;vertical-align:middle;margin:-2px 6px 0 2px}
+
+/* Leaderboard */
+.lb{display:grid;grid-template-columns:24px minmax(140px,1.1fr) minmax(80px,1fr) 52px;gap:var(--space-3);align-items:center;
+  padding:10px 4px;border-top:1px solid var(--border)}
+.lb:first-child{border-top:0}
+.lb-rank{font:500 12px var(--mono);color:var(--text-3);text-align:center}
+.lb-name{min-width:0}.lb-name b{display:block;color:var(--text-strong);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lb-name small{display:block;color:var(--text-3);font-size:12px}
+.lb-track{height:6px;border-radius:var(--radius-pill);background:var(--surface-2);overflow:hidden}
+.lb-track i{display:block;height:100%;border-radius:inherit;background:var(--text-3);transform-origin:left;animation:bar-grow .6s var(--ease)}
+.lb.top .lb-track i{background:var(--accent-gradient)}
+.lb.top .lb-rank{color:var(--accent-text)}
+.lb-v{font:500 13px var(--mono);color:var(--text-1);text-align:right}
+@keyframes bar-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* Phone: the activity table keeps Campaign, By, Runs and When */
+@media (max-width:700px){
+  #ov-activity th:nth-child(3),#ov-activity td:nth-child(3),#ov-activity th:nth-child(4),#ov-activity td:nth-child(4),
+  #ov-activity th:nth-child(6),#ov-activity td:nth-child(6){display:none}
+  #ov-activity td{white-space:normal;overflow-wrap:anywhere}
+}

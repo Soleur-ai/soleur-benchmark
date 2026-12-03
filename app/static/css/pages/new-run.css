@@ -1,0 +1,96 @@
+/* New campaign tab: one centered column (like Vercel "New Project"), one card cut into sections, selection lists as
+   tables with a header row, launch bar as the footer of the card (docs/DESIGN.md section 7).
+   Alignment rule: every text starts at --nr-pad from the card edge (titles, fields, table cells); table rows span the
+   card from edge to edge, so their hover background never sticks out on one side only. */
+/* ---- First version: cloud model search and presets (real token names) ---- */
+#cloud-q{width:100%;margin-top:10px}#cloud-st{margin:6px 0}#cloud-res{max-height:300px;overflow:auto}#cloud-res:empty{display:none}
+.cres{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:7px 0;border-top:1px solid var(--border-strong)}
+.cres code{font-size:11px}.cres .mut{font-size:12px}.cres button{flex:none}
+#presets button.on{border-color:var(--accent-text);color:var(--text-strong)}
+
+.new-run{--nr-col:760px;--nr-pad:24px}
+.nr-col{width:100%;max-width:var(--nr-col);margin:0 auto}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:var(--space-4);flex-wrap:wrap;margin:var(--space-2) 0 var(--space-6)}
+.new-run #new-gh{margin:0 0 var(--space-4)}
+
+/* The card and its sections */
+.nr-form{border-radius:var(--radius-md);background:var(--surface-1);box-shadow:inset 0 0 0 1px var(--border);overflow:hidden}
+.nr-sec{padding:var(--nr-pad) 0}
+.nr-sec+.nr-sec{border-top:1px solid var(--border)}
+.nr-sec-table{padding-bottom:0}
+.nr-head{display:flex;align-items:flex-start;justify-content:space-between;gap:var(--space-4);padding:0 var(--nr-pad);margin-bottom:var(--space-4)}
+.nr-head h2{margin:0;font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--text-strong)}
+.nr-head p{margin:4px 0 0;font-size:13px;line-height:1.45;color:var(--text-3)}
+.nr-head-tools{display:flex;align-items:center;gap:14px;flex:none}
+.nr-body{padding:0 var(--nr-pad)}
+.nr-count{flex:none;font-size:13px;color:var(--text-3);white-space:nowrap}
+.nr-count b{font:500 13px var(--mono);color:var(--text-1)}
+.nr-count.zero b{color:var(--danger)}
+.link-btn{padding:0;border:0;background:none;color:var(--text-2);font:500 13px var(--font);cursor:pointer;transition:color var(--dur-fast) var(--ease)}
+.link-btn:hover{color:var(--text-strong)}
+.nr-sub{margin:8px 0 0;font-size:12.5px;line-height:1.45;color:var(--text-3)}
+.nr-sub:empty{display:none}
+
+/* Fields */
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field-label{font-size:12.5px;font-weight:500;color:var(--text-2)}
+.field input{width:100%;height:38px}
+.field small{font-size:12px;line-height:1.4;color:var(--text-3)}
+.nr-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-4);margin-top:var(--space-5)}
+@media (max-width:640px){.nr-fields{grid-template-columns:minmax(0,1fr)}}
+.nr-presets{margin-top:var(--space-5)}
+.nr-presets #presets{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.preset{height:32px;padding:0 13px;border:1px solid var(--border-strong);border-radius:var(--radius-pill);background:transparent;
+  color:var(--text-1);font:500 13px var(--font);cursor:pointer;
+  transition:background var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease),border-color var(--dur-fast) var(--ease)}
+.preset:hover{background:var(--hover);border-color:var(--text-3)}
+.preset[aria-pressed=true]{background:var(--text-strong);border-color:var(--text-strong);color:var(--bg)}
+.nr-alert{margin:var(--space-3) 0 0;font-size:12.5px;color:var(--text-2)}
+.nr-alert:empty{display:none}
+.nr-alert.warn{padding:8px 12px;border-radius:var(--radius-sm);background:var(--warning-soft);color:var(--warning)}
+p.nr-alert.nr-body.warn{margin:0 var(--nr-pad) var(--space-4)}
+
+/* Columns of the three selection tables (the table itself is in css/components.css) */
+.tbl-m .tr{grid-template-columns:18px minmax(0,1.6fr) minmax(0,1fr) 72px 56px}
+.tbl-h .tr{grid-template-columns:18px minmax(0,1.3fr) minmax(0,2fr) 120px}
+.tbl-p .tr{grid-template-columns:18px minmax(0,2fr) 120px 64px}
+.new-run .tbl{--row-pad:var(--nr-pad)}
+
+/* Cloud model search, at the bottom of the models table */
+.tbl-search{padding:12px var(--nr-pad);border-top:1px solid var(--border)}
+.search-box{position:relative;display:block}
+.search-box svg{position:absolute;left:11px;top:50%;width:15px;height:15px;transform:translateY(-50%);color:var(--text-3);pointer-events:none}
+.new-run #cloud-q{width:100%;height:36px;margin:0;padding-left:34px}
+.new-run #cloud-res{margin-top:8px;max-height:320px;overflow:auto;border-radius:var(--radius-sm);box-shadow:inset 0 0 0 1px var(--border)}
+.new-run #cloud-res:empty{display:none}
+.cres{display:flex;align-items:center;justify-content:space-between;gap:var(--space-3);padding:10px 12px;border-top:1px solid var(--border)}
+.cres:first-child{border-top:0}
+.cres-body{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cres-body b{font-weight:500;color:var(--text-strong)}
+.cres-body code{font-size:11.5px;color:var(--text-3)}
+.cres-body span{font-size:12px;color:var(--text-3)}
+
+/* Launch bar: footer of the card, at a fixed place at the end of the form (it does not follow the scroll) */
+.launch-bar{display:flex;align-items:center;gap:var(--space-5);padding:16px var(--nr-pad);border-top:1px solid var(--border);background:var(--surface-2)}
+.lb-total{font:600 22px/1 var(--mono);letter-spacing:-.02em;color:var(--text-strong);white-space:nowrap}
+.lb-total small{font:500 13px var(--font);letter-spacing:0;color:var(--text-2)}
+.lb-detail{display:flex;flex-direction:column;min-width:0;font-size:12.5px;line-height:1.4;color:var(--text-3)}
+.lb-detail b{font-weight:500;color:var(--text-2)}
+.launch-bar .msg{font-size:12.5px}
+.launch-bar .msg:empty{display:none}
+.launch-bar #launch{margin-left:auto;height:40px;padding:0 22px;white-space:nowrap}
+@media (max-width:640px){
+  .new-run{--nr-pad:16px}
+  .tbl-m .tr{grid-template-columns:18px minmax(0,1fr) 64px}
+  .tbl-m .tr>:nth-child(3),.tbl-m .tr>:nth-child(5){display:none}
+  .tbl-h .tr{grid-template-columns:18px minmax(0,1fr) auto}
+  .tbl-h .tr>:nth-child(3){display:none}
+  .launch-bar{flex-wrap:wrap;gap:8px 16px}
+  .lb-detail{order:3;flex:1 1 100%}
+}
+.cres-done{font-size:12px;color:var(--text-3);white-space:nowrap}
+.cres-empty{margin:0;padding:12px;font-size:12.5px;color:var(--text-3)}
+.nr-judge{margin-top:var(--space-5)}
+.nr-judge select{width:100%;height:38px}
+/* Chained prompt mark in the prompt list (it uses the answer to another prompt) */
+.new-run .chain-mark{margin-left:6px;font-size:12px;color:var(--text-3)}

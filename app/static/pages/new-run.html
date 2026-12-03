@@ -1,0 +1,96 @@
+<section id="tab-new" class="hide new-run">
+  <div class="nr-col">
+    <div class="page-head">
+      <div>
+        <p class="eyebrow">Workspace</p>
+        <h1 class="page-title">New campaign</h1>
+        <p class="page-sub">Pick models, harnesses and prompts. Every combination runs on this PC, then the results are shared with the team.</p>
+      </div>
+    </div>
+    <div class="card hide" id="new-gh"></div>
+    <div class="nr-form">
+      <section class="nr-sec" aria-labelledby="nr-details-t">
+        <div class="nr-head">
+          <div>
+            <h2 id="nr-details-t">Details</h2>
+            <p id="preset-desc">Name the campaign, or start from a preset.</p>
+          </div>
+        </div>
+        <div class="nr-body">
+          <label class="field"><span class="field-label">Name</span><input id="name" placeholder="e.g. Gemma vs Qwen, no harness" autocomplete="off"></label>
+          <div class="nr-presets" role="group" aria-label="Presets"><span class="field-label">Preset</span>
+            <div id="presets"></div>
+          </div>
+          <div class="nr-fields">
+            <label class="field"><span class="field-label">Repetitions per prompt</span>
+              <input id="reps" type="number" min="1" max="50" value="3" inputmode="numeric"><small>1 to 50 · more gives steadier averages</small></label>
+            <label class="field"><span class="field-label">Context window</span>
+              <input id="ctx" type="number" min="512" max="1048576" step="512" list="ctx-list" placeholder="Model default" aria-describedby="ctx-help"><small id="ctx-help">Tokens the model reads at once</small></label>
+            <label class="field"><span class="field-label">CPU threads</span>
+              <input id="thr" type="number" min="1" max="256" placeholder="Auto" aria-describedby="thr-help" inputmode="numeric"><small id="thr-help">Only used without a graphics card</small></label>
+          </div>
+          <label class="field nr-judge"><span class="field-label">AI judge</span>
+            <select id="judge" aria-describedby="judge-help"><option value="">No AI judge</option></select>
+            <small id="judge-help">Once all the runs are done, this model (Scaleway, paid) grades every successful answer with the judge prompts of the Benchmark tab. It never grades a model of its own family. With tools (SQL, Python, page) it runs inside OpenCode.</small></label>
+          <datalist id="ctx-list"><option value="4096"><option value="8192"><option value="16384"><option value="32768"><option value="65536"></datalist>
+          <p class="nr-alert" id="ctx-hint" role="alert"></p>
+          <p class="nr-alert" id="thr-hint" role="alert"></p>
+        </div>
+      </section>
+      <section class="nr-sec nr-sec-table" aria-labelledby="nr-models-t">
+        <div class="nr-head">
+          <div>
+            <h2 id="nr-models-t">Models</h2>
+            <p>Local with Ollama (free) or cloud with Scaleway (paid).</p>
+          </div>
+          <span class="nr-count" id="n-m"></span>
+        </div>
+        <p class="nr-alert warn nr-body" id="models-warn"></p>
+        <div class="tbl tbl-m">
+          <div class="tr th"><input class="cb" type="checkbox" id="all-m" aria-label="Select all local models"><span>Model</span><span>Maker</span><span class="num">Size</span><span class="num">Params</span></div>
+          <div id="models"></div>
+          <div class="tr grp"><span></span><span>Cloud · Scaleway</span></div>
+          <div id="models-cloud"></div>
+          <div class="tbl-search">
+            <span class="search-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+              <input id="cloud-q" type="search" autocomplete="off" placeholder="Search a Scaleway model (mistral, qwen, 70b…)" aria-label="Search a Scaleway model" aria-describedby="cloud-st"></span>
+            <p class="nr-sub" id="cloud-st" aria-live="polite"></p>
+            <div id="cloud-res"></div>
+          </div>
+        </div>
+      </section>
+      <section class="nr-sec nr-sec-table" aria-labelledby="nr-harn-t">
+        <div class="nr-head">
+          <div>
+            <h2 id="nr-harn-t">Harnesses</h2>
+            <p>A harness wraps the model with tools (files, shell), like a coding agent.</p>
+          </div>
+          <span class="nr-count" id="n-h"></span>
+        </div>
+        <div class="tbl tbl-h">
+          <div class="tr th"><span></span><span>Harness</span><span>What it does</span><span>Status</span></div>
+          <div id="harnesses"></div>
+        </div>
+      </section>
+      <section class="nr-sec nr-sec-table" aria-labelledby="nr-prompts-t">
+        <div class="nr-head">
+          <div>
+            <h2 id="nr-prompts-t">Prompts</h2>
+            <p>The DoctoAnimo tasks every model answers.</p>
+          </div>
+          <span class="nr-head-tools"><button class="link-btn" id="p-all" type="button">All</button><button class="link-btn" id="p-none" type="button">None</button><span class="nr-count" id="n-p"></span></span>
+        </div>
+        <div class="tbl tbl-p">
+          <div class="tr th"><input class="cb" type="checkbox" id="all-p" aria-label="Select all prompts"><span>Task</span><span>Domain</span><span class="num" title="Automatic checks run on the answer">Checks</span></div>
+          <div id="prompts"></div>
+        </div>
+      </section>
+      <div class="launch-bar">
+        <div class="lb-total"><span id="plan-n">0</span> <small id="plan-unit">runs</small></div>
+        <div class="lb-detail"><b id="plan-formula"></b><span id="plan-eta" aria-live="polite"></span></div>
+      <span class="msg" id="newmsg" role="alert"></span>
+      <button class="pri" id="launch" type="button">Launch campaign</button>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,35 @@
+<section id="tab-models" class="hide page-models">
+  <div class="page-head" translate="no">
+    <div>
+      <p class="eyebrow">Setup</p>
+      <h1 class="page-title">Models</h1>
+      <p class="page-sub">Models installed in Ollama on this PC, disk space, and the catalog of models you can install in one click.</p>
+    </div>
+  </div>
+  <div class="panel flush inst" translate="no">
+    <div class="panel-head">
+      <div>
+        <h2>Installed in Ollama</h2>
+        <p class="panel-sub" id="mmeta"></p>
+      </div>
+    </div>
+    <div class="disk" id="mdisk"></div>
+    <div class="tbl" id="mtable">
+      <div class="sk-rows" aria-hidden="true"><i class="skeleton"></i><i class="skeleton"></i><i class="skeleton"></i></div>
+    </div>
+    <p class="msg" id="mmsg" role="alert"></p>
+  </div>
+  <div class="cat-head" translate="no">
+    <div>
+      <h2>Catalog</h2>
+      <p id="k-meta"></p>
+    </div>
+    <div class="cat-filters">
+      <input type="search" class="cat-search" id="k-search" placeholder="Search models…" aria-label="Search models">
+      <div class="seg-f" id="k-origin" role="group" aria-label="Origin"><button type="button" data-o="" aria-pressed="true">All</button><button type="button" data-o="europe" aria-pressed="false">Europe</button><button type="button" data-o="usa" aria-pressed="false">USA</button><button type="button" data-o="chine" aria-pressed="false">China</button></div>
+      <label class="cat-toggle"><input type="checkbox" id="k-fit" checked> Fits this PC</label>
+    </div>
+  </div>
+  <p class="msg" id="k-msg" role="alert"></p>
+  <div class="icards" id="k-grid"><i class="skeleton sk-card" aria-hidden="true"></i><i class="skeleton sk-card" aria-hidden="true"></i><i class="skeleton sk-card" aria-hidden="true"></i></div>
+</section>

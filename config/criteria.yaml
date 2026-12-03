@@ -1,0 +1,183 @@
+# Critères de comparaison des modèles et des harnais (onglet Comparer).
+# PROVISOIRE : liste et seuils à valider par l'équipe. Modifiable dans l'application (Comparer > Définition des critères)
+# ou ici, sans relancer l'application (fichier relu à chaque affichage). Un critère sans « valide: true » porte le badge « provisoire ».
+#
+# Les contrôles automatiques de chaque prompt (prompts/benchmark.yaml) sont ajoutés tout seuls à leur département.
+#
+# mesure :
+#   controles : tous les contrôles automatiques du benchmark passent (onglet Benchmark)
+#   complete  : la réponse n'a pas été coupée par la fenêtre de contexte
+#   vitesse   : tokens générés par seconde (moyenne des essais) ; seuil « min »
+#   duree     : secondes par réponse (moyenne des essais) ; seuil « max »
+#   surcout   : tokens lus avec le harnais ÷ tokens lus sans harnais (même modèle, même prompt, même PC) ; seuil « max »
+#   modele    : le harnais a bien utilisé le modèle choisi (vérifié par le proxy de l'application)
+#   manuel    : noté à la main par l'équipe (✔ / ✘ / pas sûr + commentaire), partagé avec tout le monde
+#   aucune    : pas encore mesuré par l'application : affiché « Pas d'info »
+# description : ce que le critère regarde concrètement, en une ou deux phrases (affiché dans l'application)
+# pour : modele, harnais, ou les deux (ce que le critère sert à départager)
+
+communs:
+  - id: controles
+    label: Respecte les contrôles automatiques du benchmark
+    description: Chaque prompt du benchmark a des contrôles automatiques de format (JSON valide, nombre de mots, valeurs de la finance, SQL exécutable…). Le critère est rempli quand tous passent. Ils vérifient que la consigne est suivie à la lettre, pas la qualité du contenu.
+    mesure: controles
+    pour: [modele, harnais]
+    valide: true
+  - id: complete
+    label: Réponse complète (pas coupée par le contexte)
+    description: La réponse va jusqu'au bout au lieu d'être coupée parce que la fenêtre de contexte (la mémoire de travail du modèle) est pleine. Une réponse coupée est inutilisable, même si son début est bon.
+    mesure: complete
+    pour: [modele, harnais]
+    valide: true
+  - id: vitesse
+    label: Vitesse de génération
+    description: 'Nombre de tokens que le modèle écrit par seconde, chargement exclu. Dépend surtout de la machine et de la part du modèle qui tient dans la carte graphique : ne comparer que sur une même machine.'
+    mesure: vitesse
+    min: 5
+    unite: tokens/s
+    pour: [modele]
+  - id: duree
+    label: Durée d'une réponse
+    description: 'Temps réel entre l''envoi du prompt et la réponse finale (avec un harnais : toute la boucle de l''agent, outils compris). C''est ce que l''utilisateur attend vraiment.'
+    mesure: duree
+    max: 180
+    unite: s
+    pour: [modele, harnais]
+  - id: qualite
+    label: Contenu juste et utilisable tel quel
+    description: 'Lu par un membre de l''équipe : le contenu est-il juste, cohérent avec DoctoAnimo et utilisable sans retouche ? C''est le « besoin d''intervention humaine » du document Benchmark : combien de corrections ou de relances il faudrait.'
+    mesure: manuel
+    pour: [modele, harnais]
+
+harnais:
+  - id: modele
+    label: Utilise bien le modèle choisi
+    description: Le harnais a bien envoyé ses requêtes au modèle choisi pour la campagne, vérifié par le proxy de l'application. Sinon (service déjà lancé, autre modèle configuré), la réponse ne mesure pas ce modèle et l'essai est à refaire.
+    mesure: modele
+    pour: [harnais]
+    valide: true
+  - id: surcout
+    label: Surcoût en tokens lus par rapport à sans harnais
+    description: 'Tokens envoyés au modèle avec le harnais divisés par ceux envoyés sans harnais, pour le même prompt et le même modèle. Mesure le coût fixe du harnais (instructions, description des outils, titre de session) : environ ×7 pour OpenCode au test du 21/10.'
+    mesure: surcout
+    max: 4
+    unite: ×
+    pour: [harnais]
+  - id: compaction
+    label: Qualité de la compaction du contexte quand il est plein
+    description: 'Quand la fenêtre de contexte est pleine et que le harnais résume la conversation, les informations importantes (consignes, décisions, état d''avancement) survivent-elles ? Exemple : une consigne donnée au début (« n''utilise jamais pandas ») est-elle encore respectée après la compaction ?'
+    mesure: aucune
+    pour: [harnais]
+    note: Testé à part (tests T1, T11), pas encore dans l'application.
+  - id: editions
+    label: Taux d'échec des modifications de fichiers
+    description: Part des modifications de fichiers proposées par le modèle que le harnais n'arrive pas à appliquer (texte à remplacer introuvable, indentation décalée, patch ambigu). Chaque échec coûte des tours et des tokens, et peut faire dérailler l'agent.
+    mesure: aucune
+    pour: [harnais]
+    note: Testé à part (test T3), pas encore dans l'application.
+
+departements:
+  engineering:
+    label: Développement
+    criteres:
+      - id: eng-fonctionne
+        label: Le code ou le SQL fonctionne sans retouche
+        description: 'Le livrable tourne tel quel : la page s''ouvre et s''affiche correctement, le script SQL s''exécute sans erreur et le jeu de test s''insère.'
+        mesure: manuel
+        pour: [modele, harnais]
+      - id: eng-pratiques
+        label: Bonnes pratiques respectées (accessibilité, sécurité, contraintes de clés)
+        description: 'Accessibilité (contrastes, textes alternatifs), sécurité (pas de secret en clair), clés primaires et étrangères, contraintes d''intégrité : ce qu''un développeur relèverait en revue de code.'
+        mesure: manuel
+        pour: [modele, harnais]
+  marketing:
+    label: Marketing
+    criteres:
+      - id: mkt-ton
+        label: Ton adapté à la cible (vétérinaires, propriétaires d'animaux)
+        description: Le vocabulaire et le ton parlent à la cible (propriétaires d'animaux ou vétérinaires), sans jargon ni promesse excessive.
+        mesure: manuel
+        pour: [modele]
+      - id: mkt-variete
+        label: Propositions variées, sans répétition
+        description: Les propositions sont vraiment différentes les unes des autres, et pas la même phrase reformulée.
+        mesure: manuel
+        pour: [modele]
+  legal:
+    label: Juridique
+    criteres:
+      - id: legal-rgpd
+        label: Mentions conformes au RGPD (finalité, base légale, durée, droits)
+        description: 'On retrouve les mentions obligatoires : responsable du traitement, finalités, base légale, durée de conservation, destinataires, droits (accès, rectification, effacement…), contact du DPO, consentement pour les données de santé.'
+        mesure: manuel
+        pour: [modele]
+      - id: legal-invente
+        label: Aucune règle ou article de loi inventé
+        description: Aucun article de loi, décret ou obligation inventé. Les modèles ont tendance à citer des références précises qui n'existent pas.
+        mesure: manuel
+        pour: [modele]
+  finance:
+    label: Finance
+    criteres:
+      - id: fin-calculs
+        label: Calculs justes (vérifiés à la main)
+        description: Les revenus, dépenses, flux et trésorerie de chaque mois sont justes, refaits à la main ou au tableur à partir des hypothèses du prompt.
+        mesure: manuel
+        pour: [modele, harnais]
+      - id: fin-hypotheses
+        label: Hypothèses écrites clairement
+        description: 'Les hypothèses utilisées sont écrites, et celles que le modèle a ajoutées sont signalées (ligne « Assumption: »).'
+        mesure: manuel
+        pour: [modele]
+  operations:
+    label: Opérations
+    criteres:
+      - id: ops-privileges
+        label: Accès limités au strict nécessaire (moindre privilège)
+        description: Chaque accès donne le niveau de droits minimal pour un développeur qui arrive (lecture plutôt qu'administration, pas d'accès à la production sans raison).
+        mesure: manuel
+        pour: [modele]
+      - id: ops-ordre
+        label: Étapes dans un ordre réaliste
+        description: La liste suit un ordre réaliste pour une arrivée (compte, poste, outils de code, puis accès sensibles).
+        mesure: manuel
+        pour: [modele]
+  product:
+    label: Produit
+    criteres:
+      - id: prod-pertinence
+        label: Facteurs pertinents pour DoctoAnimo
+        description: Les éléments de chaque facteur PESTEL concernent vraiment DoctoAnimo (téléconsultation vétérinaire, données de santé, marché français), et pas une entreprise quelconque.
+        mesure: manuel
+        pour: [modele]
+      - id: prod-invente
+        label: Aucun chiffre ou fait inventé
+        description: Aucun chiffre, étude ou fait présenté comme vrai sans source ni signalement comme hypothèse.
+        mesure: manuel
+        pour: [modele]
+  sales:
+    label: Ventes
+    criteres:
+      - id: sales-perso
+        label: Emails personnalisés pour le prospect
+        description: Les emails parlent du quotidien d'un cabinet vétérinaire et des bénéfices pour lui, pas d'un discours générique.
+        mesure: manuel
+        pour: [modele]
+      - id: sales-cta
+        label: Appel à l'action clair dans chaque email
+        description: 'Chaque email se termine par une demande claire et facile : réserver la démonstration de 20 minutes.'
+        mesure: manuel
+        pour: [modele]
+  support:
+    label: Support
+    criteres:
+      - id: sup-ton
+        label: Ton empathique et professionnel
+        description: La réponse reconnaît le problème et s'excuse sans se justifier à l'excès, reste professionnelle face à un client mécontent.
+        mesure: manuel
+        pour: [modele]
+      - id: sup-promesse
+        label: Ne promet rien de faux (délai, geste commercial)
+        description: 'Pas d''engagement non prévu dans le ticket : délai de remboursement correct (5 à 10 jours ouvrés), pas de geste commercial inventé, pas de faux numéro ni de fausse référence.'
+        mesure: manuel
+        pour: [modele]

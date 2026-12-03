@@ -1,0 +1,6 @@
+{
+  "printWidth": 120,
+  "arrowParens": "avoid",
+  "embeddedLanguageFormatting": "off",
+  "trailingComma": "es5"
+}

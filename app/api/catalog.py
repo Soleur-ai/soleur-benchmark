@@ -1,0 +1,62 @@
+"""What New campaign offers: models, harnesses, prompts, presets."""
+from __future__ import annotations
+
+import os
+import re
+
+import yaml
+from fastapi import APIRouter
+
+from ..config import is_installed, load_harnesses, load_models, load_prompts
+from ..harness_install import find_bin
+from ..state import settings
+from .ollama import load_catalog, size_info
+
+router = APIRouter()
+
+
+def model_display(name: str) -> str:
+    """Nom lisible d'un modèle. Les noms Ollama ordinaires (gemma4:e4b) le sont déjà ; ceux installés depuis Hugging
+    Face sont un lien (hf.co/bartowski/EuroLLM-9B-Instruct-GGUF:Q4_K_M) : nom du catalogue (« EuroLLM 9B »), sinon le
+    lien raccourci (« EuroLLM-9B-Instruct (Q4_K_M) »)."""
+    if not name.startswith("hf.co/"):
+        return name
+    for f in load_catalog().get("models", []):
+        for v in f.get("variants") or []:
+            if v.get("pull") == name:
+                return f"{f['family']} {v.get('params', '')}".strip()
+    repo, _, quant = name.rsplit("/", 1)[-1].partition(":")
+    repo = re.sub(r"[-_.]?gguf$", "", repo, flags=re.I)
+    return f"{repo} ({quant})" if quant else repo
+
+
+@router.get("/api/catalog")
+def catalog():
+    p = load_prompts(settings)
+    return {
+        "models": [{"id": m["id"], "label": model_display(m["id"]) if m.get("discovered") else m.get("label", m["id"]),
+                    "discovered": bool(m.get("discovered")),
+                    "installed": is_installed(m), "api": m.get("api", "openai"), **size_info(m),
+                    "cloud": bool(m.get("requires_env")), "provider": m.get("provider"),
+                    "user_added": bool(m.get("user_added")), "price_unknown": bool(m.get("price_unknown")),
+                    "num_ctx": int(m.get("num_ctx", 8192)) if m.get("api") == "ollama" else None}
+                   for m in load_models(settings)],
+        "harnesses": [{"id": h["id"], "label": h.get("label", h["id"]), "type": h["type"], "min_ctx": h.get("min_ctx"),
+                       "available": h["type"] == "direct" or find_bin(h["command"][0]) is not None}
+                      for h in load_harnesses(settings)],
+        "presets": _load_presets(),
+        "prompts": [{"id": x["id"], "domain": x["domain"], "title": x.get("title", x["id"]),
+                     "depends_on": x.get("depends_on")} for x in p["prompts"]],
+        "prompts_version": p["version"],
+        "defaults": {"max_parallel": settings.max_parallel, "timeout": settings.request_timeout, "harness_timeout": settings.harness_timeout, "retries": settings.retries,
+                     "cpu_count": os.cpu_count()},
+    }
+
+
+def _load_presets() -> list[dict]:
+    """Préréglages de l'onglet Nouvelle campagne (config/presets.yaml, relu à chaque affichage)."""
+    try:
+        data = yaml.safe_load((settings.config_dir / "presets.yaml").read_text(encoding="utf-8")) or {}
+    except (OSError, yaml.YAMLError):
+        return []
+    return [p for p in data.get("presets") or [] if isinstance(p, dict) and p.get("id") and p.get("label")]

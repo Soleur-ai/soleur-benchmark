@@ -1,0 +1,158 @@
+# Harnais proposés dans l'interface.
+#
+# type: direct -> appel direct de l'API du modèle (« sans harnais »), contexte en message système.
+# type: cli    -> lance une commande non interactive dans un dossier de travail neuf.
+#                 Le contexte DoctoAnimo est écrit dans AGENTS.md du dossier (comme dans le
+#                 premier script de benchmark). Le harnais est branché sur le proxy de mesure de l'app
+#                 (variable OPENAI_BASE_URL), qui compte tokens et latence de chaque requête.
+#
+# Placeholders : {prompt} {model} {base_url} {workdir}
+# `files:` écrit des fichiers dans le dossier de travail avant le lancement.
+# `env:` variables d'environnement en plus ; `output: opencode-json` lit la réponse finale dans la sortie JSON.
+# Un essai où le harnais n'appelle jamais le modèle via le proxy est refusé (autre modèle utilisé).
+# `enabled: false` masque le harnais dans l'interface.
+# `min_ctx:` fenêtre de contexte minimale (tokens) : en dessous, l'app refuse de lancer le harnais (réponses coupées).
+harnesses:
+  - id: direct
+    label: Sans harnais (API directe)
+    type: direct
+
+  - id: opencode
+    label: OpenCode
+    type: cli
+    min_ctx: 16384
+    # Validé avec OpenCode 2.1.2 contre un faux serveur (le bon modèle est bien appelé).
+    # --standalone : serveur OpenCode privé pour cet essai. Sans lui, `opencode run` se branche sur le service
+    #   OpenCode déjà lancé sur le PC, qui travaille dans un autre dossier avec un autre modèle (vu en vrai :
+    #   modèle gratuit d'OpenCode qui lisait le dépôt de l'app, donc les réponses attendues du benchmark).
+    # -m : impose le modèle de la campagne ; --format json : réponse finale séparée du journal des outils.
+    command: ["opencode", "run", "--standalone", "--auto", "-m", "bench/{model}", "--format", "json", "{prompt}"]
+    output: opencode-json
+    env:
+      XDG_CONFIG_HOME: "{workdir}/.config"   # ignore ~/.config/opencode (AGENTS.md, compétences de l'utilisateur)
+      OPENCODE_DISABLE_CLAUDE_CODE: "1"      # ignore ~/.claude
+    files:
+      opencode.json: |
+        {
+          "$schema": "https://opencode.ai/config.json",
+          "provider": {
+            "bench": {
+              "npm": "@ai-sdk/openai-compatible",
+              "options": { "baseURL": "{base_url}" },
+              "models": { "{model}": {} }
+            }
+          },
+          "model": "bench/{model}"
+        }
+
+  # Harnais branchés le 23/11/2026, chacun vérifié contre un faux modèle via le proxy de l'app : il appelle bien
+  # le modèle choisi, le contexte DoctoAnimo (AGENTS.md) arrive bien au modèle, la réponse finale est bien lue.
+  # HOME = dossier vide propre à l'essai : la configuration et les comptes de l'utilisateur ne s'en mêlent pas ;
+  # le fichier de configuration du harnais y est écrit (`files:`). Installation : onglet Harnais.
+  - id: qwen-code
+    label: Qwen Code
+    type: cli
+    min_ctx: 16384
+    command: ["qwen", "--auth-type", "openai", "--openai-base-url", "{base_url}", "--openai-api-key", "x",
+              "-m", "{model}", "--approval-mode", "yolo", "-o", "json", "{prompt}"]
+    output: result-json
+    env: {HOME: "{workdir}/.home", QWEN_CODE_SUPPRESS_YOLO_WARNING: "1"}
+    files:
+      .home/.keep: ""
+
+  - id: mistral-vibe
+    label: Mistral Vibe
+    type: cli
+    min_ctx: 16384
+    command: ["vibe", "-p", "{prompt}", "--output", "json", "--auto-approve", "--trust"]
+    output: vibe-json
+    env: {HOME: "{workdir}/.home", BENCH_API_KEY: "x"}
+    files:
+      .home/.vibe/config.toml: |
+        active_model = "bench"
+        [[providers]]
+        name = "bench"
+        api_base = "{base_url}"
+        api_key_env_var = "BENCH_API_KEY"
+        api_style = "openai"
+        [[models]]
+        name = "{model}"
+        provider = "bench"
+        alias = "bench"
+
+  - id: codex
+    label: Codex CLI
+    type: cli
+    min_ctx: 16384
+    # API Responses (seule acceptée par Codex récent) : Ollama la comprend, le proxy de l'app aussi.
+    command: ["codex", "exec", "--skip-git-repo-check", "--ephemeral", "--approve-for-me", "--json", "{prompt}"]
+    output: codex-jsonl
+    env: {HOME: "{workdir}/.home", CODEX_HOME: "{workdir}/.home/.codex", BENCH_API_KEY: "x"}
+    files:
+      .home/.codex/config.toml: |
+        model = "{model}"
+        model_provider = "bench"
+        [model_providers.bench]
+        name = "bench"
+        base_url = "{base_url}"
+        env_key = "BENCH_API_KEY"
+        wire_api = "responses"
+
+  - id: pi
+    label: Pi
+    type: cli
+    min_ctx: 16384
+    command: ["pi", "-p", "--provider", "bench", "--model", "{model}", "--mode", "json", "--no-session", "{prompt}"]
+    output: pi-jsonl
+    env: {HOME: "{workdir}/.home", BENCH_API_KEY: "x"}
+    files:
+      .home/.pi/agent/models.json: |
+        {"providers": {"bench": {"baseUrl": "{base_url}", "api": "openai-completions", "apiKey": "BENCH_API_KEY",
+          "models": [{"id": "{model}", "contextWindow": 32768, "maxTokens": 8192}]}}}
+
+  - id: continue
+    label: Continue
+    type: cli
+    min_ctx: 16384
+    # Sortie texte : avec --format json, Continue réinterprète une réponse du modèle qui serait déjà du JSON.
+    command: ["cn", "-p", "--config", "{workdir}/.home/cn.yaml", "--auto", "--silent", "{prompt}"]
+    output: text
+    env: {HOME: "{workdir}/.home"}
+    files:
+      .home/cn.yaml: |
+        name: bench
+        version: 1.0.0
+        schema: v1
+        models:
+          - name: bench
+            provider: openai
+            model: "{model}"
+            apiBase: "{base_url}"
+            apiKey: x
+            roles: [chat, edit, apply]
+
+  - id: openhands
+    label: OpenHands
+    type: cli
+    min_ctx: 16384
+    command: ["openhands", "--headless", "--json", "--override-with-envs", "-t", "{prompt}"]
+    output: openhands-jsonl
+    env: {HOME: "{workdir}/.home", LLM_MODEL: "openai/{model}", LLM_BASE_URL: "{base_url}", LLM_API_KEY: "x",
+          OPENHANDS_SUPPRESS_BANNER: "1"}
+    files:
+      .home/.keep: ""
+
+  - id: hermes
+    label: Hermes Agent
+    type: cli
+    min_ctx: 16384
+    command: ["hermes", "chat", "-q", "{prompt}", "-Q", "--provider", "bench", "-m", "{model}", "--yolo"]
+    output: hermes-text
+    env: {HOME: "{workdir}/.home", BENCH_API_KEY: "x"}
+    files:
+      .home/.hermes/config.yaml: |
+        model: "{model}"
+        providers:
+          bench:
+            base_url: "{base_url}"
+            key_env: BENCH_API_KEY

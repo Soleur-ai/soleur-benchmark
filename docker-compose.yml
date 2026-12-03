@@ -1,0 +1,26 @@
+services:
+  bench:
+    build:
+      context: .
+      target: runtime
+      args:
+        INSTALL_OPENCODE: ${INSTALL_OPENCODE:-0}
+    env_file: .env
+    ports:
+      - "${HOST_BIND:-127.0.0.1}:${PORT:-8000}:8000"
+    volumes:
+      - ./data:/data
+      # Pour modifier modèles / harnais / prompts sans reconstruire l'image :
+      - ./config:/srv/config:ro
+      - ./prompts:/srv/prompts:ro
+    extra_hosts:
+      # Permet d'atteindre Ollama lancé sur la machine hôte (Linux).
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  # Tests dans un conteneur : docker compose --profile tests run --rm tests   (ou ./test.sh)
+  tests:
+    profiles: ["tests"]
+    build:
+      context: .
+      target: test

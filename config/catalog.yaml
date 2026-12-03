@@ -1,0 +1,89 @@
+# Modèles open source / open-weight proposés à l'installation (onglet Modèles > « Installer des modèles »).
+#
+# Base : la liste « Harnais, modèles, API Open source » du Drive de l'équipe (doc: true), complétée par
+# d'autres modèles utiles (doc: false). Noms Ollama et tailles vérifiés le 23/11/2026 sur le registre
+# d'Ollama (registry.ollama.ai) et sur Hugging Face (fichiers GGUF Q4_K_M, installés par `ollama pull hf.co/...`).
+#
+# Champs : pull = nom donné à `ollama pull` (absent = pas installable en local, voir `why`) ; size_gb = téléchargement
+# (≈ place sur le disque) ; params = taille du modèle ; origin = europe | usa | chine.
+# Ajouter un modèle : une entrée de plus ici, l'app la propose au prochain affichage (pas de redémarrage).
+models:
+  # ---------- Europe ----------
+  - {family: Ministral 3, maker: Mistral AI (France), origin: europe, license: Apache 2.0, doc: true,
+     variants: [{pull: "ministral-3:3b", params: 3B, size_gb: 3.0}, {pull: "ministral-3:8b", params: 8B, size_gb: 6.0},
+                {pull: "ministral-3:14b", params: 14B, size_gb: 9.1}]}
+  - {family: Mistral Small, maker: Mistral AI (France), origin: europe, license: Apache 2.0, doc: true,
+     note: "Mistral Small 4 (119B, ~74 Go) n'est pas dans la bibliothèque Ollama ; la version 3.2 (24B) s'installe",
+     variants: [{pull: "mistral-small3.2:24b", params: 24B, size_gb: 15.2}]}
+  - {family: Mistral Medium 3.5, maker: Mistral AI (France), origin: europe, license: Modified MIT, doc: true,
+     variants: [{pull: "mistral-medium-3.5", params: ~128B, size_gb: 80.2}]}
+  - {family: Mistral Large 3, maker: Mistral AI (France), origin: europe, license: Apache 2.0, doc: true,
+     why: "675B : pas de version locale dans Ollama, bien trop gros pour nos PC"}
+  - {family: Devstral Small 2, maker: Mistral AI (France), origin: europe, license: Apache 2.0, doc: true,
+     note: "spécialisé code / agents", variants: [{pull: "devstral-small-2:24b", params: 24B, size_gb: 15.2}]}
+  - {family: Devstral 2, maker: Mistral AI (France), origin: europe, license: Modified MIT, doc: true,
+     variants: [{pull: "devstral-2:123b", params: 123B, size_gb: 74.9}]}
+  - {family: EuroLLM, maker: Consortium européen (PT, UK, FR, NL), origin: europe, license: Apache 2.0, doc: true,
+     note: "pas dans la bibliothèque Ollama : installé depuis Hugging Face (GGUF)",
+     variants: [{pull: "hf.co/mradermacher/EuroLLM-1.7B-Instruct-GGUF:Q4_K_M", params: 1.7B, size_gb: 1.0},
+                {pull: "hf.co/bartowski/EuroLLM-9B-Instruct-GGUF:Q4_K_M", params: 9B, size_gb: 5.6},
+                {pull: "hf.co/bartowski/utter-project_EuroLLM-22B-Instruct-2512-GGUF:Q4_K_M", params: 22B, size_gb: 13.7}]}
+  - {family: OpenEuroLLM, maker: Consortium financé par l'UE, origin: europe, license: ouverte, doc: true,
+     why: "9B expérimental : pas encore de version généraliste publiée au format Ollama / GGUF"}
+  - {family: Holo, maker: H Company (France), origin: europe, license: Apache 2.0, doc: true,
+     note: "fait pour piloter des interfaces (vision) ; ici utilisé en texte seulement",
+     variants: [{pull: "hf.co/Mungert/Holo1-3B-GGUF:Q4_K_M", params: 3B, size_gb: 1.9},
+                {pull: "hf.co/mradermacher/Holo1.5-7B-GGUF:Q4_K_M", params: 7B, size_gb: 4.7}]}
+  - {family: Mistral NeMo, maker: Mistral AI (France) + NVIDIA, origin: europe, license: Apache 2.0, doc: false,
+     variants: [{pull: "mistral-nemo:12b", params: 12B, size_gb: 7.1}]}
+  - {family: Magistral, maker: Mistral AI (France), origin: europe, license: Apache 2.0, doc: false,
+     note: "modèle de raisonnement", variants: [{pull: "magistral:24b", params: 24B, size_gb: 14.3}]}
+  - {family: Lucie, maker: OpenLLM-France, origin: europe, license: Apache 2.0, doc: false,
+     note: "entraîné surtout en français, données ouvertes",
+     variants: [{pull: "hf.co/mradermacher/Lucie-7B-Instruct-GGUF:Q4_K_M", params: 7B, size_gb: 4.1}]}
+
+  # ---------- États-Unis ----------
+  - {family: gpt-oss, maker: OpenAI, origin: usa, license: Apache 2.0, doc: true,
+     variants: [{pull: "gpt-oss:20b", params: 20B, size_gb: 13.8}, {pull: "gpt-oss:120b", params: 120B, size_gb: 65.4}]}
+  - {family: Gemma 4, maker: Google DeepMind, origin: usa, license: Apache 2.0, doc: true,
+     variants: [{pull: "gemma4:e2b", params: ~2B, size_gb: 4.6}, {pull: "gemma4:e4b", params: 4B, size_gb: 6.6},
+                {pull: "gemma4:12b", params: 12B, size_gb: 8.0}, {pull: "gemma4:26b", params: "26B (A4B)", size_gb: 18.7},
+                {pull: "gemma4:31b", params: 31B, size_gb: 20.4}]}
+  - {family: Llama 4, maker: Meta, origin: usa, license: Llama Community License, doc: true,
+     variants: [{pull: "llama4:scout", params: "109B (MoE)", size_gb: 67.4}, {pull: "llama4:maverick", params: "400B (MoE)", size_gb: 244.8}]}
+  - {family: Phi-4, maker: Microsoft, origin: usa, license: MIT, doc: true,
+     variants: [{pull: "phi4-mini", params: 3.8B, size_gb: 2.5}, {pull: "phi4:14b", params: 14B, size_gb: 9.1},
+                {pull: "phi4-reasoning", params: "14B (raisonnement)", size_gb: 11.1}]}
+  - {family: Nemotron, maker: NVIDIA, origin: usa, license: NVIDIA Open, doc: true,
+     variants: [{pull: "nemotron-3-nano:4b", params: 4B, size_gb: 2.8}, {pull: "nemotron-3-nano:30b", params: "30B (MoE)", size_gb: 24.3},
+                {pull: "nemotron", params: 70B, size_gb: 42.5}]}
+  - {family: Llama 3, maker: Meta, origin: usa, license: Llama Community License, doc: false,
+     note: "ancienne génération, très répandue : bon point de comparaison",
+     variants: [{pull: "llama3.2:3b", params: 3B, size_gb: 2.0}, {pull: "llama3.1:8b", params: 8B, size_gb: 4.9}]}
+  - {family: Granite 4, maker: IBM, origin: usa, license: Apache 2.0, doc: false,
+     variants: [{pull: "granite4:3b", params: 3B, size_gb: 2.1}, {pull: "granite4:tiny-h", params: "7B (MoE)", size_gb: 4.2}]}
+  - {family: OLMo 3, maker: Allen AI, origin: usa, license: Apache 2.0, doc: false,
+     note: "entièrement ouvert (données et code d'entraînement publics)", variants: [{pull: "olmo-3:7b", params: 7B, size_gb: 4.5}]}
+  - {family: SmolLM2, maker: Hugging Face, origin: usa, license: Apache 2.0, doc: false,
+     note: "minuscule : utile pour tester vite sur un portable", variants: [{pull: "smollm2:1.7b", params: 1.7B, size_gb: 1.8}]}
+  - {family: LFM 2.5, maker: Liquid AI, origin: usa, license: LFM Open License, doc: false,
+     variants: [{pull: "lfm2.5", params: "8.5B (MoE)", size_gb: 5.2}]}
+
+  # ---------- Chine ----------
+  - {family: Qwen 3 / 3.5 / 3.6, maker: Alibaba, origin: chine, license: Apache 2.0, doc: true,
+     variants: [{pull: "qwen3:0.6b", params: 0.6B, size_gb: 0.5}, {pull: "qwen3.5:2b", params: 2B, size_gb: 2.7},
+                {pull: "qwen3.5:4b", params: 4B, size_gb: 3.3}, {pull: "qwen3.5:9b", params: 9B, size_gb: 6.6},
+                {pull: "qwen3:14b", params: 14B, size_gb: 9.3}, {pull: "qwen3.5:27b", params: 27B, size_gb: 17.5},
+                {pull: "qwen3.6:35b", params: "35B (MoE)", size_gb: 22.6}]}
+  - {family: Qwen3-Coder, maker: Alibaba, origin: chine, license: Apache 2.0, doc: false,
+     note: "spécialisé code / agents", variants: [{pull: "qwen3-coder:30b", params: "30B (MoE)", size_gb: 18.6}]}
+  - {family: DeepSeek, maker: DeepSeek, origin: chine, license: MIT, doc: true,
+     note: "V4 (Flash / Pro, jusqu'à 1 600B) n'existe pas en local ; R1 8B (distillé) s'installe",
+     variants: [{pull: "deepseek-r1:8b", params: "8B (raisonnement)", size_gb: 5.2}]}
+  - {family: GLM, maker: Zhipu / Z.ai, origin: chine, license: MIT, doc: true,
+     note: "GLM-5 (~744B) n'existe pas en local ; GLM-4.7 Flash s'installe",
+     variants: [{pull: "glm-4.7-flash", params: "30B (MoE)", size_gb: 19.0}]}
+  - {family: Kimi K2.6, maker: Moonshot AI, origin: chine, license: Modified MIT, doc: true,
+     why: "très grand MoE (~1 000B) : pas de version locale dans Ollama"}
+  - {family: MiniMax M2.x, maker: MiniMax, origin: chine, license: Apache 2.0, doc: true,
+     why: "grand MoE (~230B) : pas de version locale dans Ollama"}

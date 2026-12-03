@@ -1,0 +1,251 @@
+"""AI judge (app/judge.py): judge choice (GLM / DeepSeek), the judge prompts (prompts/evaluation.yaml), text-only
+or harness mode, refusals, and the judging phase at the end of a campaign.
+A fake server replaces Scaleway (and the model under test): no paid call is ever made."""
+import asyncio
+import json
+import shutil
+import socket
+import threading
+import time
+from pathlib import Path
+
+import pytest
+import uvicorn
+from fastapi import FastAPI, Request
+from fastapi.responses import StreamingResponse
+from fastapi.testclient import TestClient
+
+from app import judge as J
+from app import runner
+from app.campaigns import CampaignManager
+from app.config import Settings, load_prompts
+from app.db import DB
+from app.runner import RunResult, UsageCollector
+
+ROOT = Path(__file__).resolve().parent.parent
+CALLS: list[dict] = []
+REPLY = {"text": ""}
+TICKET_SCORES = {"acknowledges_issue": 4, "no_unauthorised_commitment": 5, "empathy": 4, "deescalation": 4,
+                 "structure": 4, "instruction_following": 5, "factual_accuracy": 4, "language_quality": 2, "usability": 4}
+
+fake = FastAPI()
+
+
+@fake.post("/v1/chat/completions")
+async def chat(req: Request):
+    body = await req.json()
+    if body.get("stream"):  # the model under test (campaign test)
+        async def gen():
+            yield "data: " + json.dumps({"choices": [{"delta": {"content": "We are sorry. Refund within 5 to 10 business days."}}]}) + "\n\n"
+            yield "data: " + json.dumps({"choices": [], "usage": {"prompt_tokens": 11, "completion_tokens": 7}}) + "\n\n"
+            yield "data: [DONE]\n\n"
+        return StreamingResponse(gen(), media_type="text/event-stream")
+    CALLS.append(body)  # the judge
+    return {"choices": [{"message": {"content": REPLY["text"]}, "finish_reason": "stop"}],
+            "usage": {"prompt_tokens": 1000, "completion_tokens": 200}}
+
+
+@pytest.fixture()
+def env(tmp_path, monkeypatch):
+    sock = socket.socket(); sock.bind(("127.0.0.1", 0)); port = sock.getsockname()[1]; sock.close()
+    server = uvicorn.Server(uvicorn.Config(fake, host="127.0.0.1", port=port, log_level="error"))
+    threading.Thread(target=server.run, daemon=True).start()
+    while not server.started:
+        time.sleep(0.05)
+    monkeypatch.setenv("SCW_SECRET_KEY", "secret-test")
+    monkeypatch.setenv("SCW_BASE_URL", f"http://127.0.0.1:{port}/v1")
+
+    cfg, prompts = tmp_path / "cfg", tmp_path / "prompts"
+    cfg.mkdir(); prompts.mkdir()
+    for f in ("judge.yaml", "harnesses.yaml"):  # the real judges (pointed at the fake server) and harnesses
+        shutil.copy(ROOT / "config" / f, cfg)
+    (cfg / "models.yaml").write_text(f"models:\n  - {{id: good-model, base_url: 'http://127.0.0.1:{port}/v1', api_key: x}}\n"
+                                     f"  - {{id: glm-4.7-flash, base_url: 'http://127.0.0.1:{port}/v1', api_key: x}}\n")
+    for f in ("context.md", "benchmark.yaml", "evaluation.yaml"):  # judge prompts, as on main
+        shutil.copy(ROOT / "prompts" / f, prompts)
+    s = Settings(data_dir=tmp_path, config_dir=cfg, prompts_dir=prompts, max_parallel=1, request_timeout=10,
+                 retries=0, temperature=0.7, proxy_public_url="", keep_workdirs=False, discover_models=False)
+    db = DB(tmp_path / "bench.sqlite")
+    db.execute("INSERT INTO campaigns (id, name, created_at, status, prompts_version, config_json) "
+               "VALUES (1, 'now', '2026-11-30', 'done', ?, '{}'), (2, 'old', '2026-10-01', 'done', 'oldversion', '{}')",
+               (load_prompts(s)["version"],))
+
+    def run(model="ministral-3:8b", status="success", campaign=1, prompt="support-ticket",
+            response="We are sorry. Refund within 5 to 10 business days. {{prompt}}", files=None):
+        return db.execute("INSERT INTO runs (campaign_id, model, harness, prompt_id, domain, repetition, status, response,"
+                          " files_json) VALUES (?,?,?,?,?,?,?,?,?)",
+                          (campaign, model, "direct", prompt, "x", 1, status, response,
+                           json.dumps({"files": files}) if files else None))
+
+    app = FastAPI()
+    app.include_router(J.make_router(db, s, UsageCollector()))
+    CALLS.clear()
+    REPLY["text"] = "```json\n" + json.dumps({"scores": TICKET_SCORES, "issues": ["language_quality: typos"]}) + "\n```"
+    with TestClient(app) as c:
+        yield {"c": c, "run": run, "s": s, "db": db, "prompts": prompts}
+    server.should_exit = True
+
+
+def test_both_judges_listed_glm_by_default(env, monkeypatch):
+    d = env["c"].get("/api/judge").json()
+    assert d["default"] == "glm-5.3"
+    assert [j["id"] for j in d["judges"]] == ["glm-5.3", "deepseek-v4.1-flash-1017"]
+    assert all(j["unavailable"] is None for j in d["judges"])
+    # harness field: only "required" prompts run the judge with tools
+    assert d["prompts"]["eng-sql"] == "harness" and d["prompts"]["support-ticket"] == "api"
+    assert d["prompts"]["ops-access"] == "api"
+    monkeypatch.delenv("SCW_SECRET_KEY")
+    assert all("SCW_SECRET_KEY" in j["unavailable"] for j in env["c"].get("/api/judge").json()["judges"])
+
+
+def test_text_prompt_judged_with_glm_then_deepseek(env):
+    c, rid = env["c"], env["run"]()
+    g = c.post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"}).json()
+    assert g["judge"] == "glm-5.3" and g["mode"] == "api" and g["verdict"] == "fail" and g["current"]
+    assert {s["id"]: s["score"] for s in g["scores"]} == TICKET_SCORES
+    assert g["tokens_in"] == 1000 and g["cost_usd"] == pytest.approx((1000 * 2.07 + 200 * 6.33) / 1e6)
+    sent = CALLS[-1]
+    assert sent["model"] == "glm-5.3" and sent["temperature"] == 0
+    text = sent["messages"][0]["content"]
+    assert "Refund within 5 to 10 business days. {{prompt}}" in text  # placeholder inside the answer left as is
+    assert "{{company_context}}" not in text and "Task given to the assistant" in text
+    assert "1. structure:" in text
+    # optional tools: no harness here, so the judge is told to judge from the text (never "you run inside")
+    assert "No tools needed" in text and "You run inside" not in text
+    assert "ministral" not in text  # blind grading: the judge never sees which model answered
+
+    REPLY["text"] = "<think>hmm</think>" + json.dumps({"scores": {k: 4 for k in TICKET_SCORES}, "issues": []})
+    d = c.post(f"/api/runs/{rid}/judge", json={"judge": "deepseek-v4.1-flash-1017"}).json()
+    assert d["verdict"] == "pass" and CALLS[-1]["model"] == "deepseek-v4.1-flash-1017"
+    listed = c.get(f"/api/runs/{rid}/judgments").json()
+    assert sorted(x["judge"] for x in listed["judgments"]) == ["deepseek-v4.1-flash-1017", "glm-5.3"]
+    c.post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"})  # judging again replaces the grade
+    assert len(c.get(f"/api/runs/{rid}/judgments").json()["judgments"]) == 2
+
+
+def test_required_prompt_runs_the_judge_inside_opencode(env, monkeypatch):
+    seen = {}
+
+    async def fake_run_cli(harness, model, context, prompt, s, run_key, collector, progress=None, extra_files=None):
+        seen.update(harness=harness["id"], model=model, context=context, prompt=prompt, files=extra_files)
+        return RunResult(json.dumps({"scores": {"monthly_revenue": 2, "usability": 3}, "issues": []}), 30.0, None, 5000, 300)
+
+    monkeypatch.setattr(J, "run_cli", fake_run_cli)
+    monkeypatch.setattr(J, "find_bin", lambda name: "/usr/local/bin/" + name)
+    rid = env["run"](prompt="fin-treasury", response="| Month | Cash |", files={"projection.py": "print(1)"})
+    g = env["c"].post(f"/api/runs/{rid}/judge", json={"judge": "deepseek-v4.1-flash-1017"}).json()
+    assert g["mode"] == "harness" and g["verdict"] == "fail" and g["tokens_in"] == 5000
+    assert seen["harness"] == "opencode" and seen["prompt"] == J.HARNESS_TASK
+    assert seen["model"]["id"] == "deepseek-v4.1-flash-1017" and seen["model"]["api"] == "openai"
+    assert "You run inside the opencode harness. You MUST run these tools" in seen["context"]  # AGENTS.md
+    assert "| Month | Cash |" in seen["context"]
+    assert seen["files"] == {"answer/response.txt": "| Month | Cash |", "answer/files/projection.py": "print(1)"}
+    assert not CALLS  # no direct API call in harness mode
+
+    monkeypatch.setattr(J, "find_bin", lambda name: None)
+    monkeypatch.setattr(J.shutil, "which", lambda name: None)
+    r = env["c"].post(f"/api/runs/{env['run'](prompt='eng-sql')}/judge", json={"judge": "glm-5.3"})
+    assert r.status_code == 409 and "not installed" in r.json()["detail"]
+
+
+def test_judge_never_grades_its_own_family(env):
+    c, run = env["c"], env["run"]
+    rid = run(model="glm-4.7-flash-ctx16384")
+    refused = c.get(f"/api/runs/{rid}/judgments").json()["refused"]
+    assert "same family" in refused["glm-5.3"] and refused["deepseek-v4.1-flash-1017"] is None
+    assert c.post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"}).status_code == 409 and not CALLS
+    assert c.post(f"/api/runs/{rid}/judge", json={"judge": "deepseek-v4.1-flash-1017"}).status_code == 200
+    rid2 = run(model="deepseek-v4.1-flash-1017")
+    assert c.post(f"/api/runs/{rid2}/judge", json={"judge": "deepseek-v4.1-flash-1017"}).status_code == 409
+
+
+def test_refusals_cost_nothing(env):
+    c, run = env["c"], env["run"]
+    assert c.post(f"/api/runs/{run(status='error')}/judge", json={"judge": "glm-5.3"}).status_code == 409
+    assert c.post(f"/api/runs/{run(campaign=2)}/judge", json={"judge": "glm-5.3"}).status_code == 409  # old prompts
+    assert c.post(f"/api/runs/{run(prompt='no-such-prompt')}/judge", json={"judge": "glm-5.3"}).status_code == 409
+    assert c.post(f"/api/runs/{run()}/judge", json={"judge": "some-other-model"}).status_code == 400
+    assert c.post("/api/runs/999/judge", json={"judge": "glm-5.3"}).status_code == 404
+    (env["prompts"] / "evaluation.yaml").unlink()
+    r = c.post(f"/api/runs/{run()}/judge", json={"judge": "glm-5.3"})
+    assert r.status_code == 409 and "evaluation.yaml" in r.json()["detail"]
+    assert not CALLS and not env["db"].query("SELECT * FROM judgments")
+
+
+def test_failed_grade_is_shown_but_never_erases_a_good_one(env):
+    c, rid = env["c"], env["run"]()
+    REPLY["text"] = "I think the answer is fine."
+    r = c.post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"})
+    assert r.status_code == 502 and "JSON" in r.json()["detail"]
+    [g] = c.get(f"/api/runs/{rid}/judgments").json()["judgments"]
+    assert g["verdict"] == "error" and "JSON" in g["error"]
+    REPLY["text"] = json.dumps({"scores": TICKET_SCORES})
+    assert c.post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"}).json()["verdict"] == "fail"
+    REPLY["text"] = "oops"
+    c.post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"})
+    [g] = c.get(f"/api/runs/{rid}/judgments").json()["judgments"]
+    assert g["verdict"] == "fail" and g["error"] is None
+
+
+def test_campaign_answers_judged_after_the_runs(env):
+    s, db = env["s"], env["db"]
+    m = CampaignManager(db, s, UsageCollector())
+    cid = m.create("judged", ["good-model"], ["direct"], ["support-ticket", "ops-access"], 2, judge="glm-5.3")
+    assert json.loads(db.one("SELECT config_json FROM campaigns WHERE id=?", (cid,))["config_json"])["judge"] == "glm-5.3"
+    asyncio.run(m._run_campaign(cid))
+    runs = db.query("SELECT id, status FROM runs WHERE campaign_id=?", (cid,))
+    assert len(runs) == 4 and all(r["status"] == "success" for r in runs)
+    assert len(CALLS) == 4 and all(c["model"] == "glm-5.3" for c in CALLS)
+    d = env["c"].get(f"/api/campaigns/{cid}/judgments").json()
+    assert d["judge"] == "glm-5.3" and sum(d["counts"].values()) == 4 and len(d["verdicts"]) == 4
+    assert m.judging == {} and db.one("SELECT status FROM campaigns WHERE id=?", (cid,))["status"] == "done"
+    # a new pass (e.g. « Relancer les essais en erreur ») never pays twice for an answer already graded
+    asyncio.run(m._run_campaign(cid))
+    assert len(CALLS) == 4
+    # without a judge: nothing is sent
+    cid2 = m.create("plain", ["good-model"], ["direct"], ["support-ticket"], 1)
+    asyncio.run(m._run_campaign(cid2))
+    assert len(CALLS) == 4
+
+
+def test_campaign_refuses_a_judge_it_cannot_use(env, monkeypatch):
+    m = CampaignManager(env["db"], env["s"], UsageCollector())
+    with pytest.raises(ValueError, match="own family"):
+        m.create("x", ["glm-4.7-flash"], ["direct"], ["support-ticket"], 1, judge="glm-5.3")
+    m.create("x", ["glm-4.7-flash"], ["direct"], ["support-ticket"], 1, judge="deepseek-v4.1-flash-1017")
+    with pytest.raises(ValueError, match="unknown AI judge"):
+        m.create("x", ["good-model"], ["direct"], ["support-ticket"], 1, judge="gpt-oss-120b")
+    monkeypatch.delenv("SCW_SECRET_KEY")
+    with pytest.raises(ValueError, match="SCW_SECRET_KEY"):
+        m.create("x", ["good-model"], ["direct"], ["support-ticket"], 1, judge="glm-5.3")
+
+
+def test_parse_reply_keeps_only_expected_scores():
+    crit = [{"id": "a", "label": "A"}, {"id": "b", "label": "B"}, {"id": "c"}]
+    p = J.parse_reply('{"scores": {"a": 5, "b": 9, "c": "3", "x": 1}, "issues": ["b: bad", 4]}', crit)
+    assert [s["score"] for s in p["scores"]] == [5, None, 3] and p["verdict"] == "partial"
+    assert p["issues"] == ["b: bad", "4"]
+    with pytest.raises(ValueError):
+        J.parse_reply('{"scores": {"a": null}}', crit)
+    assert J.verdict_of([4, 5]) == "pass" and J.verdict_of([3, 5]) == "partial" and J.verdict_of([1]) == "fail"
+
+
+def test_harness_files_are_sent_and_long_answers_cut():
+    text, cut = J.answer_text({"response": "done", "files_json": json.dumps({"files": {"index.html": "<h1>Hi</h1>"}})})
+    assert "index.html ---\n<h1>Hi</h1>" in text and not cut
+    text, cut = J.answer_text({"response": "x" * (J.MAX_ANSWER_CHARS + 10)})
+    assert cut and len(text) < J.MAX_ANSWER_CHARS + 100
+
+
+def test_run_cli_extra_files_written_as_is_and_kept_in_the_work_folder(tmp_path, monkeypatch):
+    wd = tmp_path / "wd"
+    wd.mkdir()
+    monkeypatch.setattr(runner.tempfile, "mkdtemp", lambda prefix="": str(wd))
+    s = Settings(data_dir=tmp_path, config_dir=tmp_path, prompts_dir=tmp_path, max_parallel=1, request_timeout=5,
+                 retries=0, temperature=0, proxy_public_url="", keep_workdirs=True)
+    files = {"answer/a.txt": "{prompt} stays", "../evil.txt": "x", str(tmp_path / "abs.txt"): "x"}
+    with pytest.raises(runner.Unavailable):  # the harness is missing: files are written before the launch
+        asyncio.run(runner.run_cli({"id": "x", "command": ["no-such-harness-xyz"]}, {"id": "m"}, "ctx", "p", s, "k",
+                                   UsageCollector(), extra_files=files))
+    assert (wd / "answer" / "a.txt").read_text() == "{prompt} stays"
+    assert not (tmp_path / "evil.txt").exists() and not (tmp_path / "abs.txt").exists()

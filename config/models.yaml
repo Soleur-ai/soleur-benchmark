@@ -1,0 +1,100 @@
+# Modèles proposés dans l'interface.
+# api: ollama  -> API native d'Ollama (tokens/s, VRAM, troncature) ; `ollama_url` = racine du serveur,
+#                 `num_ctx` = fenêtre de contexte demandée.
+# api: openai  -> API compatible OpenAI (`base_url`), pour tout autre serveur.
+# Les harnais en ligne de commande passent toujours par le proxy et `base_url` (OpenAI).
+# `${VAR:-défaut}` est remplacé par la variable d'environnement.
+# Prix en $ par million de tokens (0 = local). Servent au « coût estimé ».
+#
+# ATTENTION Ollama : le contexte par défaut est de 4096 tokens et la variable
+# OLLAMA_CONTEXT_LENGTH est ignorée par l'application Windows. Pour les harnais,
+# créer un modèle dérivé (Modelfile : FROM gemma4:e4b / PARAMETER num_ctx 32768)
+# et l'utiliser ici (ex. gemma4-e4b-32k). Voir README.
+models:
+  - id: gemma4:e4b
+    label: Gemma 4 E4B (Google, Apache 2.0)
+    api: ollama
+    ollama_url: ${OLLAMA_URL:-http://host.docker.internal:11434}
+    num_ctx: 8192
+    base_url: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434/v1}
+    api_key: ${UPSTREAM_API_KEY:-ollama}
+    price_in_per_mtok: 0
+    price_out_per_mtok: 0
+  - id: ministral-3:8b
+    label: Ministral 3 8B (Mistral, Apache 2.0)
+    api: ollama
+    ollama_url: ${OLLAMA_URL:-http://host.docker.internal:11434}
+    num_ctx: 8192
+    base_url: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434/v1}
+    api_key: ${UPSTREAM_API_KEY:-ollama}
+    price_in_per_mtok: 0
+    price_out_per_mtok: 0
+  - id: qwen3.5:9b
+    label: Qwen 3.5 9B (Alibaba, Apache 2.0)
+    api: ollama
+    ollama_url: ${OLLAMA_URL:-http://host.docker.internal:11434}
+    num_ctx: 8192
+    base_url: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434/v1}
+    api_key: ${UPSTREAM_API_KEY:-ollama}
+    price_in_per_mtok: 0
+    price_out_per_mtok: 0
+
+  # --- Modèles en ligne : Scaleway Generative APIs (Paris, compatible OpenAI) -------------------------
+  # Pour nos PC trop lents. Visibles seulement si SCW_SECRET_KEY est dans .env (clé « secret key » créée
+  # dans la console Scaleway > IAM > API keys). Jamais cochés d'office : chaque essai est payant
+  # (1 000 000 de tokens offerts au total, ensuite facturé). Le proxy ajoute la clé ; les harnais ne la voient pas.
+  # Prix Scaleway en € HT / million de tokens (pricing, nov. 2026) convertis en $ à 1 € ≈ 1,15 $ (approximatif),
+  # car la colonne « Coût » de l'app est en $. SCW_BASE_URL (.env) = adresse avec l'id du projet facturé.
+# max_tokens : longueur max de la réponse envoyée au serveur (comme l'exemple de la console Scaleway). IDs : docs Scaleway « Supported models ».
+  - id: mistral-medium-3.5-128b
+    label: Mistral Medium 3.5 128B (Mistral, Scaleway)
+    provider: Scaleway
+    requires_env: SCW_SECRET_KEY
+    api: openai
+    base_url: ${SCW_BASE_URL:-https://api.scaleway.ai/v1}
+    max_tokens: 16384
+    api_key: ${SCW_SECRET_KEY:-}
+    price_in_per_mtok: 1.73    # 1,50 €
+    price_out_per_mtok: 8.63   # 7,50 €
+  - id: mistral-small-3.2-24b-instruct-2506
+    label: Mistral Small 3.2 24B (Mistral, Scaleway)
+    provider: Scaleway
+    requires_env: SCW_SECRET_KEY
+    api: openai
+    base_url: ${SCW_BASE_URL:-https://api.scaleway.ai/v1}
+    max_tokens: 16384
+    api_key: ${SCW_SECRET_KEY:-}
+    price_in_per_mtok: 0.17    # 0,15 €
+    price_out_per_mtok: 0.40   # 0,35 €
+  - id: gemma-4-26b-a4b-it
+    label: Gemma 4 26B A4B (Google, Scaleway)
+    provider: Scaleway
+    requires_env: SCW_SECRET_KEY
+    api: openai
+    base_url: ${SCW_BASE_URL:-https://api.scaleway.ai/v1}
+    max_tokens: 16384
+    api_key: ${SCW_SECRET_KEY:-}
+    price_in_per_mtok: 0.29    # 0,25 €
+    price_out_per_mtok: 0.58   # 0,50 €
+  - id: gpt-oss-120b
+    label: gpt-oss 120B (OpenAI open-weight, Scaleway)
+    provider: Scaleway
+    requires_env: SCW_SECRET_KEY
+    api: openai
+    base_url: ${SCW_BASE_URL:-https://api.scaleway.ai/v1}
+    max_tokens: 16384
+    api_key: ${SCW_SECRET_KEY:-}
+    price_in_per_mtok: 0.17    # 0,15 €
+    price_out_per_mtok: 0.69   # 0,60 €
+  # Devstral 2 123B (code) existe aussi : id devstral-2-123b-instruct-2512 (prix non publié par Scaleway).
+
+  # Exemple de modèle HORS Ollama (décommenter et adapter) : tout serveur compatible OpenAI convient
+  # (LM Studio, llama.cpp `llama-server`, vLLM, API Mistral, OpenRouter...). Limites par rapport à Ollama :
+  # pas de VRAM / part GPU / tokens/s, et la fenêtre de contexte se règle côté serveur, pas dans l'app.
+  # - id: mistral-small-latest
+  #   label: Mistral Small (API Mistral, payant)
+  #   api: openai
+  #   base_url: https://api.mistral.ai/v1
+  #   api_key: ${MISTRAL_API_KEY:-}
+  #   price_in_per_mtok: 0.1
+  #   price_out_per_mtok: 0.3

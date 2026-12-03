@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Soleur Bench</title>
+<link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+<script src="/static/js/i18n/i18n-en.js"></script>
+<script src="/static/js/i18n/i18n.js"></script>
+<script>
+// Theme applied before first paint (no flash): the choice saved in this browser, otherwise dark (docs/DESIGN.md).
+(function(){var t;try{t=localStorage.getItem("theme")}catch(e){}
+  if(t!=="light"&&t!=="dark")t="dark";
+  document.documentElement.dataset.theme=t})();
+</script>
+<link rel="preload" href="/static/fonts/geist-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/css/tokens.css">
+<link rel="stylesheet" href="/static/css/base.css">
+<link rel="stylesheet" href="/static/css/layout.css">
+<link rel="stylesheet" href="/static/css/components.css">
+<link rel="stylesheet" href="/static/css/pages/overview.css">
+<link rel="stylesheet" href="/static/css/pages/new-run.css">
+<link rel="stylesheet" href="/static/css/pages/campaigns.css">
+<link rel="stylesheet" href="/static/css/pages/compare.css">
+<link rel="stylesheet" href="/static/css/pages/models.css">
+<link rel="stylesheet" href="/static/css/pages/harnesses.css">
+<link rel="stylesheet" href="/static/css/pages/history.css">
+<link rel="stylesheet" href="/static/css/pages/bench.css">
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar">
+  <a class="brand" href="#/overview" translate="no"><img src="/static/img/logo-mark.svg" alt="" width="28" height="28">Soleur Bench</a>
+    <nav class="side-nav" aria-label="Main">
+      <p class="side-label" translate="no">Workspace</p>
+    <button data-tab="overview" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg><span translate="no">Overview</span></button>
+    <button data-tab="new"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></svg><span>Nouvelle campagne</span></button>
+    <button data-tab="campaigns"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg><span>Campagnes</span><span class="count hide" id="nav-count-campaigns"></span></button>
+    <button data-tab="compare"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/></svg><span>Comparer</span></button>
+    <button data-tab="results"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Historique et partage</span></button>
+      <p class="side-label" translate="no">Setup</p>
+    <button data-tab="models"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg><span>Modèles</span></button>
+    <button data-tab="harnesses"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></svg><span>Harnais</span></button>
+    <button data-tab="bench"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6v3H9z"/><path d="M15 4.5h3a1 1 0 0 1 1 1V20a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V5.5a1 1 0 0 1 1-1h3"/><path d="M9 13l2 2 4-4"/></svg><span>Benchmark</span></button>
+    </nav>
+    <div class="side-foot">
+      <div class="side-status" translate="no">
+      <span id="st-ollama" title="Ollama"><i class="dot"></i>Ollama</span>
+      <span id="st-github" title="GitHub"><i class="dot"></i>GitHub</span>
+    </div>
+      <div class="side-tools">
+      <button class="icon-btn lang" id="lang" type="button" translate="no"></button>
+      <button class="icon-btn" id="theme-tog" type="button"></button>
+    </div>
+    </div>
+  </aside>
+  <div class="side-backdrop" id="side-backdrop"></div>
+  <div class="shell">
+    <header class="topbar">
+  <button class="icon-btn menu-btn" id="menu-btn" type="button" aria-label="Menu" aria-controls="sidebar" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <div class="crumbs" translate="no"><span>Soleur Bench</span><span aria-hidden="true">/</span><span id="crumb"></span></div>
+  <button class="busy hide" id="busy" title="Voir la campagne en cours"><i></i><span></span></button>
+  <button class="cmdk-btn" id="cmdk-btn" type="button" aria-label="Search (Ctrl+K)" translate="no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Search or jump to…</span><kbd id="cmdk-kbd">Ctrl K</kbd></button>
+    </header>
+    <main>
+      <div class="notice hide" id="stale">
+        <div class="notice-row">
+  <span class="warn">⚠ Le code a été mis à jour (git pull), mais l'application tourne encore avec l'ancienne version : certains boutons peuvent échouer.</span>
+  <button class="sec" id="restart">Redémarrer maintenant</button></div>
+        <p class="msg" id="restart-msg" role="alert"></p>
+      </div>
+
+<!-- include pages/overview.html -->
+
+<!-- include pages/new-run.html -->
+
+<!-- include pages/campaigns.html -->
+
+<!-- include pages/history.html -->
+
+<!-- include pages/compare.html -->
+
+<!-- include pages/models.html -->
+
+<!-- include pages/harnesses.html -->
+
+<!-- include pages/benchmark.html -->
+    </main>
+  </div>
+</div>
+<!-- include dialogs/command-palette.html -->
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<!-- include dialogs/run.html -->
+<!-- include dialogs/review.html -->
+<!-- include dialogs/criterion.html -->
+<!-- include dialogs/confirm.html -->
+
+<script>I18N.translateStatic(document.body)</script>
+<!-- The whole interface is ES modules: main.js imports every page (see CONTRIBUTING.md). -->
+<script type="module" src="/static/js/main.js"></script>
+</body>
+</html>

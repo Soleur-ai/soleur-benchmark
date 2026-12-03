@@ -1,0 +1,69 @@
+# Harnais proposés à l'installation (onglet Harnais). Lecture seule pour l'app : ce fichier ne branche PAS un harnais
+# dans les campagnes (ça, c'est config/harnesses.yaml).
+#
+# Base : la liste « Harnais, modèles, API Open source » de l'équipe (doc: true). Vérifié le 23/11/2026 : chaque paquet
+# vient bien de l'éditeur du harnais (dépôt de code déclaré sur npm / PyPI). Les paquets au nom trompeur publiés par
+# d'autres (goose-ai, deepseek-harness, openharness sur PyPI, grok-cli) sont volontairement écartés.
+#
+# Installation sans droits admin, version fixée (mêmes résultats pour toute l'équipe) :
+#   npm    : npm install -g --prefix ~/.local <package>@<version>   (commande dans ~/.local/bin)
+#   uv     : uv tool install <package>==<version>                  (commande dans ~/.local/bin)
+#   github : archive officielle téléchargée depuis GitHub, empreinte SHA-256 vérifiée, commande copiée dans ~/.local/bin
+#   manual : pas installable d'un clic (raison dans `why`, lien officiel dans `url`)
+# harness_id : identifiant dans config/harnesses.yaml quand le harnais y figure ; campaign_why : pourquoi il ne peut
+# pas servir dans les campagnes.
+harnesses:
+  # ---------- Europe ----------
+  - {id: mistral-vibe, name: Mistral Vibe CLI, maker: Mistral AI (France), origin: europe, license: Apache 2.0, doc: true,
+     method: uv, package: mistral-vibe, version: "3.1.4", bin: vibe, harness_id: mistral-vibe,
+     note: "agent de code ; seule la CLI est libre"}
+  - {id: pi, name: Pi, maker: Mario Zechner (Autriche), origin: europe, license: MIT, harness_id: pi, doc: true,
+     method: npm, package: "@mariozechner/pi-coding-agent", version: "0.73.1", bin: pi,
+     note: "harnais minimaliste et extensible"}
+  - {id: openclaw, campaign_why: "agent personnel pour les messageries, pas un outil à lancer sur une tâche", name: OpenClaw, maker: Fondation OpenClaw (Autriche), origin: europe, license: MIT, doc: true,
+     method: npm, package: openclaw, version: "2026.11.7", bin: openclaw,
+     note: "agent personnel via messageries, basé sur Pi"}
+
+  # ---------- États-Unis ----------
+  - {id: opencode, name: OpenCode, maker: Anomaly (sst), origin: usa, license: MIT, doc: true,
+     method: github, version: "2.3.2", bin: opencode, harness_id: opencode,
+     note: "version 2 nécessaire (option --standalone) : le paquet npm est encore en 1.x",
+     assets: {x86_64: {url: "https://github.com/anomalyco/opencode/releases/download/v2.3.2/opencode-linux-x64.tar.gz",
+                       sha256: 563b5d663637226b6e3bb4bb6803281bc39b0d2cd88db06d674b6420aab009b0},
+              aarch64: {url: "https://github.com/anomalyco/opencode/releases/download/v2.3.2/opencode-linux-arm64.tar.gz",
+                        sha256: 9d10185acdb72336e086e699ca363a6065f410fd3c1caed0dc8046e95ac06ccb},
+              # Windows (empreintes publiées par GitHub pour la release v2.3.2)
+              windows-amd64: {url: "https://github.com/anomalyco/opencode/releases/download/v2.3.2/opencode-windows-x64.zip",
+                              sha256: 8ad59f1992a0594d8bd72b5ed3be1f5bfffcd9d1756853eec7e5d3141c25be1f},
+              windows-arm64: {url: "https://github.com/anomalyco/opencode/releases/download/v2.3.2/opencode-windows-arm64.zip",
+                              sha256: 13dabbf6874c8abfc7ff44bee0e64c3758e918a0e27f56f74173c353d56a842d}}}
+  - {id: codex, name: Codex CLI, maker: OpenAI, origin: usa, license: Apache 2.0, doc: true,
+     method: npm, package: "@openai/codex", version: "0.171.0", bin: codex, harness_id: codex,
+     note: "Rust, bac à sable natif"}
+  - {id: gemini-cli, campaign_why: "ne sait parler qu'à l'API de Google : impossible de lui donner un modèle local (Ollama)", name: Gemini CLI, maker: Google, origin: usa, license: Apache 2.0, doc: true,
+     method: npm, package: "@google/gemini-cli", version: "0.70.0", bin: gemini}
+  - {id: goose, name: Goose, maker: Block (Linux Foundation), origin: usa, license: Apache 2.0, doc: true, method: manual,
+     url: "https://github.com/block/goose",
+     why: "binaire officiel à installer à la main (le paquet PyPI « goose-ai » n'est pas celui de Block)"}
+  - {id: hermes, name: Hermes Agent, maker: Nous Research, origin: usa, license: MIT, harness_id: hermes, doc: true,
+     method: uv, package: hermes-agent, version: "0.19.0", bin: hermes, note: "mémoire persistante ; ~140 Mo"}
+  - {id: cline, campaign_why: "ne s'arrête que si le modèle appelle son outil « tâche terminée » : boucle sans fin dans nos essais, à valider avec un vrai modèle", name: Cline, maker: Cline, origin: usa, license: Apache 2.0, doc: true,
+     method: npm, package: cline, version: "3.0.75", bin: cline, note: "IDE + CLI"}
+  - {id: continue, name: Continue, maker: Continue, origin: usa, license: Apache 2.0, harness_id: continue, doc: true,
+     method: npm, package: "@continuedev/cli", version: "1.5.47", bin: cn, note: "agents en CI et revue de PR"}
+  - {id: openhands, name: OpenHands, maker: All Hands AI, origin: usa, license: MIT, harness_id: openhands, doc: true,
+     method: uv, package: openhands, version: "1.16.0", bin: openhands, note: "agent de dev autonome ; ~430 Mo"}
+  - {id: grok-build, name: Grok Build, maker: xAI, origin: usa, license: Apache 2.0, doc: true, method: manual,
+     why: "pas de paquet officiel vérifié (le paquet npm « grok-cli » n'est pas de xAI)"}
+  - {id: swe-agent, name: SWE-agent, maker: Princeton / Stanford, origin: usa, license: MIT, doc: true, method: manual,
+     url: "https://github.com/SWE-agent/SWE-agent", why: "s'installe depuis le code source (orienté recherche, pas de paquet publié)"}
+
+  # ---------- Chine ----------
+  - {id: qwen-code, name: Qwen Code, maker: Alibaba, origin: chine, license: Apache 2.0, harness_id: qwen-code, doc: true,
+     method: npm, package: "@qwen-code/qwen-code", version: "0.28.4", bin: qwen, note: "fork de Gemini CLI"}
+  - {id: deepseek-harness, name: DeepSeek Harness, maker: DeepSeek, origin: chine, license: MIT, doc: true, method: manual,
+     why: "pas de paquet officiel vérifié (le paquet npm « deepseek-harness » est vide)"}
+  - {id: openharness, name: OpenHarness, maker: HKUDS (Hong Kong), origin: chine, license: MIT, doc: true, method: manual,
+     why: "pas de paquet officiel vérifié (le paquet PyPI « openharness » est un autre projet)"}
+  - {id: deerflow, name: DeerFlow, maker: ByteDance, origin: chine, license: MIT, doc: true, method: manual,
+     url: "https://github.com/bytedance/deer-flow", why: "application web (serveur + interface), pas un outil en ligne de commande"}

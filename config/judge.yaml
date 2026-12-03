@@ -1,0 +1,35 @@
+# AI judge ("LLM as judge"): the model that grades the answers of the benchmarked models.
+# The judge is chosen in the app (answer window > "AI judge"), between the judges listed here.
+#
+# Rules followed to pick them:
+#   - never a model family under test (Gemma, Mistral, Qwen, gpt-oss): a judge favours answers of its own family.
+#     The app refuses to judge an answer written by the judge itself or by a model of the same family (`families`).
+#   - stronger than the models it grades, and hosted in Europe (Scaleway, Paris).
+#
+# The criteria and the judge prompt come from prompts/evaluation.yaml (template, common_criteria, prompts.<id>).
+# Each judge needs SCW_SECRET_KEY in .env (paid API: every judgement costs tokens).
+#
+# Fields:
+#   id        : model id at the provider (Scaleway "Supported models")
+#   families  : text fragments of model ids of the same family (lower case): judging them is refused
+#   price_*   : $ per million tokens (Scaleway € price × 1.15, like config/models.yaml)
+default: glm-5.3
+temperature: 0
+max_tokens: 8192
+judges:
+  - id: glm-5.3
+    label: GLM 5.3 (Zhipu, Scaleway Paris)
+    families: [glm, zhipu, chatglm]
+    base_url: ${SCW_BASE_URL:-https://api.scaleway.ai/v1}
+    api_key: ${SCW_SECRET_KEY:-}
+    key_env: SCW_SECRET_KEY
+    price_in_per_mtok: 2.07    # 1,80 €
+    price_out_per_mtok: 6.33   # 5,50 €
+  - id: deepseek-v4.1-flash-1017
+    label: DeepSeek V4.1 Flash (Scaleway Paris)
+    families: [deepseek]
+    base_url: ${SCW_BASE_URL:-https://api.scaleway.ai/v1}
+    api_key: ${SCW_SECRET_KEY:-}
+    key_env: SCW_SECRET_KEY
+    price_in_per_mtok: 0.69    # 0,60 €
+    price_out_per_mtok: 2.07   # 1,80 €

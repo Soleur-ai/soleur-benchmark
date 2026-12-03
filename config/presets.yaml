@@ -1,0 +1,41 @@
+# Préréglages de l'onglet « Nouvelle campagne » : un clic coche les modèles, harnais et prompts et remplit les champs.
+# Modifiable sans relancer l'application (fichier relu à chaque affichage).
+#
+# models    : benchmark (modèles de config/models.yaml), first (le premier d'entre eux) ou une liste d'identifiants
+# harnesses : liste d'identifiants de config/harnesses.yaml (direct = sans harnais)
+# prompts   : all, ou une liste d'identifiants de prompts/benchmark.yaml
+# num_ctx   : fenêtre de contexte (vide = valeur de chaque modèle). 16 384 au moins avec un harnais.
+presets:
+  - id: full
+    label: Campagne complète
+    description: "Les modèles du benchmark, sans harnais et avec OpenCode, tous les prompts, 3 répétitions. Environ 3 à 4 h sur une RTX 4060."
+    models: benchmark
+    harnesses: [direct, opencode]
+    prompts: all
+    repetitions: 3
+    num_ctx: 16384
+
+  - id: avec-sans
+    label: Avec / sans harnais (1 passage)
+    description: "Même chose en une seule répétition, pour une première vue d'ensemble. Environ 1 h à 1 h 20 sur une RTX 4060."
+    models: benchmark
+    harnesses: [direct, opencode]
+    prompts: all
+    repetitions: 1
+    num_ctx: 16384
+
+  - id: sans-harnais
+    label: Modèles seuls (sans harnais)
+    description: "Les modèles du benchmark sans harnais, tous les prompts, 3 répétitions. Le plus rapide pour classer les modèles."
+    models: benchmark
+    harnesses: [direct]
+    prompts: all
+    repetitions: 3
+
+  - id: rapide
+    label: Essai rapide
+    description: "Vérifier que tout marche : le premier modèle, sans harnais, 2 prompts courts, 1 répétition. Moins d'une minute avec une carte graphique."
+    models: first
+    harnesses: [direct]
+    prompts: [mkt-email-subjects, support-ticket]
+    repetitions: 1

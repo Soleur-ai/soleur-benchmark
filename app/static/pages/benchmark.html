@@ -1,0 +1,28 @@
+<section id="tab-bench" class="hide page-bench">
+  <div class="page-head" translate="no">
+    <div>
+      <p class="eyebrow">Setup</p>
+      <h1 class="page-title">Benchmark</h1>
+      <p class="page-sub">The DoctoAnimo context and the prompts every model answers, by department, with the prompting technique, the automatic checks and the AI judge criteria of each prompt.</p>
+    </div>
+  </div>
+  <div class="bm-kpis" id="bm-kpis" translate="no"></div>
+  <div class="panel" translate="no">
+    <div class="panel-head">
+      <div>
+        <h2>Prompts</h2>
+        <p class="panel-sub" id="bm-meta"></p>
+      </div>
+    </div>
+    <div class="bm-filter" id="bm-filter" role="tablist" aria-label="Filter by department"></div>
+    <div class="tw">
+      <table id="bm-table" class="data"></table>
+    </div>
+  </div>
+  <details class="panel bm-context" translate="no">
+    <summary>
+      <h2>DoctoAnimo context</h2><span class="panel-sub">System message (AGENTS.md with a harness), sent before every prompt</span>
+    </summary><pre id="bm-context"></pre>
+  </details>
+  <div id="bm-prompts" translate="no"></div>
+</section>

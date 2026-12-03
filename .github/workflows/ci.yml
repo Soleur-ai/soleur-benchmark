@@ -1,0 +1,19 @@
+name: CI
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Tests dans un conteneur, comme en local (./test.sh)
+      - run: docker build --target test -t soleur-bench-tests .
+      - run: docker run --rm soleur-bench-tests
+  runtime-image:
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --target runtime -t soleur-bench .

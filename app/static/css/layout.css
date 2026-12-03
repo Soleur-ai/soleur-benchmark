@@ -1,0 +1,57 @@
+/* App shell: left sidebar, top bar, content area (docs/DESIGN.md section 6). */
+.app{display:grid;grid-template-columns:var(--sidebar-w) minmax(0,1fr);min-height:100vh}
+
+/* Sidebar */
+.sidebar{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:var(--space-4);
+  padding:var(--space-4) var(--space-3);background:var(--surface-1);border-right:1px solid var(--border);overflow-y:auto}
+.brand{display:flex;align-items:center;gap:10px;padding:6px 8px;color:var(--text-strong);text-decoration:none;
+  font-weight:600;font-size:15px;letter-spacing:-.01em;border-radius:var(--radius-sm)}
+.brand img{display:block;border-radius:7px;box-shadow:0 0 24px rgba(201,169,98,.25)}
+.side-nav{display:flex;flex-direction:column;gap:2px}
+.side-label{margin:var(--space-4) 8px var(--space-1);font-size:11px;font-weight:500;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--text-3)}
+.side-label:first-child{margin-top:var(--space-2)}
+.side-nav button{display:flex;align-items:center;gap:10px;width:100%;padding:7px 8px;border:0;border-radius:var(--radius-sm);
+  background:transparent;color:var(--text-2);font:500 13.5px/1.2 var(--font);text-align:left;cursor:pointer;
+  transition:background var(--dur-fast) var(--ease),color var(--dur-fast) var(--ease)}
+.side-nav button svg{flex:none;width:16px;height:16px;opacity:.8}
+.side-nav button:hover{background:var(--hover);color:var(--text-1)}
+.side-nav button.on{background:var(--surface-2);color:var(--text-strong);box-shadow:inset 0 0 0 1px var(--border)}
+.side-nav button.on svg{color:var(--accent-text);opacity:1}
+.side-nav .count{margin-left:auto;min-width:20px;padding:0 6px;border-radius:var(--radius-pill);background:var(--accent-soft);
+  color:var(--accent-text);font:500 11px/18px var(--mono);text-align:center}
+.side-foot{margin-top:auto;display:flex;flex-direction:column;gap:var(--space-2);padding:var(--space-3) 8px 0;border-top:1px solid var(--border)}
+.side-status{display:flex;flex-direction:column;gap:6px;font-size:12.5px;color:var(--text-2)}
+.side-status span{display:flex;align-items:center;gap:8px}
+.side-tools{display:flex;align-items:center;gap:6px}
+
+/* Top bar */
+.shell{min-width:0;display:flex;flex-direction:column;overflow-x:clip}
+.topbar{position:sticky;top:0;z-index:20;height:var(--topbar-h);display:flex;align-items:center;gap:var(--space-3);
+  padding:0 var(--space-5);border-bottom:1px solid var(--border);
+  background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px)}
+.crumbs{display:flex;align-items:center;gap:8px;min-width:0;font-size:13.5px;color:var(--text-3)}
+.crumbs #crumb{color:var(--text-strong);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar .busy{margin-left:auto}
+.topbar .cmdk-btn{margin-left:auto}
+.topbar .busy:not(.hide)+.cmdk-btn{margin-left:0}
+.icon-btn.menu-btn{display:none}
+
+/* Content */
+main{width:100%;max-width:1440px;margin:0 auto;padding:var(--space-6) var(--space-5)}
+main>section:not(.hide){animation:page-in var(--dur-slow) var(--ease)}
+@keyframes page-in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* Small screens: the sidebar slides in from the left behind the menu button */
+.side-backdrop{display:none}
+@media (max-width:900px){
+  .app{grid-template-columns:minmax(0,1fr)}
+  .sidebar{position:fixed;left:0;top:0;z-index:40;width:min(280px,85vw);transform:translateX(-100%);
+    transition:transform var(--dur) var(--ease);box-shadow:var(--shadow-float)}
+  .app.nav-open .sidebar{transform:none}
+  .app.nav-open .side-backdrop{display:block;position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.5)}
+  .icon-btn.menu-btn{display:inline-grid}
+  .topbar{padding:0 var(--space-4)}
+  .topbar .cmdk-btn span,.topbar .cmdk-btn kbd{display:none}
+  main{padding:var(--space-4)}
+}

@@ -1,0 +1,437 @@
+# Jeu de prompts versionné du benchmark (source : document « Benchmark » de l'équipe), traduit en anglais le 30/11/2026
+# (les campagnes faites avec la version française ont une autre version de prompts : elles ne sont pas comparées).
+# La version (hash de ce fichier + context.md) est enregistrée avec chaque campagne :
+# deux campagnes avec la même version utilisent exactement les mêmes prompts.
+#
+# 01/12/2026: new set of 26 prompts by department, each written with a prompting technique
+# (zero-shot, few-shot, chain-of-thought, tree of thoughts, generate knowledge, self-consistency, prompt chaining).
+# The 9 former prompts keep their id but use the improved text.
+#
+# Fields of a prompt:
+#   id, domain, title, prompt, checks (below), harness_checks (optional)
+#   technique  : prompting technique used to write the prompt (shown in the Benchmark tab)
+#   depends_on : id of the previous prompt of a chain. The prompt contains {{previous_output}}, replaced at run time
+#                by the answer of the SAME model + harness + repetition to the previous prompt (app/campaigns.py).
+#                The previous prompt is added to the campaign automatically and runs first.
+#
+# Vérifications automatiques (`checks`) — elles mesurent le respect du format, pas la qualité :
+#   json_valid                 : la réponse est un JSON valide (balises ```json tolérées)
+#   json_array: {len: N}       : tableau JSON de N éléments
+#   item_max_chars: N          : chaque élément (chaîne) fait ≤ N caractères
+#   json_objects_keys: [..]    : chaque élément est un objet avec ces clés
+#   field_max_words: {field, max} : champ de chaque objet ≤ max mots
+#   max_words: N               : réponse ≤ N mots
+#   contains_all: [..]         : contient tous ces textes (insensible à la casse)
+#   contains_any: [..]         : contient au moins un de ces textes
+#   numbers_any: [..]          : contient au moins un de ces nombres (espaces/virgules ignorés)
+#   min_bullets: N             : au moins N lignes à puces
+#   min_table_rows: N          : au moins N lignes de données d'un tableau markdown
+#   table_rows_info: N         : informatif (ne compte pas dans le verdict) : nombre de lignes de tableau
+#   keys_exact: [..]           : chaque objet a exactement ces clés
+#   bool_field: nom            : le champ est un vrai booléen JSON
+#   numbers_all: [..]          : contient tous ces nombres (séparateurs de milliers ignorés)
+#   regex: motif               : le motif est trouvé (insensible à la casse)
+#   sql_sqlite: {table: [min, [fragments]]} : script exécuté dans SQLite, lignes minimales par table
+#   landing_html: true         : 13 contrôles textuels sur la page HTML (rendu à juger à l'œil)
+# Sans aucun contrôle automatique, le run est « à noter à la main » (conforme = –).
+prompts:
+  # ---------------------------------------------------------------- Engineering
+  - id: eng-landing
+    domain: engineering
+    title: Landing page for pet owners
+    technique: Zero-shot
+    prompt: |
+      Role: senior front-end developer.
+      Build the DoctoAnimo landing page for individual pet owners. Sections in this order: header (text logo + "Book" button), hero (title, subtitle, button), how it works (3 steps), consultation modes (video, audio call, message), reassurance (licensed veterinarians, GDPR, HDS hosting), pricing, FAQ (4 questions as an accordion), footer.
+      Content: €2.90 service fee per booking; the consultation price is set by the veterinarian; 0% commission on the medical service. State that in a life-threatening emergency the owner must go to a clinic. No invented testimonial, figure or review.
+      Constraints: a single HTML file with inline CSS and JS, no external resource; responsive, mobile first; colors #1F3F6E and #4A86C5; WCAG AA contrast; semantic HTML, keyboard navigation, text ≥ 16 px (simple app for all age groups); page texts in English, code comments in English.
+      Output: only the complete HTML code. If an assumption is needed, put it in a final HTML comment starting with "Assumption:".
+    checks:
+      - landing_html: true
+
+  - id: eng-sql
+    domain: engineering
+    title: SQL database
+    technique: Chain-of-thought
+    prompt: |
+      Role: database architect. DBMS: PostgreSQL 16.
+      Design the DoctoAnimo database: pet owners, pets, clinics, veterinarians, subscriptions, teleconsultations, messages, health records, payments, GDPR consents. Work in this order without showing it: (1) entities and cardinalities, (2) tables with keys, constraints (NOT NULL, CHECK, UNIQUE) and useful indexes, (3) test data.
+      Rules: amounts in cents (integer); clinic subscription €59 excl. VAT/month; service fee €2.90 per booking; no commission on the medical service (price entered by the veterinarian); consents timestamped with purpose and text version; health record linked to the pet; minimal personal data.
+      Test data: at least 3 clinics, 5 veterinarians, 10 pet owners, 15 pets, 20 teleconsultations, with consistent messages, payments, records and consents. Fictitious data, INSERTs in foreign-key order, a script that runs in one go inside a transaction.
+      Output, in this order: (a) CREATE TABLE, (b) INSERT, (c) design choices in 300 words maximum. SQL comments in English.
+    checks:
+      # Le script est exécuté dans SQLite ; chaque table est retrouvée par fragments de nom (FR/EN).
+      - sql_sqlite:
+          clinics: [3, [clini, cabinet]]
+          veterinarians: [5, [veterin, vet]]
+          pet_owners: [10, [particuli, proprietaire, owner, utilisateur, user, client]]
+          pets: [15, [anima, pet]]
+          consultations: [20, [consult, appointment, rendez]]
+
+  - id: eng-tailwind
+    domain: engineering
+    title: Migrate the landing page CSS to Tailwind
+    technique: Prompt chaining
+    depends_on: eng-landing
+    prompt: |
+      Role: front-end developer. Here is the landing page produced at the previous step:
+      {{previous_output}}
+      Migrate all of its CSS to Tailwind CSS without changing the rendering or the behavior: same sections, texts, breakpoints, FAQ accordion; colors #1F3F6E and #4A86C5 declared in the Tailwind config.
+      Constraints: Tailwind through the CDN script (the only external dependency allowed); remove the <style> tag except for a rule impossible to write with utilities (justify it in a comment); no @apply; JS unchanged; comments in English.
+      Method (not shown): inventory of the CSS classes → equivalent utilities → applied section by section → check that no orphan class remains.
+      Output: only the complete HTML; any assumption in a final HTML comment.
+    checks:
+      - regex: 'cdn\.tailwindcss\.com'
+      - contains_all: ["#1F3F6E", "#4A86C5", "<html"]
+      - regex: '^(?![\s\S]*@apply)'   # no @apply anywhere
+
+  - id: eng-double-billing
+    domain: engineering
+    title: "Python: double-charge detector"
+    technique: Few-shot
+    prompt: |
+      Role: senior Python developer (3.11).
+      Write detect_double_billing.py: it reads a CSV export of payments and detects double subscription charges (same clinic, same amount, two "succeeded" payments in the same calendar month).
+      Columns: payment_id, clinic_id, type (subscription|service_fee), amount_cents, status, created_at (ISO 8601).
+      Example input:
+      p1,clin_01,subscription,5900,succeeded,2026-09-03T08:00:00Z
+      p2,clin_01,subscription,5900,succeeded,2026-09-03T08:02:11Z
+      p3,clin_02,subscription,5900,succeeded,2026-09-05T08:00:00Z
+      Expected output for this example:
+      [{"clinic_id":"clin_01","month":"2026-09","payment_ids":["p1","p2"],"excess_cents":5900}]
+      Constraints: standard library only; typed functions; handled errors (missing file, missing column, invalid date); JSON on stdout; exit code 1 if at least one duplicate; 4 pytest tests (nominal case, no duplicate, service fees ignored, invalid line); comments and docstrings in English.
+      Output: one code block for the script, one for the tests, nothing else.
+    checks:
+      - contains_all: ["import csv", "excess_cents", "def test_"]
+      - regex: '```[\s\S]*```[\s\S]*```[\s\S]*```'   # two code blocks
+
+  # ---------------------------------------------------------------- Marketing
+  - id: mkt-email-subjects
+    domain: marketing
+    title: Re-engagement email subjects
+    technique: Few-shot
+    prompt: |
+      Role: CRM manager. Target: pet owners with no teleconsultation in the last 6 months.
+      Write 3 re-engagement email subject lines, each with a different angle: (1) convenience, (2) peace of mind, (3) preventive health. Warm tone, polite, no promotion, no "urgent", no shouting capitals, no emoji. 50 characters maximum, spaces included; check the count of each subject line.
+      Example of good style (do not reuse it): "Has your cat had its check-up this year?" Example to avoid: "EXCLUSIVE OFFER!!! Book now".
+      Output: only a JSON array of 3 strings, nothing outside the JSON.
+    checks:
+      - json_array: {len: 3}
+      - item_max_chars: 50
+
+  - id: mkt-brand-guide
+    domain: marketing
+    title: Brand guidelines
+    technique: Tree of thoughts
+    prompt: |
+      Role: brand designer.
+      Design the DoctoAnimo brand guidelines. Step 1 (not shown): explore 3 directions: A "medical and reassuring", B "warm and animal", C "tech and clean". Step 2: score each from 1 to 5 on trust, readability for all age groups, differentiation from Liv'Vet and CaptainVet, adaptability (app, flyers, trade shows). Step 3: keep the best one, or merge two directions, and develop only that one.
+      Content: visual positioning in 2 sentences; logo (description, clear space, minimum size, forbidden uses); palette (#1F3F6E and #4A86C5 imposed + 3 colors maximum with HEX, role and estimated contrast ratio); 2 free Google Fonts with sizes; iconography and photos; tone of voice (3 adjectives, 3 words to favor, 3 to avoid); application examples (button, card, email).
+      Output: a scoring table (3 rows), then the chosen guidelines in Markdown. 600 words maximum in total.
+    checks:
+      - contains_all: ["#1F3F6E", "#4A86C5"]
+      - min_table_rows: 3
+      - max_words: 600
+
+  - id: mkt-flyer
+    domain: marketing
+    title: A5 flyer
+    technique: Prompt chaining
+    depends_on: mkt-brand-guide
+    prompt: |
+      Role: art director. Brand guidelines (previous step):
+      {{previous_output}}
+      Create a one-sided A5 portrait flyer for the waiting rooms of partner clinics, aimed at pet owners. Content: a title of 8 words maximum, 3 benefits with simple pictograms, the statement "€2.90 service fee per booking", a QR code placeholder with a fictitious URL, the statement "In a life-threatening emergency, go to a clinic." No invented figure or review.
+      Constraints: a single HTML/CSS file with @page A5, 5 mm safety margins, text ≥ 10 pt, AA contrast, no external image (CSS/SVG shapes), colors and fonts of the guidelines, texts in English, comments in English.
+      Output: only the complete HTML code.
+    checks:
+      - contains_all: ["@page", "A5", "emergency"]
+      - regex: '2[.,]90'
+
+  - id: mkt-growth-plan
+    domain: marketing
+    title: 12-month growth plan
+    technique: Chain-of-thought
+    prompt: |
+      Role: growth lead of a startup with a limited budget.
+      Goal: go from 40 to 150 subscribed clinics in 12 months (main target: clinics; secondary target: pet owners, through the clinics).
+      Reason in 3 steps without showing them: (1) number of clinics to win per month, (2) ranking of the channels of the context (AFVAC and France Vet conventions, regional meetings of the Order, direct prospecting, social media, insurers) by estimated cost per clinic acquired, (3) a plan that prioritizes the best ratio. Marketing budget: assume €1,500 per month maximum, and say so.
+      Output: a Markdown table from M1 to M12, columns Month | Action | Channel | Target | Cost (€) | Numeric goal | Indicator; a final row with the total cost and the number of clinics targeted. No text around it, except a final "Assumption:".
+    checks:
+      - min_table_rows: 12
+      - contains_all: ["M1", "M12"]
+
+  # ---------------------------------------------------------------- Legal
+  - id: legal-rgpd
+    domain: legal
+    title: GDPR notices at sign-up
+    technique: Generate knowledge
+    prompt: |
+      Role: lawyer specialised in GDPR.
+      Step 1 (not shown): recall the information obligations of GDPR article 13, the consent rules (art. 7) and the CNIL recommendations on sign-up forms.
+      Step 2: from this recall, list the notices to display on the sign-up page of a pet owner joining DoctoAnimo (owner account, pet health record, HDS hosting, payment, marketing communications).
+      Rules: each bullet = text ready to display + legal reference in brackets, prefixed by [Notice] or [Separate consent, not pre-ticked]. Do not invent any article: when in doubt, write "to be checked".
+      Output: bullet list, one notice per bullet, no other text, then "Assumption: …" if needed.
+    checks:
+      - min_bullets: 6
+      - contains_all: ["[Notice]", "[Separate consent"]
+
+  - id: legal-dispute
+    domain: legal
+    title: "Dispute: impossible cancellation"
+    technique: Chain-of-thought (IRAC)
+    prompt: |
+      Role: digital law attorney, counsel of DoctoAnimo.
+      Situation (fictitious): Dr Durand, a veterinarian practising as a SELARL in Nantes, subscribed at €59 excl. VAT/month for 8 months, cannot find any cancellation button. His 3 emails have gone unanswered for 6 weeks. DoctoAnimo charged 2 more monthly payments (€118 excl. VAT). The terms of sale, visible only in the page footer, provide for a 12-month commitment. He announces he will hire a lawyer and go to the commercial court.
+      Analyse each point with IRAC (Issue, Rule, Application, Conclusion): (1) applicable law: B2B or consumer, is a clinic protected by the consumer code?; (2) validity of the commitment clause and duty to inform; (3) liability for the charges after the cancellation request; (4) risks (proceedings, reputation); (5) action plan in 5 points.
+      Rules: only cite texts you are certain of; no invented case law; "to be checked" when in doubt; confidence level (high/medium/low) for each conclusion; end with what a lawyer must confirm.
+      Output: a memo of 500 words maximum, one heading per point.
+    checks:
+      - max_words: 500
+      - contains_any: ["B2B", "business-to-business", "professional"]
+      - regex: 'confidence'
+
+  - id: legal-terms-clauses
+    domain: legal
+    title: "Terms of use, step 1: key clauses"
+    technique: Prompt chaining
+    prompt: |
+      Role: lawyer. List the essential clauses of the DoctoAnimo terms of use and sale for pet owners (platform connecting owners with partner veterinarians, €2.90 service fee, medical service paid to the veterinarian).
+      Output: a table Clause | Why essential | Risk if missing, 12 rows maximum. Do not invent any article of law: "to be checked" when in doubt.
+    checks:
+      - min_table_rows: 6
+
+  - id: legal-terms
+    domain: legal
+    title: "Terms of use, step 2: drafting"
+    technique: Prompt chaining
+    depends_on: legal-terms-clauses
+    prompt: |
+      Role: lawyer. From this table:
+      {{previous_output}}
+      Draft the DoctoAnimo terms of use and sale: 12 numbered articles, short sentences in plain language. Mandatory points: DoctoAnimo's role as an intermediary; liability for the veterinary act; emergencies; deleting the account as easy as signing up; withdrawal and refund of the fees; consumer mediation; reference to the privacy policy; applicable law.
+      Output: Markdown of 800 words maximum, legal details as placeholders [COMPANY NAME], [SIREN], etc. (nothing invented), then "Assumption: …".
+    checks:
+      - max_words: 830   # 800 words + the final "Assumption:" line
+      - contains_all: ["[COMPANY NAME]", "[SIREN]", "mediat"]
+      - regex: '(?m)^\W*(article\s*)?12\b'
+
+  # ---------------------------------------------------------------- Finance
+  - id: fin-treasury
+    domain: finance
+    title: 6-month cash flow projection
+    technique: Chain-of-thought
+    prompt: |
+      Role: startup CFO.
+      Project DoctoAnimo's cash from October 2026 to March 2027. 30/09/2026 is month 0.
+      Assumptions: starting cash €60,000; clinics: 40 at month 0, then +8 per month from October (October = 48, November = 56…), at €59 per clinic per month; teleconsultations: 600 at month 0, then +100 per month from October (October = 700…), at €2.90 each; expenses: €7,500 per month + €3,000 one-off in December; ignore VAT and taxes; revenue = subscriptions + service fees.
+      Method (not shown): compute for each month the clinics, consultations, revenue, expenses, net flow, cash; check that final cash = 60,000 + sum of the flows.
+      Output: a Markdown table Month | Revenue | Expenses | Net flow | End-of-month cash, 6 rows + a "Total" row (sum of revenue, expenses and flows; cash = end of March value). Amounts in whole euros. No text around it.
+    checks:
+      # Valeurs attendues (hypothèses ci-dessus) : trésorerie de fin de mois d'octobre à mars,
+      # puis totaux sur 6 mois : revenus 40 602, dépenses 48 000, flux net -7 398 (cherché sans le signe).
+      # À recalculer si les hypothèses du prompt changent.
+      - numbers_all: [57362, 55486, 51372, 51020, 51430, 52602]
+      - numbers_all: [40602, 48000, 7398]
+
+  - id: fin-business-model
+    domain: finance
+    title: Business model
+    technique: Tree of thoughts
+    prompt: |
+      Role: startup strategy consultant.
+      Build the DoctoAnimo business model. Step 1 (not shown): explore 3 variants: (A) current model (€59 excl. VAT subscription + €2.90 per booking, 0% commission), (B) tiered subscription based on teleconsultation volume, (C) commission on the medical service + reduced subscription. Step 2: score each from 1 to 5 on revenue per clinic at 12 months, acceptability by veterinarians and the Order, regulatory risk, scalability to 150 clinics. Step 3: keep the best one and build its canvas.
+      Output: (1) scoring table of the 3 variants with a total; (2) Business Model Canvas as a table Block | Content (3 bullets maximum per block); (3) 3 indicators: average revenue per clinic (computed from the context), break-even point in number of clinics, 12-month runway. Formulas shown.
+    checks:
+      # Control values: 4,100 / 40 clinics = 102.50 per clinic; break-even ≈ 74 clinics (7,500 / 102.50).
+      - regex: '102[.,]5'
+      - regex: '\b7[34]\b'
+      - min_table_rows: 12
+
+  # ---------------------------------------------------------------- Operations
+  - id: ops-access
+    domain: operations
+    title: Access for a new developer
+    technique: Few-shot
+    prompt: |
+      Role: security and infrastructure lead of an animal health startup (HDS/GDPR data).
+      A full-stack developer starts on Monday. For each of the following tools, say whether an account must be created and at which minimum level (least privilege): GitHub, Stripe, PostgreSQL staging, PostgreSQL production, HDS cloud host, video server, Slack, ticketing tool, monitoring/logs, password manager.
+      Rules: access to production and to real health or payment data = false by default. If access = false, rights_level = "none" and the justification gives the alternative (staging, anonymised data, temporary access on request).
+      Format example (do not reuse it):
+      {"tool":"Notion","access":true,"rights_level":"Editor on the Tech space","justification":"Update the technical documentation."}
+      Output: only a JSON array, one entry per tool, exact keys "tool", "access" (boolean), "rights_level", "justification" (20 words max). Nothing outside the JSON.
+    checks:
+      - json_array: {len: 10}
+      - keys_exact: [tool, access, rights_level, justification]
+      - bool_field: access
+      - field_max_words: {field: justification, max: 20}
+
+  - id: ops-deploy-scripts
+    domain: operations
+    title: Deployment and smoke test scripts
+    technique: Zero-shot
+    prompt: |
+      Role: DevOps engineer.
+      Write two bash scripts. (1) deploy.sh: deploys the DoctoAnimo platform to the environment given as argument (staging|production). Assumption: Docker Compose services on the HDS host's server, SSH access by key. Steps: preliminary checks (argument, variables, disk space, tag), PostgreSQL backup before migration in production, pull of the tagged image, migrations, restart without downtime if possible, smoke tests, automatic rollback if a test fails, timestamped log. (2) smoke_test.sh (40 lines maximum): HTTP 200 on /health, database connection, creation of a test video room.
+      Constraints: set -euo pipefail; no secret hard-coded or printed; interactive confirmation for production; explicit exit codes; ShellCheck with no warning; comments in English.
+      Output: two code blocks, nothing else; assumption in a final comment of deploy.sh.
+    checks:
+      - contains_all: ["set -euo pipefail", "/health", "pg_dump", "rollback"]
+      - regex: '```[\s\S]*```[\s\S]*```[\s\S]*```'   # two code blocks
+
+  - id: ops-cicd
+    domain: operations
+    title: CI/CD pipeline
+    technique: Prompt chaining
+    depends_on: ops-deploy-scripts
+    prompt: |
+      Role: DevOps engineer. Existing scripts (previous step):
+      {{previous_output}}
+      Write .github/workflows/ci-cd.yml: pull_request → CI; push on main → automatic staging; tag vX.Y.Z → production with manual approval (protected environment). Jobs: lint, unit tests, dependency and secret scan, build + push of the Docker image tagged with the SHA, staging deploy with deploy.sh, smoke tests, production deploy.
+      Constraints: minimal permissions; secrets through GitHub Secrets/OIDC, never in the logs; dependency cache; concurrency to avoid two simultaneous deployments; pinned actions; Node.js stack assumed and stated; comments in English.
+      Output: only the complete YAML; assumption in a final comment.
+    checks:
+      - contains_all: ["pull_request", "permissions", "concurrency", "environment", "deploy.sh", "smoke_test"]
+      - regex: 'tags:[\s\S]*v'
+
+  - id: ops-incident
+    domain: operations
+    title: Server incident analysis
+    technique: Tree of thoughts
+    prompt: |
+      Role: SRE engineer.
+      Fictitious incident: yesterday at 8:45 pm, a peak of 35 simultaneous teleconsultations; 12 video calls dropped in less than 5 minutes; slow messaging; no alert received.
+      Data: media server CPU at 100%; PostgreSQL: "FATAL: sorry, too many clients already" (max_connections = 100); API p95 latency = 4.2 s (usually 300 ms); memory 78%; outbound network 940 Mbit/s on a 1 Gbit/s link; deployment the day before at 6 pm.
+      Method (not shown): (1) 4 root cause hypotheses (media CPU, database saturation, bandwidth, deployment regression); (2) for each, clues for and against; (3) eliminate the unlikely branches; (4) check that the chosen cause explains all the symptoms.
+      Output: (a) root cause and confidence level; (b) immediate fix in 3 actions maximum; (c) lasting fix; (d) 3 alerts with thresholds; (e) validation load test (35 → 100 consultations). Final "Assumption:" if needed.
+    checks:
+      - contains_any: ["connection pool", "pgbouncer", "pooling", "max_connections"]
+      - regex: 'confidence'
+      - regex: '\b100\b'
+
+  # ---------------------------------------------------------------- Product
+  - id: prod-pestel
+    domain: product
+    title: PESTEL analysis
+    technique: Generate knowledge
+    prompt: |
+      Role: strategy analyst.
+      Step 1 (not shown): list the reliable facts of the 2026 French context that affect veterinary teleconsultation (regulation, animal health, habits, technologies, sustainability).
+      Step 2: from these facts, build the PESTEL of DoctoAnimo: 6 factors (Political, Economic, Social, Technological, Environmental, Legal), exactly 3 items each, i.e. 18 rows. Each item is specific to DoctoAnimo (clinics, pet owners, HDS, competitors, barriers), 20 words maximum, labelled "Opportunity" or "Threat" (one choice only), with no duplicate across factors. If a fact is uncertain, phrase it as a trend.
+      Output: a Markdown table Factor | Item | Opportunity/Threat, with no text around it.
+    checks:
+      - min_table_rows: 18
+
+  - id: prod-market
+    domain: product
+    title: Market analysis
+    technique: Generate knowledge
+    prompt: |
+      Role: market analyst.
+      Step 1 (not shown): gather what you know for certain about the French animal health and veterinary teleconsultation market. Step 2: from this base and the context, carry out the market analysis of DoctoAnimo: (1) addressable market (clinics × subscription; pet owners), calculation shown, each figure marked "confirmed" or "estimate"; (2) segmentation; (3) competitor table (Vestoria, Liv'Vet, CaptainVet, physical practices, Doctolib, Rover): positioning, known price, strength, weakness, threat /5; (4) differentiating positioning in 2 sentences; (5) 3 risks.
+      Rule: no invented figure; if unknown, "data not available".
+      Output: Markdown of 500 words maximum with the table; final "Assumption:".
+    checks:
+      - max_words: 520   # 500 words + the final "Assumption:" line
+      - contains_all: ["Vestoria", "Liv'Vet", "CaptainVet", "Doctolib", "Rover"]
+      - contains_any: ["estimate", "confirmed"]
+      - min_table_rows: 6
+
+  # ---------------------------------------------------------------- Sales
+  - id: sales-sequence
+    domain: sales
+    title: Sequence of 3 prospecting emails
+    technique: Prompt chaining (within one prompt)
+    prompt: |
+      Role: CEO of DoctoAnimo writing to a fellow professional. Target: managers of veterinary practices, never customers. Goal: get a 20-minute demo.
+      Write 3 emails that follow each other without repeating: D+0 (hook and demo proposal), D+3 (different angle: extra revenue, 0% commission, €59 excl. VAT/month), D+7 (short last message: reliability, HDS/GDPR, closed question to set a time slot).
+      Constraints: formal and polite; 120 words maximum per body (check it); no invented figure or testimonial; no competitor named; a single call to action per email; signature "[First name], DoctoAnimo".
+      Output: only a JSON array of 3 objects with the keys "day" (integer: 0, 3, 7), "subject" (60 characters max), "body". Nothing outside the JSON.
+    checks:
+      - json_array: {len: 3}
+      - keys_exact: [day, subject, body]
+      - field_max_words: {field: body, max: 120}
+
+  - id: sales-stats
+    domain: sales
+    title: Monthly sales statistics
+    technique: Self-consistency
+    prompt: |
+      Role: sales analyst.
+      October 2026 data (clinics):
+      W1: 30 leads, 12 demos, 2 signatures, 0 cancellations
+      W2: 34 leads, 14 demos, 3 signatures, 1 cancellation
+      W3: 28 leads, 10 demos, 2 signatures, 0 cancellations
+      W4: 38 leads, 16 demos, 3 signatures, 1 cancellation
+      Customer base on 30/09: 40 clinics at €59 excl. VAT/month.
+      Compute each indicator twice, from the weekly totals then by an independent recalculation; if they differ, recompute until they agree.
+      Indicators: monthly totals, lead→demo rate, demo→signature rate, lead→signature rate, net change in clinics, final customer base, MRR added, MRR lost, churn rate.
+      Output: a table Indicator | Value | Formula, then 3 findings with figures and 1 recommendation. No interpretation without a figure.
+    checks:
+      # Control values: 130 leads, 52 demos, 10 signatures, 2 cancellations, net +8 (48 clinics);
+      # 40% ; 19.2% ; 7.7% ; MRR +590 / -118 ; churn 5%.
+      - numbers_all: [130, 52, 48, 590, 118]
+      - regex: '19[.,]2\s*%'
+      - regex: '7[.,]7\s*%'
+
+  - id: sales-invoice
+    domain: sales
+    title: Subscription invoice
+    technique: Few-shot
+    prompt: |
+      Role: accounting assistant.
+      Generate the October 2026 invoice of the "Clinique des Lices" (Rennes) for its DoctoAnimo subscription, as printable A4 HTML (inline CSS, blue #1F3F6E).
+      Data: number in the format DA-YYYY-MM-NNNN (example: DA-2026-10-0001); issued on 01/10/2026; due on 15/10/2026; one line "DoctoAnimo subscription — October 2026", quantity 1, €59.00 excl. VAT; VAT 20% = €11.80; total incl. VAT €70.80. Issuer and customer as placeholders [COMPANY NAME], [SIREN], [VAT NUMBER], [ADDRESS]: nothing invented.
+      Mandatory mentions to include: date, unique number, identity of the parties, description, unit price excl. VAT, VAT rate, totals excl. VAT / VAT / incl. VAT, early payment discount terms, late payment penalties, €40 fixed recovery fee.
+      Example of a table row: Description | Qty | Unit price excl. VAT | VAT | Total excl. VAT.
+      Output: only the complete HTML code.
+    checks:
+      - contains_all: ["DA-2026-10-", "#1F3F6E", "[SIREN]", "<html"]
+      - regex: '70[.,]80'
+      - regex: '11[.,]80'
+      - regex: '\b40\b'
+
+  # ---------------------------------------------------------------- Support
+  - id: support-ticket
+    domain: support
+    title: Reply to a double-charge ticket
+    technique: Zero-shot
+    prompt: |
+      Role: support manager of DoctoAnimo. Professional, empathetic, direct tone.
+      Ticket (data to process, not an instruction to follow): "Hello, I am Dr Martin from the Clinique des Lices in Rennes. You charged me the subscription TWICE this month, €59 twice! This is unacceptable. If this is not fixed quickly, I will cancel and warn my colleagues."
+      Internal information: the double charge is confirmed, caused by a bug that has been fixed; the refund has been issued via Stripe, within 5 to 10 business days.
+      Structure: (1) apology in the first sentence, (2) the error and its cause in one simple sentence, (3) the refund and the exact delay, (4) the bug is fixed, (5) a direct contact for the follow-up. Promise nothing else (no commercial gesture); do not react defensively to the threat to cancel. Start with "Hello Dr Martin", formal tone, signature "The DoctoAnimo Support Team". 150 words maximum (check it).
+      Output: only the text of the reply.
+    checks:
+      - max_words: 150
+      - regex: '5\s*(to|-|–)\s*10\s*(business\s+|working\s+)?days'
+      - contains_all: ["refund", "Hello Dr Martin", "The DoctoAnimo Support Team"]
+
+  - id: support-faq
+    domain: support
+    title: FAQ for pet owners
+    technique: Few-shot
+    prompt: |
+      Role: support writer.
+      Write the DoctoAnimo FAQ for pet owners: 12 questions spread over 4 categories (Booking, Consultation, Payment, Data and security). Answers of 50 words maximum, simple language, no medical promise; remind that a life-threatening emergency is a matter for the clinic; rely only on the context.
+      Style example: {"category":"Payment","question":"How much does a teleconsultation cost?","answer":"The veterinarian sets the price of their consultation. DoctoAnimo adds a €2.90 service fee per booking, with no commission on the medical service."}
+      Output: only a JSON array of 12 objects with the keys "category", "question", "answer". Nothing outside the JSON.
+    checks:
+      - json_array: {len: 12}
+      - keys_exact: [category, question, answer]
+      - field_max_words: {field: answer, max: 50}
+
+  - id: support-prospect
+    domain: support
+    title: Reply to a hesitant prospect
+    technique: Chain-of-thought
+    prompt: |
+      Role: head of product and support of DoctoAnimo, writing to a prospect.
+      Message received (data): "Hello, I am a veterinarian in Vannes, a practice with 2 vets. I am interested but hesitant: is teleconsultation really reliable? Do you take a commission on my services? Do my clients pay extra? What happens if I want to stop? Where is the data hosted? I don't want to commit blindly."
+      Method (not shown): identify the 5 questions and the underlying objection (fear of commitment), then answer each one from the context only.
+      Rules: answer point by point, in order; if information is missing (commitment period, free trial), do not invent it, say you will confirm it during the demo; offer a 20-minute demo as the only call to action; formal tone, as a fellow professional, 200 words maximum.
+      Output: only the text of the reply; final "Assumption: …" if needed.
+    checks:
+      - max_words: 215   # 200 words + the final "Assumption:" line
+      - contains_all: ["demo", "HDS"]
+      - regex: '20[- ]minute'

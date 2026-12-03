@@ -1,0 +1,47 @@
+/* History and sharing: one list of campaigns (team + this PC) with filters; answers in the right drawer. */
+.page-results .panel.flush{padding:0}
+.page-results .panel.flush .panel-head{padding:20px 24px 0;margin-bottom:var(--space-3)}
+.page-results .panel .msg:empty{display:none}
+.page-results .panel .msg{margin:0;padding:10px 24px}
+.page-results #htable th:first-child,.page-results #htable td:first-child{padding-left:24px}
+.page-results #htable th:last-child,.page-results #htable td:last-child{padding-right:24px}
+.page-results #htable tbody tr{cursor:pointer}
+.page-results #htable tbody tr.sel{background:var(--hover)}
+.page-results #htable td{vertical-align:middle}
+.page-results .cname{display:flex;flex-direction:column;gap:2px;min-width:160px;max-width:300px;white-space:normal;overflow-wrap:anywhere}
+.page-results .cname b{font-size:13.5px;font-weight:500;color:var(--text-strong)}
+.page-results .cname small,.page-results .who small{font-size:12px;color:var(--text-3)}
+.page-results .who{display:flex;flex-direction:column;gap:2px;max-width:160px;white-space:nowrap}
+.page-results .who small{overflow:hidden;text-overflow:ellipsis}
+.page-results .who .me{display:inline-flex;align-items:center;gap:6px;color:var(--text-1)}
+.page-results .who .me::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.page-results .chips{display:flex;flex-wrap:wrap;gap:4px;max-width:260px}
+.page-results .chip-m{display:inline-flex;align-items:center;height:22px;padding:0 8px;border-radius:var(--radius-pill);background:var(--surface-2);
+  font:400 12px var(--mono);color:var(--text-2);white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis}
+.page-results .chip-m.more{background:transparent;box-shadow:inset 0 0 0 1px var(--border);font-family:var(--font)}
+.page-results td.num{font:400 12.5px var(--mono);text-align:right;white-space:nowrap;color:var(--text-1)}
+.page-results td.num small{color:var(--text-3)}
+.page-results td.share{white-space:nowrap}
+.page-results td.share .dim{font-size:12.5px;color:var(--text-3)}
+/* GitHub problem box (not connected, no rights, network) */
+.page-results .notice ol{margin:8px 0 6px;padding-left:20px;font-size:13px;color:var(--text-1)}
+.page-results .notice p{margin:0;font-size:12.5px;color:var(--text-2)}
+/* Drawer: the answers */
+.page-results #resp-meta{margin:-6px 0 var(--space-4)}
+.page-results #resp-acts:empty{display:none}
+@media (max-width:700px){
+  .page-results #htable th:nth-child(2),.page-results #htable td:nth-child(2),
+  .page-results #htable th:nth-child(3),.page-results #htable td:nth-child(3),
+  .page-results #htable th:nth-child(4),.page-results #htable td:nth-child(4),
+  .page-results #htable th:nth-child(6),.page-results #htable td:nth-child(6){display:none}
+  .fbar .fsel{flex:1 1 140px}.fbar .fsel select{width:100%;max-width:none}
+  .page-results .cname{min-width:0}
+  .page-results #htable th,.page-results #htable td{padding-left:8px;padding-right:8px}
+  .page-results .panel.flush .panel-head{padding:16px 16px 0}
+  .page-results td.share{white-space:normal}
+  .page-results #htable th:first-child,.page-results #htable td:first-child{padding-left:12px}
+  .page-results #htable th:last-child,.page-results #htable td:last-child{padding-right:8px}
+}
+@media (min-width:701px){.page-results .fbar .cat-search{width:180px}}
+.page-results .arch-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.page-results .panel.flush .panel-head .seg-f{flex:none}

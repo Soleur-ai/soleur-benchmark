@@ -1,0 +1,246 @@
+// Overview tab (home page): 4 key figures, the campaign running on this PC, the leaderboard, recent team activity.
+// Data: /api/team (campaigns shared by every PC), /api/summary (pass rate per configuration), /api/campaigns (this PC).
+// Shared files come from other PCs: every value is escaped (esc) before being put in the page.
+import { state } from "../state.js";
+import { $, api, esc, mname } from "../core.js";
+import { show } from "../ui/router.js";
+
+let ovTimer = null;
+
+const ovPct = x => (x == null ? "–" : Math.round(100 * x) + "%");
+const ovModel = id => {
+  const m = ((state.cat && state.cat.models) || []).find(x => x.id === id);
+  return m ? m.label.replace(/\s*\(.*\)\s*$/, "") : mname(id);
+};
+const ovHarness = h =>
+  h === "direct"
+    ? "no harness"
+    : (((state.cat && state.cat.harnesses) || []).find(x => x.id === h) || { label: h }).label;
+const ovMachine = m =>
+  String(m || "")
+    .replace(/\s*Laptop GPU/i, "")
+    .replace(/^(sans|no) GPU\s*·\s*/i, "CPU ");
+function ovAgo(iso) {
+  if (!iso) return "–";
+  const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+  if (s < 60) return "just now";
+  if (s < 3600) return Math.floor(s / 60) + " min ago";
+  if (s < 86400) return Math.floor(s / 3600) + " h ago";
+  if (s < 86400 * 7) return Math.floor(s / 86400) + " d ago";
+  return new Date(iso).toLocaleDateString(I18N.lang === "fr" ? "fr-FR" : "en-GB", { day: "numeric", month: "short" });
+}
+
+// Number that counts up to its value (skipped if the system asks for less motion).
+function ovCount(el, to, suffix) {
+  const reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce || !to) {
+    el.textContent = to.toLocaleString("en-US") + (suffix || "");
+    return;
+  }
+  const t0 = performance.now(),
+    d = 600;
+  const step = now => {
+    const k = Math.min(1, (now - t0) / d),
+      e = 1 - Math.pow(1 - k, 3);
+    el.textContent = Math.round(to * e).toLocaleString("en-US") + (suffix || "");
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+function ovStat({ label, value, suffix, text, sub, icon }) {
+  return (
+    `<div class="stat"><div class="stat-k">${icon}${esc(label)}` +
+    `</div>
+    <div class="stat-v"${value != null ? ` data-count="${value}" data-suffix="${esc(suffix || "")}"` : ""}>` +
+    `${value != null ? "0" : esc(text)}</div>
+    <div class="stat-s">${sub}</div></div>`
+  );
+}
+const OV_ICON = p =>
+  `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">` +
+  `${p}</svg>`;
+
+export async function loadOverview() {
+  clearTimeout(ovTimer);
+  const stats = $("#ov-stats");
+  if (!stats.children.length) stats.innerHTML = '<div class="stat skeleton"></div>'.repeat(4);
+  const [team, sum, local] = await Promise.all([
+    api("/api/team").catch(() => null),
+    api("/api/summary").catch(() => null),
+    api("/api/campaigns").catch(() => []),
+  ]);
+  renderOverviewStats(team, sum);
+  renderOverviewLive(local);
+  renderOverviewBoard(sum);
+  renderOverviewActivity(team);
+  ovTimer = setTimeout(refreshOverviewLive, 5000);
+}
+// While the page is open, only the "running now" card refreshes (every 5 s): the rest is reloaded when the page opens.
+async function refreshOverviewLive() {
+  if (state.curTab !== "overview") return;
+  renderOverviewLive(await api("/api/campaigns").catch(() => []));
+  ovTimer = setTimeout(refreshOverviewLive, 5000);
+}
+
+function renderOverviewStats(team, sum) {
+  const camps = (team && team.campaigns) || [];
+  const runs = camps.reduce((a, c) => a + (c.success || 0), 0);
+  const checked = camps.reduce((a, c) => a + (c.checked || 0), 0),
+    passed = camps.reduce((a, c) => a + (c.passed || 0), 0);
+  const pcs = new Set(camps.map(c => c.pc)).size;
+  const rows = ((sum && sum.rows) || []).filter(r => r.checked >= 3);
+  const best = rows.slice().sort((a, b) => b.pass_rate - a.pass_rate || b.runs - a.runs)[0];
+  const last = camps.slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0];
+  const html = [
+    ovStat({
+      label: "Runs",
+      value: runs,
+      icon: OV_ICON('<path d="M3 12h4l3-8 4 16 3-8h4"/>'),
+      sub: `${camps.length} campaign${camps.length > 1 ? "s" : ""} · ${pcs} PC${pcs > 1 ? "s" : ""}`,
+    }),
+    best
+      ? ovStat({
+          label: "Best model",
+          text: ovModel(best.model),
+          icon: OV_ICON(
+            '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/>' +
+              '<path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>'
+          ),
+          sub:
+            `<b class="up">${ovPct(best.pass_rate)}` +
+            `</b> checks passed · ${esc(ovHarness(best.harness))} · ${esc(ovMachine(best.machine))}`,
+        })
+      : ovStat({
+          label: "Best model",
+          text: "–",
+          icon: OV_ICON('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/>'),
+          sub: "No checked run yet",
+        }),
+    ovStat({
+      label: "Pass rate",
+      value: checked ? Math.round((100 * passed) / checked) : 0,
+      suffix: "%",
+      icon: OV_ICON('<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>'),
+      sub: `${passed.toLocaleString("en-US")} of ${checked.toLocaleString("en-US")} checked runs`,
+    }),
+    last
+      ? ovStat({
+          label: "Last campaign",
+          text: last.name || "Untitled",
+          icon: OV_ICON('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+          sub: `${esc(last.author || last.pc)} · ${esc(ovMachine(last.machine))} · ${esc(ovAgo(last.created_at))}`,
+        })
+      : ovStat({
+          label: "Last campaign",
+          text: "–",
+          icon: OV_ICON('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+          sub: "Nothing shared yet",
+        }),
+  ].join("");
+  const el = $("#ov-stats"),
+    first = el.querySelector(".skeleton");
+  el.innerHTML = html;
+  el.querySelectorAll("[data-count]").forEach(v =>
+    first
+      ? ovCount(v, +v.dataset.count, v.dataset.suffix)
+      : (v.textContent = (+v.dataset.count).toLocaleString("en-US") + v.dataset.suffix)
+  );
+}
+
+function renderOverviewLive(local) {
+  const el = $("#ov-live"),
+    run = (local || []).find(c => c.status === "running");
+  if (!run) {
+    el.innerHTML =
+      `<div class="panel-head"><div><h2>On this PC</h2>` +
+      `<p class="panel-sub">No campaign running.</p></div></div>
+      <div class="empty">` +
+      `${OV_ICON('<path d="M5 3l14 9-14 9z"/>')}` +
+      `<p>Pick models, harnesses and prompts, then launch: progress shows up here live.</p>
+      <button class="sec" type="button" data-go="new">Set up a campaign</button>` +
+      `</div>`;
+    return;
+  }
+  const done = (run.counts.success || 0) + (run.counts.error || 0),
+    pct = run.total ? Math.round((100 * done) / run.total) : 0;
+  el.innerHTML =
+    `<div class="panel-head"><div><h2><i class="dot live"></i> Running now</h2>` +
+    `<p class="panel-sub">Campaign #${esc(run.id)}${run.name ? " · " + esc(run.name) : ""}</p>` +
+    `</div>
+      <button class="sec" type="button" data-go="campaigns">Open</button>` +
+    `</div>
+    <div class="live-num"><b>${done}</b><span>/ ${esc(run.total)} runs</span><em>` +
+    `${pct}%</em>` +
+    `</div>
+    <div class="progress running" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">` +
+    `<i style="width:${pct}%"></i></div>
+    <p class="panel-sub">` +
+    `${run.counts.error ? `<span class="s-error">${esc(run.counts.error)} error${run.counts.error > 1 ? "s" : ""}</span> · ` : ""}${esc(run.counts.success || 0)} done</p>`;
+}
+
+function renderOverviewBoard(sum) {
+  const rows = ((sum && sum.rows) || [])
+    .filter(r => r.checked > 0)
+    .sort((a, b) => b.pass_rate - a.pass_rate || b.runs - a.runs)
+    .slice(0, 6);
+  const g = sum && (sum.groups || []).find(x => x.id === sum.group),
+    pc = sum && (sum.pcs || []).find(p => p.pc === sum.pc);
+  $("#ov-board-sub").textContent = rows.length
+    ? `Share of automatic checks passed${pc ? " · " + ovMachine(pc.machine) : ""}${g && g.num_ctx ? " · context " + g.num_ctx.toLocaleString("en-US") : ""}`
+    : "";
+  if (!rows.length) {
+    $("#ov-board").innerHTML = '<div class="empty"><p>No checked run yet.</p></div>';
+    return;
+  }
+  $("#ov-board").innerHTML = rows
+    .map(
+      (r, i) =>
+        `<div class="lb${i === 0 ? " top" : ""}">
+      <span class="lb-rank">${i + 1}` +
+        `</span>
+      <span class="lb-name"><b>${esc(ovModel(r.model))}</b><small>` +
+        `${esc(ovHarness(r.harness))} · ${esc(r.runs)} runs</small>` +
+        `</span>
+      <span class="lb-track"><i style="width:${Math.round(100 * r.pass_rate)}%">` +
+        `</i></span>
+      <span class="lb-v">${ovPct(r.pass_rate)}</span></div>`
+    )
+    .join("");
+}
+
+function renderOverviewActivity(team) {
+  const camps = ((team && team.campaigns) || [])
+    .slice()
+    .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))
+    .slice(0, 6);
+  if (!camps.length) {
+    $("#ov-activity").innerHTML =
+      '<div class="empty"><p>No campaign shared yet. Finished campaigns are shared automatically.</p></div>';
+    return;
+  }
+  $("#ov-activity").innerHTML =
+    `<table class="data anim"><thead><tr><th>Campaign</th><th>By</th><th>Machine</th>` +
+    `<th>Models</th><th class="n">Runs</th><th class="n">Passed</th><th class="n">When</th>` +
+    `</tr></thead><tbody>` +
+    `${camps
+      .map(c => {
+        const ms = (c.config && c.config.models) || [];
+        return `<tr><td><b>${esc(c.name || "Untitled")}</b></td><td>${esc(c.author || c.pc)}</td><td class="mut">${esc(ovMachine(c.machine) || "–")}</td>
+        <td class="mut">${esc(ms.slice(0, 2).map(ovModel).join(", "))}${ms.length > 2 ? ` +${ms.length - 2}` : ""}</td>
+        <td class="n">${esc(c.success || 0)}</td><td class="n">${c.checked ? `<span class="badge ${c.passed / c.checked >= 0.5 ? "ok" : "warn"}">${esc(c.passed)}/${esc(c.checked)}</span>` : "–"}</td>
+        <td class="n mut">${esc(ovAgo(c.created_at))}</td></tr>`;
+      })
+      .join("")}` +
+    `</tbody></table>`;
+}
+
+// Runs once, from main.js, when every module is loaded: event bindings of this file.
+export function initOverview() {
+  // Buttons with data-go="tab" open that tab (Overview, empty states…).
+  document.addEventListener("click", e => {
+    const b = e.target.closest("[data-go]");
+    if (b) show(b.dataset.go);
+  });
+  $("#ov-new").onclick = () => show("new");
+}
