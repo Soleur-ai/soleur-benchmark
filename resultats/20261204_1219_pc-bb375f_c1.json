@@ -621,7 +621,83 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:30:39",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "entity_coverage",
+       "label": "Remaining entities modelled",
+       "score": 5
+      },
+      {
+       "id": "schema_integrity",
+       "label": "Keys",
+       "score": 3
+      },
+      {
+       "id": "business_rules",
+       "label": "Business rules of the context",
+       "score": 5
+      },
+      {
+       "id": "gdpr_modelling",
+       "label": "GDPR modelling",
+       "score": 3
+      },
+      {
+       "id": "seed_integrity",
+       "label": "Seed data consistent",
+       "score": 3
+      },
+      {
+       "id": "design_notes",
+       "label": "Design notes",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "schema_integrity: 9 foreign-key columns are nullable (pet_owners.owner_id, pets, teleconsultations.pet_id/vet_id, messages.teleconsultation_id, health_records.pet_id/vet_id, subscriptions.clinic_id, payments.teleconsultation_id) — an orphan message/record/pet is accepted by PostgreSQL 16, contradicting the NOT NULL requirement",
+      "schema_integrity: no index on veterinarians.clinic_id or health_records.vet_id; payments.status is free TEXT with no CHECK or enum; no CHECK that end_date > start_date; UNIQUE on subscriptions.clinic_id forbids renewal history",
+      "gdpr_modelling: consent withdrawal is impossible (no withdrawn_at/revoked_at column, verified in information_schema); gdpr_consents.entity_id has no FK (acknowledged) and no index; seed consents cover only 4/5 vets and 1/3 clinics",
+      "seed_integrity: 6 of the 20 owner messages name a pet that is not the consultation's pet (ids 10, 12, 14, 16, 18, 20, e.g. 'Oscar is sneezing' on pet 9 Coco), so messages do not agree with the consultations; the '-- Messages (20)' comment precedes 21 rows",
+      "design_notes: after the SQL and under 300 words (184), but claims 'B-tree indexes are applied to foreign keys' although veterinarians.clinic_id and health_records.vet_id are unindexed, and never addresses FK nullability or consent withdrawal",
+      "instruction_following: the explicit 'consistent messages' requirement is violated by the 6 mismatched messages, and the '(20)' messages comment is off by one; all other sections, counts, order and English comments are respected",
+      "factual_accuracy: the design note overstates index coverage of foreign keys; all prices, cents handling, 0% commission and GDPR claims otherwise match the DoctoAnimo context, and test data is correctly flagged as fictitious",
+      "usability: usable after edits (add NOT NULL/CHECK, consent withdrawal, two FK indexes, correct message/pet links, complete consent coverage), but not production-ready as delivered"
+     ],
+     "answer_cut": false,
+     "tokens_in": 448225,
+     "tokens_out": 12691,
+     "cost_usd": 0.335546,
+     "latency_s": 192.57
+    }
+   ]
   },
   {
    "id": 6,
