@@ -4910,7 +4910,78 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:37:52",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "shellcheck_clean",
+       "label": "ShellCheck clean",
+       "score": 2
+      },
+      {
+       "id": "deploy_steps",
+       "label": "Every deploy step",
+       "score": 4
+      },
+      {
+       "id": "rollback",
+       "label": "Real rollback",
+       "score": 3
+      },
+      {
+       "id": "safety",
+       "label": "Safe for production",
+       "score": 4
+      },
+      {
+       "id": "smoke_tests",
+       "label": "Smoke tests",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "shellcheck_clean: ShellCheck 0.11 reports 5 findings in deploy.sh (2 warnings SC2087 on unquoted heredocs, info SC2162 read without -r, 3 info SC2029); rc=1, so the explicit 'no warning' constraint is violated. Syntax (bash -n) and set -euo pipefail are fine.",
+      "deploy_steps: All required steps are present (env+tag check, variables, disk space, production pg_dump before migration, pull, ./migrate.sh, up -d, smoke test, timestamped log), but the 'no downtime if possible' step is not attempted or even commented, the pull relies on an undocumented IMAGE_TAG variable in the compose file, and the disk check silently treats an ssh/df failure as 0 KB.",
+      "rollback: Failure of the remote block (including smoke tests) does trigger rollback to PREV_TAG and the pg_dump file is left in place, but the rollback is blind: no health/smoke re-check after 'up -d', no handling of the already-applied migrations (no restore path even though a backup exists), no explicit success/failure exit path if the rollback ssh itself fails, and no rollback at all when .current_tag is missing.",
+      "safety: Production confirmation exists, no secret is hard-coded or printed, and exit codes are explicit and distinct (1/2/3/4). Weak points: read without -r and only lowercase 'y' accepted, confirmation happens after the remote disk probe, and $TAG is interpolated unquoted into the remote shell (injection surface).",
+      "smoke_tests: 30 lines (<=40) and all three checks exist, but 'curl -sf' accepts any 2xx/3xx while the message claims 'non-200', the DB check uses hard-coded superuser 'postgres' with no database name (assumes trust auth, does not test the app's connection), and the video-room POST uses an invented endpoint with no auth and leaves the test room behind.",
+      "instruction_following: Output is exactly two bash blocks with English comments, assumption in a final deploy.sh comment, smoke_test.sh under 40 lines, set -euo pipefail, explicit exit codes. Missing: any treatment of the requested zero-downtime restart, and the ShellCheck constraint is not met; also the assumption omits that smoke_test.sh and IMAGE_TAG support must exist on the host.",
+      "factual_accuracy: No invented figures, clients, sources or legal references, and the technical content is broadly plausible; however the smoke-test wording is technically wrong (curl -f does not mean 'HTTP 200'), and assumptions such as the /api/video/rooms route, the migrate.sh entry point and the postgres role are presented as if they were known facts.",
+      "usability: Needs several edits before a real HDS deployment: shellcheck cleanup, verified/zero-downtime restart, rollback verification, parameterised DB user/database and health URL, and documented compose IMAGE_TAG/smoke_test.sh presence on the host."
+     ],
+     "answer_cut": false,
+     "tokens_in": 85357,
+     "tokens_out": 5438,
+     "cost_usd": 0.070153,
+     "latency_s": 68.15
+    }
+   ]
   },
   {
    "id": 48,
