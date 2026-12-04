@@ -181,7 +181,7 @@ export function answer(text) {
   if (!t) return T('<p class="mut">(réponse vide)</p>');
   let view;
   const j = parseJSON(t),
-    html = t.match(/```html\s*\n([\s\S]*?)```/i)?.[1] || (/^\s*(<!doctype html|<html)/i.test(t) ? t : null);
+    html = t.match(/```html\s*\n([\s\S]*?)(?:```|$)/i)?.[1] || (/^\s*(<!doctype html|<html)/i.test(t) ? t : null);
   if (j !== undefined) view = jsonView(j);
   else if (html)
     view =
