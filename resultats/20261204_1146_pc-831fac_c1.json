@@ -8409,7 +8409,77 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T14:43:18",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "amounts_right",
+       "label": "Amounts right",
+       "score": 5
+      },
+      {
+       "id": "mandatory_mentions",
+       "label": "Mandatory mentions",
+       "score": 5
+      },
+      {
+       "id": "dates",
+       "label": "Dates right",
+       "score": 4
+      },
+      {
+       "id": "placeholders",
+       "label": "Nothing invented",
+       "score": 5
+      },
+      {
+       "id": "print_layout",
+       "label": "Printable A4",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 3
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "dates: the footer states 'Payment due within 15 days' while the due date 15/10/2026 is only 14 days after the 01/10/2026 issue date — internal inconsistency",
+      "print_layout: no @page rule, so headless Chrome prints US Letter (612x792) by default; it only renders as true A4 (595x842, one page, clean and readable) after adding an A4 page size",
+      "instruction_following: the HTML is wrapped in ```html fences although the task said 'only the complete HTML code'",
+      "instruction_following: no final 'Assumption:' line although assumptions were made (early payment discount 'None', 'payment within 15 days', penalty rate)",
+      "factual_accuracy: 'Late payment penalties: 1.5% per month' is an invented rate; French law sets late-payment interest at the ECB rate + 10 points, so this figure is not authorized by the task or the context",
+      "print_layout: the issuer/customer identification is minimal (no legal-form, no contact or payment details block) for a document presented as a printable invoice",
+      "usability: the team must still force A4 output, strip the code fences and replace/validate the invented penalty rate before sending it to the clinic"
+     ],
+     "answer_cut": false,
+     "tokens_in": 93283,
+     "tokens_out": 4247,
+     "cost_usd": 0.073157,
+     "latency_s": 69.64
+    }
+   ]
   },
   {
    "id": 70,
