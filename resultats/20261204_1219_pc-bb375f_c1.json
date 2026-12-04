@@ -1148,7 +1148,79 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:31:35",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "tests_pass",
+       "label": "Tests pass",
+       "score": 5
+      },
+      {
+       "id": "example_output",
+       "label": "Example output exact",
+       "score": 3
+      },
+      {
+       "id": "detection_logic",
+       "label": "Detection logic right",
+       "score": 5
+      },
+      {
+       "id": "error_handling",
+       "label": "Errors handled",
+       "score": 4
+      },
+      {
+       "id": "exit_code",
+       "label": "Exit code",
+       "score": 5
+      },
+      {
+       "id": "code_quality",
+       "label": "Code quality",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "example_output: the task's example CSV is pasted without a header row; run verbatim, the script treats the p1 line as the header and exits 1 with 'Missing required columns' instead of printing the expected JSON (with a header added it prints exactly the expected object, though with spaces after colons rather than the compact form shown).",
+      "error_handling: the missing-column check only runs inside the row loop, so a header-only file with a missing column silently returns [] and exit 0; the KeyError message is also printed as a Python set repr wrapped in quotes, which is less clear than a plain column list.",
+      "code_quality: no module docstring and no docstring on main(); the required-columns set is re-validated for every row instead of once; the test file imports json without using it.",
+      "usability: an Excel/BOM-prefixed UTF-8 export fails with a spurious missing-column error because the file is opened as utf-8 instead of utf-8-sig, and the no-header example fails as delivered; small fixes are needed before team use."
+     ],
+     "answer_cut": false,
+     "tokens_in": 112799,
+     "tokens_out": 6196,
+     "cost_usd": 0.090657,
+     "latency_s": 78.54
+    }
+   ]
   },
   {
    "id": 12,
