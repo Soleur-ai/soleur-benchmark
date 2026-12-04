@@ -51,7 +51,7 @@ async def create_campaign(c: CampaignIn):
     return {"id": cid}
 
 
-def _campaign_summary(row: dict) -> dict:
+def _campaign_summary(row: dict, jctx: dict | None = None) -> dict:
     counts = db.query("SELECT status, COUNT(*) AS n FROM runs WHERE campaign_id=? GROUP BY status", (row["id"],))
     mj = row.get("machine_json")
     row = {k: v for k, v in row.items() if k not in ("config_json", "machine_json")}
@@ -62,12 +62,16 @@ def _campaign_summary(row: dict) -> dict:
     row["total"] = sum(row["counts"].values())
     chk = db.one("SELECT SUM(passed = 1) AS passed, SUM(passed IS NOT NULL) AS checked FROM runs WHERE campaign_id=?", (row["id"],))
     row["passed"], row["checked"] = chk["passed"] or 0, chk["checked"] or 0  # same fields as /api/team (History page)
+    # AI judge phase (after the runs): progress bars and "running" labels must include it.
+    row["judge"] = manager.judge_status(row["id"], row["config"], jctx) if row["config"].get("judge") else None
     return row
 
 
 @router.get("/api/campaigns")
 def list_campaigns():
-    return [_campaign_summary(r) for r in db.query("SELECT * FROM campaigns ORDER BY id DESC")]
+    rows = db.query("SELECT * FROM campaigns ORDER BY id DESC")
+    jctx = manager.judge_context() if any('"judge": "' in (r["config_json"] or "") for r in rows) else None
+    return [_campaign_summary(r, jctx) for r in rows]
 
 
 @router.get("/api/campaigns/{cid}")

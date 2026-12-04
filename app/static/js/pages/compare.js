@@ -159,7 +159,17 @@ const SORTS = {
   out: r => r.tokens_out.median,
   score: r => r.score,
   rev: r => r.reviews.ok - r.reviews.ko,
+  judge: r => (r.judge ? r.judge.score : null),
 };
+// AI judge column: mean score /5 of the latest grade of each answer, and the verdicts behind it.
+function judgeCell(j) {
+  if (!j || !j.graded) return `<td class="n mut" title="${T("No answer graded by an AI judge")}">–</td>`;
+  const tip = T`${j.graded} answer(s) graded by ${j.judges.join(", ")}`;
+  return (
+    `<td class="n" title="${esc(tip)}">${j.score == null ? "–" : nf(j.score) + " /5"}` +
+    `<span class="rng">${T`${j.pass} pass · ${j.partial} partial · ${j.fail} fail`}</span></td>`
+  );
+}
 export function sortRows(rows) {
   const f = sSort.k.startsWith("dom:")
     ? (d => r => {
@@ -337,6 +347,7 @@ export function renderSummary() {
     `${th("name", T("Configuration"))}${th("runs", T("Réussis"), "n")}${th("fail", T("Échecs"), "n")}${th("prompts", T("Prompts"), "n")}` +
     doms.map(x => th("dom:" + x, esc(dshort(x)), "hm")).join("") +
     th("pass", T("Conformité"), "n") +
+    th("judge", T("AI judge"), "n") +
     th("lat", T("Durée"), "n") +
     th("tok", T("Tokens utilisés"), "n") +
     th("rev", T("Avis équipe")) +
@@ -361,6 +372,7 @@ export function renderSummary() {
           doms.map(x => domCell(r.domains[x])).join("") +
           `<td class="hm ${r.checked ? hmCls(pct(r.pass_rate)) : "u"}">` +
           `${r.checked ? pct(r.pass_rate) + " %" : "–"}</td>` +
+          judgeCell(r.judge) +
           `<td class="n">${latCell(r.latency_s)}</td><td class="n">` +
           `${r.tokens_total == null ? "–" : kfmt(r.tokens_total)}${r.tokens_per_success ? `<span class="rng">${kfmt(r.tokens_per_success)}${T(" / réussite")}</span>` : ""}` +
           `</td>` +
@@ -430,6 +442,7 @@ function summaryTable() {
     T("Prompts"),
     ...doms.map(dshort),
     T("Conformité (%)"),
+    T("AI judge (/5)"),
     T("Durée médiane (s)"),
     T("Durée min (s)"),
     T("Durée max (s)"),
@@ -448,6 +461,7 @@ function summaryTable() {
       return !c.runs ? "—" : !c.checked ? T("à noter") : `${pct(c.passed / c.checked)} % (${c.passed}/${c.checked})`;
     }),
     r.checked ? pct(r.pass_rate) : "",
+    r.judge && r.judge.score != null ? nf(r.judge.score) : "",
     r.latency_s.median == null ? "" : nf(r.latency_s.median),
     r.latency_s.min == null ? "" : nf(r.latency_s.min),
     r.latency_s.max == null ? "" : nf(r.latency_s.max),

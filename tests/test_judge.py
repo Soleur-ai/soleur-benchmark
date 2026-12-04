@@ -405,3 +405,41 @@ def test_judge_streamed_with_low_reasoning_and_errors_explained(env):
     REPLY.clear(); REPLY.update(text="", finish="length")
     r = c.post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"})
     assert r.status_code == 502 and "ran out of max_tokens" in r.json()["detail"]
+
+
+def test_judge_phase_counted_in_campaign_progress_and_time_left(env):
+    """The campaign is not over when its runs are: waiting -> grading -> done, with a time left that includes the judge."""
+    s, db = env["s"], env["db"]
+    m = CampaignManager(db, s, UsageCollector())
+    cid = m.create("judged", ["good-model"], ["direct"], ["support-ticket", "ops-access"], 1, judge="glm-5.3")
+    m.tasks[cid] = object()  # campaign running, runs not finished
+    st = m.judge_status(cid)
+    assert st["phase"] == "waiting" and st["total"] == 2 and st["done"] == 0
+    assert st["eta_s"] is None and not st["mean_s"]  # never graded on this PC: unknown, not zero
+    # two grades measured on this PC (20 s each): the 2 answers to grade take about 40 s
+    for rid in (901, 902):
+        db.execute("INSERT INTO judgments (run_id, judge, mode, created_at, verdict, scores_json, issues_json, latency_s)"
+                   " VALUES (?, 'glm-5.3', 'api', '2026-12-01', 'pass', '[]', '[]', 20)", (rid,))
+    assert m.judge_status(cid)["eta_s"] == 40
+    # grading: 1 of 2 graded, the second one started 5 s ago
+    m.judging[cid] = {"judge": "glm-5.3", "label": "GLM", "total": 2, "done": 1, "errors": 0, "current": 7,
+                      "current_since": time.time() - 5, "modes": ["api", "api"]}
+    st = m.judge_status(cid)
+    assert st["phase"] == "grading" and (st["done"], st["total"]) == (1, 2) and 14 <= st["eta_s"] <= 15
+    assert m.live_status(cid)["judging"]["phase"] == "grading"
+    # over: counted from the grades kept in the database
+    m.tasks.pop(cid), m.judging.pop(cid)
+    rids = [r["id"] for r in db.query("SELECT id FROM runs WHERE campaign_id=?", (cid,))]
+    db.execute("UPDATE runs SET status='success' WHERE campaign_id=?", (cid,))
+    db.execute("INSERT INTO judgments (run_id, judge, mode, created_at, verdict, scores_json, issues_json)"
+               " VALUES (?, 'glm-5.3', 'api', '2026-12-01', 'pass', '[]', '[]')", (rids[0],))
+    st = m.judge_status(cid)
+    assert st["phase"] == "done" and (st["done"], st["total"]) == (1, 2)
+    # a campaign without a judge has no judge phase
+    assert m.judge_status(m.create("plain", ["good-model"], ["direct"], ["support-ticket"], 1)) is None
+
+
+def test_mean_grade_time_and_score():
+    assert J.expected_grade_s({"api": 12.0}, "harness") == 12.0 and J.expected_grade_s({}, "api") is None
+    assert J.grade_score({"scores": [{"score": 4}, {"score": 2}, {"score": None}]}) == 3.0
+    assert J.grade_score({"scores": []}) is None

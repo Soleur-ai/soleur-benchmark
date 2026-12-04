@@ -100,8 +100,9 @@ button.lnk:focus-visible{outline:2px solid var(--text-2)}
 .compare .madd-menu button:hover{background:var(--hover);color:var(--text-strong)}
 .compare .models-info{margin:0 0 var(--space-2);font-size:12.5px;color:var(--text-3)}
 .compare .models-info:empty{display:none}
-/* ---- Answers: one column per model, all the same height ---- */
-.compare .sc-cols{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:var(--space-3);align-items:stretch;overflow:visible}
+/* ---- Answers: one column per model, each with its own height (an AI judge block on one side leaves no hole on
+   the other) ---- */
+.compare .sc-cols{display:grid;grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:var(--space-3);align-items:start;overflow:visible}
 .compare #sc-cols:has(.sc-empty){display:block}
 .compare .ac{display:flex;flex-direction:column;min-width:0;border-radius:var(--radius-md);background:var(--surface-1);box-shadow:inset 0 0 0 1px var(--border);overflow:hidden;
   animation:rise var(--dur-slow) var(--ease) both}
@@ -115,7 +116,7 @@ button.lnk:focus-visible{outline:2px solid var(--text-2)}
 .compare .ac-reps span{margin-right:var(--space-1)}
 .compare .ac-reps button{width:24px;height:22px;padding:0;border:1px solid var(--border);border-radius:var(--radius-sm);background:none;color:var(--text-2);font:500 11.5px var(--mono);cursor:pointer}
 .compare .ac-reps button.on{border-color:var(--text-strong);background:var(--text-strong);color:var(--bg)}
-.compare .ac-body{flex:1;min-width:0;padding:var(--space-4) 20px;overflow-wrap:anywhere;font-size:14px;line-height:1.65;color:var(--text-1)}
+.compare .ac-body{flex:none;min-width:0;padding:var(--space-4) 20px;overflow-wrap:anywhere;font-size:14px;line-height:1.65;color:var(--text-1)}
 .compare .ac-foot{padding:var(--space-3) 20px 14px;border-top:1px solid var(--border);background:var(--surface-2)}
 .compare .ac-foot p{margin:0 0 6px;font-size:11px;font-weight:500;letter-spacing:.06em;text-transform:uppercase;color:var(--text-3)}
 .compare .ac-foot ul{display:grid;gap:3px;margin:0;padding:0;list-style:none;font-size:12.5px}
@@ -171,3 +172,10 @@ button.lnk:focus-visible{outline:2px solid var(--text-2)}
 .compare .cm-between{justify-content:space-between;margin-bottom:8px}
 .compare .cm-top{margin:8px 0 0}
 .compare .cm-list{margin:0;padding-left:18px}
+/* AI judge grades under an answer (judgmentView of campaigns.js): title line and criteria table, small and readable */
+.compare .ac-judge .ptitle{margin:8px 0 6px;font-size:12.5px;font-weight:510;letter-spacing:normal;text-transform:none;color:var(--text)}
+.compare .ac-judge .ptitle .mut{font-size:11.5px}
+.compare .ac-judge .tw{max-height:none}
+.compare .ac-judge table{font-size:12px}
+.compare .ac-judge td{white-space:normal;vertical-align:top}
+.compare .ac-judge ul{margin-top:6px;color:var(--text-2)}

@@ -9,6 +9,7 @@ from fastapi import APIRouter
 
 from .. import machine as machine_info
 from ..config import load_prompts
+from ..judge import good_judgments, grade_score
 from ..share import pc_name
 from ..state import db, machine_cache, settings, share
 from ..stats import aggregate
@@ -31,13 +32,14 @@ def _compare_runs(with_text: bool = False) -> list[dict]:
     out, shared = [], set()
     camps = {c["id"]: c for c in db.query("SELECT id, name, prompts_version, machine_json, share_file, created_at FROM campaigns")}
     cur = machine_cache or None
+    grades = good_judgments(db, settings)
     for r in db.query("SELECT * FROM runs WHERE status='success'"):
         c = camps.get(r["campaign_id"])
         if not c:
             continue
         mach = json.loads(c["machine_json"]) if c["machine_json"] else cur
-        out.append(_compare_row(r, me, None, c["name"], c["prompts_version"], mach, with_text, c["created_at"],
-                                f"{me}#{c['id']}"))
+        out.append(_compare_row({**r, "judgments": grades.get(r["id"], [])}, me, None, c["name"], c["prompts_version"],
+                                mach, with_text, c["created_at"], f"{me}#{c['id']}"))
     for c in camps.values():
         if c["share_file"]:
             shared.add(Path(c["share_file"]).name)
@@ -135,7 +137,12 @@ def _compare_row(r, pc, who, camp_name, version, mach, with_text, date=None, cam
                date=str(date)[:10] if date else None,
                stale=stale_harness(r),
                group=f"{version}|{r.get('num_ctx') or ''}")
+    # AI judge: latest good grade of the answer (newest first), as verdict + mean score /5; all grades with the text.
+    js = r.get("judgments") or []
+    row["judge"] = ({"judge": js[0]["judge"], "label": js[0]["judge_label"], "verdict": js[0]["verdict"],
+                     "score": grade_score(js[0])} if js else None)
     if with_text:
+        row["judgments"] = js
         row["response"] = r.get("response")
         row["checks"] = r["checks"] if "checks" in r else json.loads(r.get("checks_json") or "[]")
         row["files"] = parse_files(r["files"] if "files" in r else r.get("files_json"))
@@ -299,6 +306,8 @@ def summary(group: str | None = None, pc: str | None = None, harness: str | None
         tout = [r["tokens_out"] for r in rs if r["tokens_out"] is not None]
         passed = sum(1 for r in checked if r["passed"] == 1)
         total_tokens = sum(tin) + sum(tout)
+        graded = [r["judge"] for r in rs if r.get("judge")]
+        gscores = [g["score"] for g in graded if g["score"] is not None]
         rows.append({
             "key": key, "model": r0["model"], "harness": r0["harness"], "pc": r0["pc"], "who": r0["who"],
             "machine": r0["machine"], "stale": r0["stale"], "runs": len(rs), "failed": len(fs), "causes": causes,
@@ -318,6 +327,10 @@ def summary(group: str | None = None, pc: str | None = None, harness: str | None
             "vram_mb": spread([r["vram_mb"] for r in rs]), "gpu_pct": spread([r["gpu_pct"] for r in rs]),
             "ram_model_mb": spread([r["ram_model_mb"] for r in rs]), "vram_peak_mb": spread([r["vram_peak_mb"] for r in rs]),
             "reps": max(((r["repetition"] or 1) for r in rs), default=0), "meta": meta[r0["model"]],
+            # AI judge grades of these answers (latest grade of each): verdicts and mean score /5.
+            "judge": {"graded": len(graded), "score": round(sum(gscores) / len(gscores), 2) if gscores else None,
+                      **{v: sum(1 for g in graded if g["verdict"] == v) for v in ("pass", "partial", "fail")},
+                      "judges": sorted({g["label"] for g in graded})},
             "domains": doms, "reviews": revs.get((r0["model"], r0["harness"], r0["pc"]), {"ok": 0, "ko": 0, "doute": 0}),
             # Par prompt : pour comparer deux configurations sur les seuls prompts testés des deux côtés.
             "by_prompt": {pid: {"n": len(xs), "failed": sum(1 for f in fs if f["prompt_id"] == pid),
