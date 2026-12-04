@@ -7723,7 +7723,79 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T14:39:48",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "day_angles",
+       "label": "Right angle per day",
+       "score": 4
+      },
+      {
+       "id": "goal_demo",
+       "label": "One call to action",
+       "score": 3
+      },
+      {
+       "id": "sequence_progression",
+       "label": "No repetition",
+       "score": 4
+      },
+      {
+       "id": "audience_fit",
+       "label": "Peer to peer",
+       "score": 4
+      },
+      {
+       "id": "constraints",
+       "label": "Constraints kept",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 2
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 4
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "day_angles: D+3 gives €59/month but omits the required 'excl. VAT' wording.",
+      "goal_demo: D+3 asks for a 'quick demo' rather than a 20-minute demo; D+7 asks for a 20-minute slot but does not explicitly say demo.",
+      "sequence_progression: D+7 introduces a new reliability angle without explicitly building on the D+3 revenue angle.",
+      "audience_fit: Contractions such as 'Let’s' and the phrasing 'When suits you?' are slightly informal for a formal CEO-to-practice-manager email.",
+      "constraints: D+3 omits 'excl. VAT'; D+7 claims an 'HDS/GDPR-certified platform' and 'No technical or legal concerns', which are not supported by the context.",
+      "instruction_following: D+3 omits the required 'excl. VAT' wording, and not every email explicitly requests a 20-minute demo.",
+      "factual_accuracy: HDS certification applies to the health data host, not the platform itself; GDPR is not a certification; 'No technical or legal concerns' is an unsupported absolute promise.",
+      "language_quality: 'When suits you?' is awkward phrasing; otherwise spelling and grammar are correct.",
+      "usability: The emails need edits to fix the HDS/GDPR claim, add VAT wording, and make each email explicitly request the 20-minute demo."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2027,
+     "tokens_out": 4116,
+     "cost_usd": 0.009919,
+     "latency_s": 47.58
+    }
+   ]
   },
   {
    "id": 64,
@@ -7901,7 +7973,78 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T14:39:48",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "totals_right",
+       "label": "Totals right",
+       "score": 2
+      },
+      {
+       "id": "rates_right",
+       "label": "Rates right",
+       "score": 1
+      },
+      {
+       "id": "mrr_right",
+       "label": "MRR right",
+       "score": 1
+      },
+      {
+       "id": "formulas",
+       "label": "Formulas shown",
+       "score": 3
+      },
+      {
+       "id": "findings",
+       "label": "Findings backed by figures",
+       "score": 2
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 2
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 1
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 1
+      }
+     ],
+     "issues": [
+      "totals_right: monthly totals are correct, but net change is +4 instead of +8 and final base is 44 instead of 48.",
+      "rates_right: all three rates are wrong; correct values are 40%, 19.2%, and 7.7%.",
+      "mrr_right: MRR added and lost are wrong; correct values are €590 and €118.",
+      "formulas: final customer base formula uses 40+4 instead of 40+8, and monthly totals formula is '-'.",
+      "findings: findings cite incorrect figures and the recommendation is too vague to be actionable.",
+      "instruction_following: no double/independent recalculation is shown, monthly totals are not properly in the table, and core values are wrong.",
+      "factual_accuracy: multiple figures contradict the task data, including net +4, MRR €236/€59, and churn 2.27%.",
+      "usability: wrong core figures require redoing the analysis."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2057,
+     "tokens_out": 4326,
+     "cost_usd": 0.010374,
+     "latency_s": 44.42
+    }
+   ]
   },
   {
    "id": 66,
