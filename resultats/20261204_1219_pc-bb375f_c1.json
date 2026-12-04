@@ -1267,7 +1267,80 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:32:27",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "tests_pass",
+       "label": "Tests pass",
+       "score": 5
+      },
+      {
+       "id": "example_output",
+       "label": "Example output exact",
+       "score": 4
+      },
+      {
+       "id": "detection_logic",
+       "label": "Detection logic right",
+       "score": 5
+      },
+      {
+       "id": "error_handling",
+       "label": "Errors handled",
+       "score": 4
+      },
+      {
+       "id": "exit_code",
+       "label": "Exit code",
+       "score": 5
+      },
+      {
+       "id": "code_quality",
+       "label": "Code quality",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "example_output: the example CSV of the task has no header row, so the literal example exits 1 with 'Missing columns' instead of printing JSON; adding the one header line (as the declared assumption states) yields exactly [{\"clinic_id\": \"clin_01\", \"month\": \"2026-09\", \"payment_ids\": [\"p1\", \"p2\"], \"excess_cents\": 5900}] - json.dumps default separators also differ in whitespace from the compact expected form (tests_pass: 4/4 passed, verified)",
+      "error_handling: missing file, missing column and invalid date all give a clear stderr message, exit 1 and no traceback, but a short/malformed row (missing created_at) surfaces the cryptic 'Unexpected error: NoneType object has no attribute replace', a UTF-8 BOM header is rejected as a missing column, and invalid dates on rows filtered out as service_fee/non-succeeded are never validated",
+      "code_quality: clean, fully typed, stdlib-only script with English docstrings/comments, but the test module imports json without using it and its test functions are untyped",
+      "instruction_following: the two code blocks contain the script and 4 tests as asked, yet a prose 'Assumption:' line is appended outside the code, whereas for a code deliverable the assumption should sit in a final code comment and the task asked for nothing else",
+      "usability: usable almost as-is for a header-bearing export, but real Excel/CSV exports with a BOM (utf-8-sig) fail and would need a small edit; exit code 1 is shared between 'duplicates found' and 'error', so a wrapper cannot tell the two apart"
+     ],
+     "answer_cut": false,
+     "tokens_in": 181776,
+     "tokens_out": 8229,
+     "cost_usd": 0.142459,
+     "latency_s": 123.31
+    }
+   ]
   },
   {
    "id": 13,
