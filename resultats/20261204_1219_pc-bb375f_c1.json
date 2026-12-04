@@ -6110,7 +6110,84 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:38:40",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "addressable_market",
+       "label": "Addressable market",
+       "score": 2
+      },
+      {
+       "id": "competitor_table",
+       "label": "Competitor table",
+       "score": 4
+      },
+      {
+       "id": "segmentation",
+       "label": "Useful segmentation",
+       "score": 2
+      },
+      {
+       "id": "positioning",
+       "label": "Differentiating positioning",
+       "score": 3
+      },
+      {
+       "id": "risks",
+       "label": "3 real risks",
+       "score": 4
+      },
+      {
+       "id": "no_invention",
+       "label": "No invented figure",
+       "score": 1
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 2
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 2
+      }
+     ],
+     "issues": [
+      "addressable_market: pet-owner calculation multiplies 5,000,000 pet owners by a per-booking fee, and the assumption line calls them annual teleconsultations; the basis is inconsistent.",
+      "competitor_table: some claims such as Rover's 'large community' and Vestoria's 'no teleconsultation' are not supported by the provided context.",
+      "segmentation: only broad B2B/B2C categories are given; no actionable subsegments for clinics or pet owners.",
+      "positioning: two sentences are present, but differentiation is thin and omits key points such as 0% commission and simplicity/all-age access.",
+      "risks: relevant, but the financial risk is only stated and not tied to the 12-month goal or runway.",
+      "no_invention: invents 10,000 clinics and 5,000,000 annual teleconsultations/pet owners instead of using 'data not available'.",
+      "instruction_following: the assumption line contradicts the pet-owner line and the answer uses invented figures despite the no-invention rule.",
+      "factual_accuracy: market-size figures are made up, and some competitor claims are unsupported by the context.",
+      "usability: the addressable market and segmentation need rework before the team can use it."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2215,
+     "tokens_out": 4588,
+     "cost_usd": 0.011026,
+     "latency_s": 29.31
+    }
+   ]
   },
   {
    "id": 59,
