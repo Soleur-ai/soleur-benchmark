@@ -6089,7 +6089,83 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T14:38:36",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "triggers",
+       "label": "Right triggers",
+       "score": 2
+      },
+      {
+       "id": "jobs_complete",
+       "label": "Every job",
+       "score": 3
+      },
+      {
+       "id": "security",
+       "label": "Secure",
+       "score": 2
+      },
+      {
+       "id": "reliability",
+       "label": "Reliable",
+       "score": 3
+      },
+      {
+       "id": "uses_scripts",
+       "label": "Uses the previous scripts",
+       "score": 2
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 2
+      }
+     ],
+     "issues": [
+      "triggers: the workflow declares only `push.branches: [main]`, so a `vX.Y.Z` tag push never triggers the workflow at all; additionally, even if it did, deploy-production needs smoke-tests-staging, which needs deploy-staging, which is skipped on a tag ref, so production would still be skipped (a skipped `needs` job skips its dependents).",
+      "triggers: PRs run build-push with `push: true`, pushing a SHA image to the registry on every pull request (and failing on forks without secrets), so pull_request does not run CI only; an unrequested `workflow_dispatch` trigger is also added.",
+      "jobs_complete: all requested jobs exist, but the ordering is unsound for the tag flow (production depends on a staging smoke-test chain that is skipped for tags) and lint is needlessly serialized before the scans.",
+      "security: no workflow-level `permissions` block, so every job except build-push inherits the repository default token permissions instead of minimal `contents: read`; actions are not pinned to commit SHAs (`actions/checkout@v4`, `setup-node@v4`, `docker/*@v3/v5`, and notably `trufflesecurity/trufflehog@main`, a floating branch), which directly violates the pinned-actions constraint.",
+      "security: the SSH private key is written to the workspace and passed via process substitution without cleanup, and trufflehog runs with `--debug`, increasing the risk of leaking secret material into logs.",
+      "reliability: concurrency is only per-deploy-job with `cancel-in-progress: true`, which can kill an in-flight deployment mid-way instead of serializing deployments; there is no workflow-level concurrency group.",
+      "uses_scripts: deploy.sh is called with the right environment argument, but `TAG: ${{ needs.build-push.outputs.image-tag }}` is the full `registry/...:sha` string, so deploy.sh builds `registry.doctoanimo.com/doctoanimo:registry.doctoanimo.com/doctoanimo/platform:sha`; moreover the workflow pushes `doctoanimo/platform` while deploy.sh pulls `${image_repo}:${TAG}` from `registry.doctoanimo.com/doctoanimo`, a different repository.",
+      "uses_scripts: deploy.sh requires an interactive `read` confirmation for production, which in CI gets no TTY and returns `n` (deployment silently cancelled, exit 0); nothing feeds `y` to the script, and no known_hosts entry is set up despite `StrictHostKeyChecking=yes`/`BatchMode=yes`.",
+      "uses_scripts: the Node.js stack is stated in the final assumption comment (Node.js 20), which is correct, but the staging smoke-test job reconnects with `ssh -i <(echo ...)` and `StrictHostKeyChecking=yes` without known_hosts or an agent, so it would fail host-key verification.",
+      "instruction_following: the YAML is wrapped in a ```yaml fence although only the complete YAML was requested; an extra `workflow_dispatch` trigger is added, and the explicit pinned-actions/minimal-permissions constraints are not respected.",
+      "instruction_following: yamllint reports `ci-cd.yml:126:81: [error] line too long (88 > 80 characters)` plus warnings for missing `---` and truthy `on`; actionlint (v1.7.7) reports no errors.",
+      "reliability: actionlint passes, but the `ssh-agent -D < /dev/null` invocation runs the agent in foreground rather than the standard `eval $(ssh-agent -s)` pattern, so the key may never be loaded before `ssh-add`.",
+      "usability: multiple blocking defects (tags do not trigger the workflow, production skipped via the needs chain, TAG/image-repo mismatch, SSH host-key and agent setup, unfeedable production prompt) mean the pipeline cannot deploy without real edits."
+     ],
+     "answer_cut": false,
+     "tokens_in": 100503,
+     "tokens_out": 6309,
+     "cost_usd": 0.082407,
+     "latency_s": 97.19
+    }
+   ]
   },
   {
    "id": 51,
