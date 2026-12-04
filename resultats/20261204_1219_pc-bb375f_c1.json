@@ -499,7 +499,85 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:26:50",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "entity_coverage",
+       "label": "Remaining entities modelled",
+       "score": 5
+      },
+      {
+       "id": "schema_integrity",
+       "label": "Keys",
+       "score": 3
+      },
+      {
+       "id": "business_rules",
+       "label": "Business rules of the context",
+       "score": 4
+      },
+      {
+       "id": "gdpr_modelling",
+       "label": "GDPR modelling",
+       "score": 2
+      },
+      {
+       "id": "seed_integrity",
+       "label": "Seed data consistent",
+       "score": 4
+      },
+      {
+       "id": "design_notes",
+       "label": "Design notes",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "gdpr_modelling: no withdrawal/revocation mechanism at all (no withdrawn_at, status or revoked flag, no uniqueness per (user_id, purpose)), so consent can be given but never withdrawn or versioned over time",
+      "gdpr_modelling: consent table is unindexed on user_id and the consent purposes are free-text strings ('Teleconsultation & Health Record', 'Professional Profile') with no purpose reference; vets get a consent record for a purpose unrelated to health-data processing",
+      "schema_integrity: subscriptions.clinic_id is UNIQUE, so a clinic can never have more than one subscription period (no renewal/history/churn), which is the wrong cardinality for a SaaS subscription",
+      "schema_integrity: several foreign keys have no index (teleconsultations.clinic_id, teleconsultations.owner_id, teleconsultations.scheduled_at, health_records.vet_id, messages.sender_id, veterinarians.clinic_id, gdpr_consents.user_id) although indexes on FKs were explicitly required",
+      "schema_integrity: teleconsultations duplicates owner_id and clinic_id from pets/veterinarians with no constraint keeping them consistent (I verified they are consistent in the seed, but nothing prevents drift); created_at columns are nullable despite having a DEFAULT; no UNIQUE on health_records.teleconsultation_id",
+      "business_rules: the €59 and €2.90 amounts are only DEFAULTs with CHECK (>= 0), so any other fee can be stored; a CHECK (monthly_fee_cents = 5900) and CHECK (service_fee_cents = 290) would actually enforce the rules",
+      "seed_integrity: messages and health records are inserted without created_at, so all 20 messages share the single timestamp of script execution (2026-12-04), three months after the September 2026 consultations, destroying any thread chronology; payments/records/consents otherwise pass every FK and cross-table consistency check",
+      "design_notes: 135 words (within the limit) and placed after the SQL, but claims are overstated: 'users table to centralize authentication' while the table has no authentication column, and 'strict foreign keys linking the health record to the specific teleconsultation' while that FK is nullable",
+      "factual_accuracy: the authentication claim about the users table is not supported by the schema (no credentials, no auth fields), and health-data/identity separation is asserted rather than fully modelled",
+      "usability: runs cleanly in PostgreSQL 16 in one transaction with all minimum row counts met, but the missing consent withdrawal, the one-subscription-per-clinic constraint, unenforced fee values, missing FK indexes and timestamp-less seeds require real schema edits before team use"
+     ],
+     "answer_cut": false,
+     "tokens_in": 289734,
+     "tokens_out": 8492,
+     "cost_usd": 0.217495,
+     "latency_s": 133.54
+    }
+   ]
   },
   {
    "id": 5,
