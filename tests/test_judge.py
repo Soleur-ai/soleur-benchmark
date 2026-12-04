@@ -148,7 +148,8 @@ def test_required_prompt_runs_the_judge_inside_opencode(env, monkeypatch):
     assert seen["harness"] == "opencode" and seen["prompt"] == J.HARNESS_TASK
     assert seen["model"]["id"] == "deepseek-v4.1-flash-1017" and seen["model"]["api"] == "openai"
     assert "You run inside the opencode harness. You MUST run these tools" in seen["context"]  # AGENTS.md
-    assert "| Month | Cash |" in seen["context"]
+    # AGENTS.md goes with every harness step: the answer is only in answer/, read once by the judge
+    assert "| Month | Cash |" not in seen["context"] and J.HARNESS_ANSWER in seen["context"]
     assert seen["files"] == {"answer/response.txt": "| Month | Cash |", "answer/files/projection.py": "print(1)"}
     assert not CALLS  # no direct API call in harness mode
 
@@ -282,7 +283,7 @@ def test_chained_prompt_judged_with_the_task_sent_and_the_previous_step(env, mon
     db.execute("UPDATE runs SET prompt_text=? WHERE id=?", ("Here is the landing page: <html>landing v1</html>", rid))
     assert env["c"].post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"}).status_code == 200
     assert "Here is the landing page: <html>landing v1</html>" in seen["context"]
-    assert "hidden reasoning" not in seen["context"] and "<html>tailwind</html>" in seen["context"]
+    assert "hidden reasoning" not in seen["context"] and "<html>tailwind</html>" not in seen["context"]
     assert "previous step" in seen["context"] and "Assumption:" in seen["context"]  # template rules
     assert seen["prompt"] == J.HARNESS_TASK + J.HARNESS_PREVIOUS
     assert seen["files"] == {"answer/response.txt": "<html>tailwind</html>",
