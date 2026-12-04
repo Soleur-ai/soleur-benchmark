@@ -2703,7 +2703,78 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T14:32:05",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "target_math",
+       "label": "Goal reached on paper",
+       "score": 1
+      },
+      {
+       "id": "budget",
+       "label": "Budget respected",
+       "score": 2
+      },
+      {
+       "id": "channel_priority",
+       "label": "Channels ranked by cost",
+       "score": 3
+      },
+      {
+       "id": "indicators",
+       "label": "Measurable indicators",
+       "score": 4
+      },
+      {
+       "id": "realism",
+       "label": "Realistic",
+       "score": 2
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 2
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 2
+      }
+     ],
+     "issues": [
+      "target_math: monthly goals sum to 92 (total row says 94), not the 110 extra clinics needed.",
+      "budget: total cost row says 12,500 but listed monthly costs sum to 12,000; the assumption's €111 remainder is inconsistent with a €1,500/month cap.",
+      "channel_priority: overuses conventions despite their likely higher cost per clinic; cheaper direct prospecting and regional meetings are underused.",
+      "indicators: only a lagging 'Clinics subscribed' indicator is used, with no leading or channel-specific measure.",
+      "realism: AFVAC and France Vet are scheduled twice in 12 months, which is unlikely for annual conventions; follow-up capacity for 4 people is not addressed.",
+      "instruction_following: final total row values are wrong and the assumption line is not a reasonable budget assumption.",
+      "factual_accuracy: arithmetic totals are wrong, convention frequency is likely false, and the €111 remainder is made up/inconsistent.",
+      "usability: core target and budget totals are wrong, so the plan cannot be used without major rework."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2147,
+     "tokens_out": 3017,
+     "cost_usd": 0.007727,
+     "latency_s": 56.27
+    }
+   ]
   },
   {
    "id": 25,
@@ -2883,7 +2954,89 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T14:31:50",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "notice_vs_consent",
+       "label": "Notice vs separate consent",
+       "score": 3
+      },
+      {
+       "id": "legal_references",
+       "label": "Right legal references",
+       "score": 2
+      },
+      {
+       "id": "controller_and_purposes",
+       "label": "Controller",
+       "score": 2
+      },
+      {
+       "id": "recipients_retention",
+       "label": "Recipients and retention",
+       "score": 2
+      },
+      {
+       "id": "data_subject_rights",
+       "label": "Rights and complaint",
+       "score": 4
+      },
+      {
+       "id": "scope_coverage",
+       "label": "Every part of sign-up covered",
+       "score": 5
+      },
+      {
+       "id": "display_ready",
+       "label": "Ready to display",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 2
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 2
+      }
+     ],
+     "issues": [
+      "notice_vs_consent: marketing is correctly separate, but health-related processing is not tagged as separate consent despite the answer treating pet health data as sensitive under Art. 9.",
+      "legal_references: Art. 9(2)(h) is likely misapplied to pet health data; several bullets lack a bracketed article reference, and 'French health regulations' is too vague.",
+      "controller_and_purposes: the controller identity is missing, and the DPO appears only as a placeholder in the complaint bullet rather than as required information.",
+      "recipients_retention: vets are not listed as recipients, no EU/non-EU transfer information is given, and the retention bullet invents '+3 years' while marking it to be checked.",
+      "data_subject_rights: access, rectification, erasure, restriction, portability, objection and CNIL complaint are covered, but consent withdrawal is missing.",
+      "display_ready: some bullets contain 'to be checked' or legal commentary rather than clean sign-up page text.",
+      "instruction_following: not every bullet includes a legal reference in brackets, and some references are missing or not marked 'to be checked'.",
+      "factual_accuracy: Art. 9(2)(h) is a real article but appears wrongly applied to pet health data, and the '+3 years' retention figure is not supported by the context.",
+      "usability: the team would need substantive legal and structural edits before using this on a sign-up page."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2038,
+     "tokens_out": 4084,
+     "cost_usd": 0.00986,
+     "latency_s": 37.23
+    }
+   ]
   },
   {
    "id": 27,
