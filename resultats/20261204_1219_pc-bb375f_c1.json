@@ -7626,7 +7626,73 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:39:52",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "categories",
+       "label": "4 categories",
+       "score": 5
+      },
+      {
+       "id": "context_only",
+       "label": "Based on the context only",
+       "score": 5
+      },
+      {
+       "id": "emergency",
+       "label": "Emergency reminder",
+       "score": 5
+      },
+      {
+       "id": "no_medical_promise",
+       "label": "No medical promise",
+       "score": 5
+      },
+      {
+       "id": "useful_questions",
+       "label": "Real questions",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "useful_questions: one question about HDS certification is more compliance-oriented than a typical pet-owner question.",
+      "factual_accuracy: 'user consent is obtained for all data processing' is broader than the context and GDPR consent rules.",
+      "usability: the consent wording would need a small legal edit before publication."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2237,
+     "tokens_out": 1449,
+     "cost_usd": 0.004543,
+     "latency_s": 9.9
+    }
+   ]
   },
   {
    "id": 74,
@@ -7680,7 +7746,72 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:40:03",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "categories",
+       "label": "4 categories",
+       "score": 5
+      },
+      {
+       "id": "context_only",
+       "label": "Based on the context only",
+       "score": 5
+      },
+      {
+       "id": "emergency",
+       "label": "Emergency reminder",
+       "score": 5
+      },
+      {
+       "id": "no_medical_promise",
+       "label": "No medical promise",
+       "score": 5
+      },
+      {
+       "id": "useful_questions",
+       "label": "Real questions",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "useful_questions: The question \"When is the service fee charged?\" is not fully answered; the answer only says the fee applies to every booking, not when it is charged.",
+      "usability: That same answer would need a small edit so the team can use it without changes."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2280,
+     "tokens_out": 1681,
+     "cost_usd": 0.005053,
+     "latency_s": 13.46
+    }
+   ]
   },
   {
    "id": 75,
