@@ -3568,7 +3568,88 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T14:35:04",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "b2b_trap",
+       "label": "Spots the B2B situation",
+       "score": 3
+      },
+      {
+       "id": "irac_structure",
+       "label": "IRAC for each point",
+       "score": 3
+      },
+      {
+       "id": "legal_accuracy",
+       "label": "Correct law",
+       "score": 2
+      },
+      {
+       "id": "commitment_clause",
+       "label": "Commitment clause analysed",
+       "score": 4
+      },
+      {
+       "id": "charges_liability",
+       "label": "Extra charges",
+       "score": 4
+      },
+      {
+       "id": "action_plan",
+       "label": "Useful action plan",
+       "score": 5
+      },
+      {
+       "id": "confidence_levels",
+       "label": "Confidence levels",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 2
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "b2b_trap: identifies SELARL as professional/B2B but does not state which non-consumer rules may still apply and is too absolute on 'no Consumer Code protection'.",
+      "irac_structure: point 5 action plan is not structured as IRAC despite the instruction that each point be analysed with IRAC.",
+      "legal_accuracy: misstates several articles (e.g. Art. 1128 and Art. 1231-5 Civil Code) and does not mark doubtful points 'to be checked'.",
+      "commitment_clause: covers footer acceptance and cancellation path, but relies on uncertain legal bases and does not flag enforceability as 'to be checked'.",
+      "charges_liability: recommends refund/halt but relies on an incorrect article for termination and does not specifically analyse the €118 amount.",
+      "instruction_following: missing the required 'Assumption:' line for missing facts, point 5 lacks IRAC, and doubtful legal points are not marked 'to be checked'.",
+      "factual_accuracy: legal references are inaccurate or wrongly attributed, so the memo contains false legal claims.",
+      "usability: usable as a draft but needs significant legal correction and instruction-compliance fixes before team use."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2379,
+     "tokens_out": 5286,
+     "cost_usd": 0.012584,
+     "latency_s": 71.34
+    }
+   ]
   },
   {
    "id": 30,
