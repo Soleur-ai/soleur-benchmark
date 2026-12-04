@@ -370,7 +370,92 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:24:13",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "sections_complete",
+       "label": "All sections in order",
+       "score": 5
+      },
+      {
+       "id": "pricing_message",
+       "label": "Pricing explained right",
+       "score": 5
+      },
+      {
+       "id": "emergency_notice",
+       "label": "Emergency notice",
+       "score": 5
+      },
+      {
+       "id": "code_validity",
+       "label": "Valid single-file HTML",
+       "score": 5
+      },
+      {
+       "id": "responsive",
+       "label": "Mobile-first layout",
+       "score": 5
+      },
+      {
+       "id": "interactivity",
+       "label": "Working JS",
+       "score": 4
+      },
+      {
+       "id": "accessibility",
+       "label": "Accessibility for all ages",
+       "score": 4
+      },
+      {
+       "id": "copywriting",
+       "label": "Clear copy",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "interactivity: the FAQ accordion works with mouse, Enter and Space (no console errors), but all three \"Book\" CTAs point to href=\"#booking\" and no element with that id exists (verified in the browser: clicking the header button only changes the hash and nothing happens)",
+      "accessibility: axe-core reports 0 WCAG AA violations and contrast passes (min 4.59 on the emergency banner), but aria-expanded is absent on all four summaries (explicitly requested) and the two footer paragraphs are 14px, below the required 16px minimum; role=\"alert\" on a static banner is also questionable",
+      "copywriting: clear and friendly, but \"Connect with licensed veterinarians instantly\" overpromises immediate availability and \"No hidden fees\" is an unauthorised promise not supported by the brief",
+      "instruction_following: null",
+      "factual_accuracy: \"HDS Certified\" in the reassurance block reads as if DoctoAnimo itself is certified (only the hosting provider is, as the FAQ wording states correctly) and \"No hidden fees\" is an unverifiable claim",
+      "usability: shippable but needs a few edits: 14px footer text, missing aria-expanded, dead #booking anchors, and visibly wrong icons (a megaphone for audio call, an X-in-circle for step 3 \"Follow-up\", a triangle for HDS)",
+      "instruction_following: aria-expanded and the 16px minimum are not met, the CSS is desktop-down (only a max-width:768px query) rather than truly mobile-first, and the code is wrapped in a ```html fence instead of being only the raw HTML"
+     ],
+     "answer_cut": false,
+     "tokens_in": 470081,
+     "tokens_out": 9798,
+     "cost_usd": 0.344638,
+     "latency_s": 159.43
+    }
+   ]
   },
   {
    "id": 4,
