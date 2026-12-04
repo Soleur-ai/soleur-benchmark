@@ -7,6 +7,7 @@ import { DSHORT, loadCompare, renderFailures, renderHardware, renderHarnessView,
 import { loadCompareResponses, loadDetail, loadDuel } from "./compare-runs.js";
 import { loadCriteria, loadVerdicts } from "./criteria.js";
 import { answer, filesView } from "../render.js";
+import { JUDGE_VERDICT, judgmentView } from "./campaigns.js";
 
 // ---------- Compare: Answers tab (one instruction, answers side by side) ----------
 // ---------- Comparer (vue simple) ----------
@@ -212,14 +213,20 @@ function renderSimple() {
           m.cloud || (r.cost_usd || 0) > 0
             ? `$${(r.cost_usd || 0).toLocaleString("en-US", { maximumFractionDigits: 4 })}`
             : T("Free");
-        const checks = (r.checks || []).filter(c => c.ok != null);
+        const checks = (r.checks || []).filter(c => c.ok != null),
+          grades = r.judgments || [];
+        // AI judge: verdict and mean score of the latest grade in the header, every grade (one per judge) below.
+        const judge = r.judge
+          ? `<span class="pill ${JUDGE_VERDICT[r.judge.verdict] || ""}" title="${esc(T`AI judge verdict (${r.judge.label})`)}">` +
+            `${T`judge: ${esc(T(r.judge.verdict))}`}${r.judge.score != null ? ` · ${esc(String(r.judge.score))}/5` : ""}</span>`
+          : `<span class="pill" title="${T("No AI judge grade for this answer")}">${T("Not judged")}</span>`;
         return (
           `<article class="ac">` +
           `<header class="ac-head"><div class="ac-title"><b>${esc(scModel(r.model))}</b>` +
           `<span>` +
           `${esc([maker, r.harness === "direct" ? T("no harness") : scHarn(r.harness), scMach(r.machine || r.pc)].filter(Boolean).join(" · "))}` +
           `</span></div>` +
-          `<div class="ac-meta">${verdict}<span class="chip-m" title="${T("Total time to get the answer")}">` +
+          `<div class="ac-meta">${verdict}${judge}<span class="chip-m" title="${T("Total time to get the answer")}">` +
           `${esc(scDur(r.latency_s))}</span>` +
           `${r.tokens_out != null ? `<span class="chip-m" title="${T("Tokens of the answer")}">${esc(r.tokens_out.toLocaleString("en-US"))} tokens</span>` : ""}` +
           `<span class="chip-m" title="${T("Estimated cost of this run")}">${esc(cost)}</span></div>` +
@@ -234,6 +241,9 @@ function renderSimple() {
             ? `<footer class="ac-foot"><p>${T("Automatic checks")}</p><ul>` +
               `${checks.map(c => `<li class="${c.ok ? "ok" : "ko"}">${c.ok ? "✔" : "✘"} ${esc(cname(c.name))}${c.detail ? ` · ${esc(c.detail)}` : ""}</li>`).join("")}` +
               `</ul></footer>`
+            : "") +
+          (grades.length
+            ? `<footer class="ac-foot ac-judge"><p>${T("AI judge")}</p>${grades.map(judgmentView).join("")}</footer>`
             : "") +
           `</article>`
         );

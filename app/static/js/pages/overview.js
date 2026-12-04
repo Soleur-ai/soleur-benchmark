@@ -162,8 +162,11 @@ function renderOverviewLive(local) {
       `</div>`;
     return;
   }
+  // With an AI judge, the campaign ends when the judge has graded the answers: count its grades as steps too.
   const done = (run.counts.success || 0) + (run.counts.error || 0),
-    pct = run.total ? Math.round((100 * done) / run.total) : 0;
+    j = run.judge && run.judge.total ? run.judge : null,
+    steps = run.total + (j ? j.total : 0),
+    pct = steps ? Math.round((100 * (done + (j ? j.done : 0))) / steps) : 0;
   el.innerHTML =
     `<div class="panel-head"><div><h2><i class="dot live"></i> ${T("Running now")}</h2>` +
     `<p class="panel-sub">${T`Campaign #${esc(run.id)}`}${run.name ? " · " + esc(run.name) : ""}</p>` +
@@ -176,7 +179,11 @@ function renderOverviewLive(local) {
     <div class="progress running" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">` +
     `<i style="width:${pct}%"></i></div>
     <p class="panel-sub">` +
-    `${run.counts.error ? `<span class="s-error">${T`${esc(run.counts.error)} error${run.counts.error > 1 ? "s" : ""}`}</span> · ` : ""}${T`${esc(run.counts.success || 0)} done`}</p>`;
+    `${run.counts.error ? `<span class="s-error">${T`${esc(run.counts.error)} error${run.counts.error > 1 ? "s" : ""}`}</span> · ` : ""}${T`${esc(run.counts.success || 0)} done`}` +
+    (j
+      ? ` · ${j.phase === "grading" ? T`AI judge grading: ${esc(j.done)}/${esc(j.total)}` : T`then AI judge: ${esc(j.total)} answer(s) to grade`}`
+      : "") +
+    `</p>`;
 }
 
 function renderOverviewBoard(sum) {

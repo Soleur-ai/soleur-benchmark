@@ -171,3 +171,10 @@ button.lnk:focus-visible{outline:2px solid var(--text-2)}
 .compare .cm-between{justify-content:space-between;margin-bottom:8px}
 .compare .cm-top{margin:8px 0 0}
 .compare .cm-list{margin:0;padding-left:18px}
+/* AI judge grades under an answer (judgmentView of campaigns.js): title line and criteria table, small and readable */
+.compare .ac-judge .ptitle{margin:8px 0 6px;font-size:12.5px;font-weight:510;letter-spacing:normal;text-transform:none;color:var(--text)}
+.compare .ac-judge .ptitle .mut{font-size:11.5px}
+.compare .ac-judge .tw{max-height:none}
+.compare .ac-judge table{font-size:12px}
+.compare .ac-judge td{white-space:normal;vertical-align:top;font-family:var(--font)}
+.compare .ac-judge ul{margin-top:6px;color:var(--text-2)}

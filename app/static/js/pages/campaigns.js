@@ -24,8 +24,8 @@ export async function loadCampaigns(list) {
           `${esc(c.name)}${staleBadge(c.stale_runs)}</td><td>` +
           `${esc(c.created_at.slice(0, 16).replace("T", " "))}</td>
    <td class="ws-nowrap">` +
-          `${pill(c.status)}${c.status === "running" ? stopBtn(c.id) : T` <button class="del" data-delc="${c.id}" data-name="${esc(c.name)}">Supprimer</button>`}` +
-          `</td><td>${bar(c.counts, c.total)}</td>
+          `${campaignPill(c)}${c.status === "running" ? stopBtn(c.id) : T` <button class="del" data-delc="${c.id}" data-name="${esc(c.name)}">Supprimer</button>`}` +
+          `</td><td>${bar(c.counts, c.total, c.judge)}</td>
    <td class="n">` +
           `${(c.counts.success || 0) + (c.counts.error || 0)}/${c.total}</td><td class="n">` +
           `${c.counts.error || 0}</td><td class="n">` +
@@ -129,7 +129,7 @@ export async function openDetail(id, quiet) {
     } catch {}
   }
   $("#dbar").innerHTML =
-    bar(c.counts, c.total) +
+    bar(c.counts, c.total, c.judge) +
     `<p class="mut">${Object.entries(c.counts)
       .map(([k, v]) => (ST[k] || k) + " : " + v)
       .join(" · ")}</p>` +
@@ -219,9 +219,14 @@ export async function tick() {
     const c = run[0],
       done = (c.counts.success || 0) + (c.counts.error || 0);
     busy.classList.remove("hide");
+    const jg = judgePhase(c);
     busy.querySelector("span").textContent =
-      T`Campagne #${c.id} en cours : ${done}/${c.total}` + (run.length > 1 ? ` (+${run.length - 1})` : "");
-    document.title = T`[${done}/${c.total}] Soleur Bench`;
+      (jg
+        ? T`Campaign #${c.id}: AI judge ${c.judge.done}/${c.judge.total}`
+        : T`Campagne #${c.id} en cours : ${done}/${c.total}`) + (run.length > 1 ? ` (+${run.length - 1})` : "");
+    document.title = jg
+      ? T`[judge ${c.judge.done}/${c.judge.total}] Soleur Bench`
+      : T`[${done}/${c.total}] Soleur Bench`;
   } else {
     busy.classList.add("hide");
     document.title = (navLabel(state.curTab) ? navLabel(state.curTab) + " · " : "") + "Soleur Bench";
@@ -273,10 +278,23 @@ export function renderLive() {
     c = live.camp,
     add = (Date.now() - live.at) / 1000;
   const done = (c.counts.success || 0) + (c.counts.error || 0);
+  const j = d.judging,
+    jLeft = j && j.phase !== "done";
+  // Time left = runs (d.eta_s, 0 once they are all over) + AI judge (j.eta_s, null when never timed on this PC).
+  const runsLeft = d.running.length || d.pending ? d.eta_s : 0;
   const eta =
-    d.eta_s == null ? T("estimation après le 1er essai terminé") : T`reste environ ${dur(Math.max(0, d.eta_s - add))}`;
+    runsLeft == null
+      ? T("estimation après le 1er essai terminé")
+      : !jLeft
+        ? T`reste environ ${dur(Math.max(0, runsLeft - add))}`
+        : j.eta_s != null
+          ? T`about ${dur(Math.max(0, runsLeft + j.eta_s - add))} left, AI judge included`
+          : runsLeft
+            ? T`about ${dur(Math.max(0, runsLeft - add))} left for the runs, then the AI judge (never timed on this PC)`
+            : T("time left unknown: this AI judge has never graded on this PC");
   el.innerHTML =
     T`<div class="live"><div class="head"><span><b>${done}/${c.total}</b> essais terminés</span><span>${d.running.length} en cours · ${d.pending} en attente</span>` +
+    (j ? `<span>${T`AI judge: <b>${j.done}/${j.total}</b> graded`}</span>` : "") +
     `<span>${eta}</span>` +
     `${d.mean_run_s != null ? T`<span class="mut">durée moyenne d'un essai : ${dur(d.mean_run_s)}</span>` : ""}` +
     `</div>` +
@@ -307,20 +325,27 @@ export function renderLive() {
             );
           })
           .join("")
-      : d.judging
+      : j && j.phase === "grading"
         ? ""
         : T('<div class="lrun"><span class="sub">Aucun essai en cours à cet instant.</span></div>')) +
-    (d.judging
-      ? `<div class="lrun"><span class="who">${T`AI judge · ${esc(d.judging.label)}`}</span>` +
+    (j && j.phase === "waiting"
+      ? `<div class="lrun"><span class="who">${T`AI judge · ${esc(j.label)}`}</span>` +
+        `<span class="what">${T`Waits for the end of the runs, then grades about ${j.total} answer(s).`}</span>` +
+        `<span class="sub">` +
+        (j.mean_s ? T`About ${dur(j.mean_s)} per answer on this PC.` : T("No grading time measured yet on this PC.")) +
+        `</span></div>`
+      : "") +
+    (j && j.phase === "grading"
+      ? `<div class="lrun"><span class="who">${T`AI judge · ${esc(j.label)}`}</span>` +
         `<span class="what">` +
-        (d.judging.total == null
+        (j.total == null || (!j.total && !j.done)
           ? T("Starting…")
-          : T`Grading the answers: ${d.judging.done}/${d.judging.total}` +
-            (d.judging.current ? T` (answer #${d.judging.current})` : "")) +
+          : T`Grading the answers: ${j.done}/${j.total}` + (j.current ? T` (answer #${j.current})` : "")) +
         `</span>` +
-        (d.judging.errors
+        (j.eta_s != null ? `<span class="sub">${T`about ${dur(Math.max(0, j.eta_s - add))} left for the judge`}</span>` : "") +
+        (j.errors
           ? `<span class="sub s-error">` +
-            T`${d.judging.errors} answer(s) could not be graded: open them to see why and judge again.` +
+            T`${j.errors} answer(s) could not be graded: open them to see why and judge again.` +
             `</span>`
           : "") +
         "</div>"
@@ -532,8 +557,9 @@ export function judgmentView(g) {
     (other.length ? `<ul>${other.map(o => `<li>${esc(o)}</li>`).join("")}</ul>` : "")
   );
 }
-// Stacked progress bar of a campaign: done / error / running / pending / cancelled.
-function bar(c, total) {
+// Stacked progress bar of a campaign: done / error / running / pending / cancelled, then the AI judge
+// (graded / to grade) when the campaign has one: the bar is only full once the judge has finished too.
+export function bar(c, total, j) {
   const col = {
     success: "var(--success)",
     error: "var(--danger)",
@@ -541,12 +567,28 @@ function bar(c, total) {
     pending: "var(--text-3)",
     cancelled: "var(--border-strong)",
   };
+  const jt = j && j.total ? j.total : 0,
+    all = total + jt || 1;
+  const segs = ["success", "error", "running", "pending", "cancelled"].map(s => [c[s], col[s], `${ST[s]} : ${c[s]}`]);
+  if (jt)
+    segs.push(
+      [j.done, "var(--accent)", T`AI judge: ${j.done} graded`],
+      [jt - j.done, "var(--accent-soft)", T`AI judge: ${jt - j.done} to grade`]
+    );
   return (
     `<div class="bar">` +
-    `${["success", "error", "running", "pending", "cancelled"].map(s => (c[s] ? `<i style="width:${(100 * c[s]) / total}%;background:${col[s]}" title="${ST[s]} : ${c[s]}"></i>` : "")).join("")}` +
+    segs
+      .filter(([n]) => n > 0)
+      .map(([n, color, tip]) => `<i style="width:${(100 * n) / all}%;background:${color}" title="${esc(tip)}"></i>`)
+      .join("") +
     `</div>`
   );
 }
+// The campaign's runs are finished and its AI judge is grading the answers.
+export const judgePhase = c => c.status === "running" && c.judge && c.judge.phase === "grading";
+// Status pill of a campaign: "AI judge" while the judge grades (the runs are over but the campaign is not).
+export const campaignPill = c =>
+  judgePhase(c) ? `<span class="pill s-running">${T("AI judge grading")}</span>` : pill(c.status);
 
 // Runs once, from main.js, when every module is loaded: event bindings of this file.
 export function initCampaigns() {

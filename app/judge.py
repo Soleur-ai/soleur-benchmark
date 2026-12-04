@@ -406,15 +406,33 @@ async def judge_campaign(db: DB, s: Settings, collector: UsageCollector, cid: in
     runs = db.query("SELECT id, prompt_id FROM runs WHERE campaign_id=? AND status='success' AND id NOT IN "
                     "(SELECT run_id FROM judgments WHERE judge=? AND error IS NULL) ORDER BY id", (cid, judge_id))
     runs = [r for r in runs if r["prompt_id"] in spec]
-    progress.update(total=len(runs), done=0, errors=0, current=None)
+    # modes: api or harness for each answer, in order, to estimate the time left (Campaigns tab).
+    progress.update(total=len(runs), done=0, errors=0, current=None, current_since=None,
+                    modes=["harness" if uses_harness(spec[r["prompt_id"]]) else "api" for r in runs])
     for r in runs:
-        progress["current"] = r["id"]
+        progress["current"], progress["current_since"] = r["id"], time.time()
         try:
             await judge_run(db, s, collector, r["id"], judge_id)
         except JudgeError:
             progress["errors"] += 1  # stored with the answer, can be judged again from its window
         progress["done"] += 1
-    progress["current"] = None
+    progress["current"] = progress["current_since"] = None
+
+
+def judge_durations(db: DB) -> dict[str, dict[str, float]]:
+    """Mean time to grade one answer, per judge and mode (api | harness), from the grades kept on this PC.
+    Used to estimate how long the AI judge phase of a campaign takes."""
+    rows = db.query("SELECT judge, mode, AVG(latency_s) AS s, COUNT(*) AS n FROM judgments "
+                    "WHERE error IS NULL AND latency_s IS NOT NULL GROUP BY judge, mode")
+    out: dict[str, dict[str, float]] = {}
+    for r in rows:
+        out.setdefault(r["judge"], {})[r["mode"]] = round(r["s"], 1)
+    return out
+
+
+def expected_grade_s(means: dict[str, float], mode: str) -> float | None:
+    """Expected time for one grade: same mode, else the other mode (better than nothing), else unknown."""
+    return means.get(mode) or next(iter(means.values()), None)
 
 
 # ---------- Sharing with the team ----------
@@ -428,6 +446,21 @@ def shared_judgments(db: DB, s: Settings, rid: int) -> list[dict]:
     rows = db.query("SELECT * FROM judgments WHERE run_id=? AND error IS NULL ORDER BY created_at DESC", (rid,))
     return [{k: v for k, v in _out(r, lab.get(r["judge"], r["judge"]), None).items() if k not in ("current", "error")}
             for r in rows]
+
+
+def good_judgments(db: DB, s: Settings) -> dict[int, list[dict]]:
+    """The good grades of every answer of this PC, newest first, by run id (one query: Compare reads them all)."""
+    lab, version = {j["id"]: j.get("label", j["id"]) for j in load_judges(s)["judges"]}, criteria_version(s)
+    out: dict[int, list[dict]] = {}
+    for r in db.query("SELECT * FROM judgments WHERE error IS NULL ORDER BY created_at DESC"):
+        out.setdefault(r["run_id"], []).append(_out(r, lab.get(r["judge"], r["judge"]), version))
+    return out
+
+
+def grade_score(g: dict) -> float | None:
+    """Mean of the criterion scores (1-5) of one grade, None when the judge gave none."""
+    xs = [x["score"] for x in g.get("scores") or [] if isinstance(x.get("score"), (int, float))]
+    return round(sum(xs) / len(xs), 2) if xs else None
 
 
 def _num(v):
@@ -473,7 +506,9 @@ def make_router(db: DB, s: Settings, collector: UsageCollector, on_judged=None) 
         return {"default": cfg["default"],
                 "judges": [{"id": j["id"], "label": j.get("label", j["id"]), "unavailable": judge_ready(j)}
                            for j in cfg["judges"]],
-                "prompts": {pid: ("harness" if uses_harness(p) else "api") for pid, p in ev.items()}}
+                "prompts": {pid: ("harness" if uses_harness(p) else "api") for pid, p in ev.items()},
+                # mean seconds per grade, {judge: {api|harness: s}}: New campaign adds it to the estimated duration
+                "durations": judge_durations(db)}
 
     @router.get("/api/runs/{rid}/judgments")
     def judgments(rid: int):

@@ -269,11 +269,29 @@ export function plan() {
   $("#plan-formula").textContent =
     `${pl(ms.length, T("model"), T("models"))} × ${pl(hs.length, T("harness"), T("harnesses"))} × ` +
     `${pl(ps.length, T("prompt"), T("prompts"))} × ${r}`;
+  // AI judge: grades the answers one by one after the runs, so its time adds up.
+  const jid = $("#judge") ? $("#judge").value : "",
+    jmeans = (judgeCfg && jid && judgeCfg.durations[jid]) || {};
+  let jtot = 0,
+    jn = 0;
+  if (jid && judgeCfg)
+    for (const p of ps) {
+      const mode = judgeCfg.prompts[p];
+      if (!mode) continue; // prompt without judge criteria: not graded
+      jn += ms.length * hs.length * r;
+      jtot += ms.length * hs.length * r * (jmeans[mode] || Object.values(jmeans)[0] || 0);
+    }
+  const jknown = !jn || Object.keys(jmeans).length > 0;
   $("#plan-eta").textContent = !n
     ? T("Pick at least one model, one harness and one prompt.")
-    : unk === n
-      ? T("Duration unknown: no past run on this PC for these choices.")
-      : T`About ${fmtDuration(tot)} on this PC` + (unk ? T`, plus ${pl(unk, T("run"), T("runs"))} never timed` : "");
+    : (unk === n
+        ? T("Duration unknown: no past run on this PC for these choices.")
+        : T`About ${fmtDuration(tot + jtot)} on this PC` + (unk ? T`, plus ${pl(unk, T("run"), T("runs"))} never timed` : "")) +
+      (jn
+        ? jknown
+          ? T` (AI judge included: ${fmtDuration(jtot)} for ${jn} answer(s))`
+          : T` + AI judge time (${jn} answer(s), never timed on this PC)`
+        : "");
 }
 
 // ---------- GitHub notice (results not shared) ----------
@@ -444,10 +462,12 @@ async function launch() {
 }
 
 // AI judge of the form (config/judge.yaml): the choice is remembered on this PC.
+// /api/judge: judges, mode of each judged prompt, mean grading time (for the estimated duration).
+let judgeCfg = null;
 export async function loadJudgeChoice() {
   let cfg;
   try {
-    cfg = await api("/api/judge");
+    cfg = judgeCfg = await api("/api/judge");
   } catch {
     return;
   }
@@ -471,7 +491,9 @@ export async function loadJudgeChoice() {
     try {
       localStorage.setItem("campaign-judge", e.target.value);
     } catch {}
+    plan();
   };
+  if (state.cat && state.cat.prompts) plan(); // else initNewRun() draws the summary once the catalog is loaded
 }
 
 // Called once by init() (main.js) when the catalog is loaded.

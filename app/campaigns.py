@@ -7,9 +7,10 @@ import time
 from datetime import datetime, UTC
 
 from .checks import run_checks, verdict
-from .config import Settings, is_installed, load_harnesses, load_models, load_prompts, ollama_entry
+from .config import Settings, is_installed, load_evaluation, load_harnesses, load_models, load_prompts, ollama_entry
 from .db import DB
-from .judge import campaign_problem, judge_campaign, load_judges
+from .judge import (campaign_problem, expected_grade_s, judge_campaign, judge_durations, load_judges,
+                    uses_harness)
 from .resources import Sampler
 from .runner import UsageCollector, cost_usd, Unavailable, run_cli, run_direct, run_ollama
 
@@ -380,9 +381,56 @@ class CampaignManager:
                 known = False
             else:
                 eta += e
+        # eta_s = the runs only; the AI judge grades after them, one answer at a time: its own time left is in
+        # judging.eta_s and the page adds both up.
         return {"running": out, "pending": pending, "eta_s": round(eta / max(1, self.s.max_parallel)) if known else None,
                 "mean_run_s": round(camp_mean) if camp_mean is not None else None,
-                "judging": self.judging.get(cid)}
+                "judging": self.judge_status(cid)}
+
+    # ---------- AI judge phase ----------
+    def judge_status(self, cid: int, config: dict | None = None, ctx: dict | None = None) -> dict | None:
+        """Where the AI judge of a campaign stands (None = no judge): phase waiting (runs not finished),
+        grading or done; answers graded / to grade; estimated seconds left (None = unknown).
+        ctx: judge config, evaluation prompts and mean grade times, computed once for a list of campaigns."""
+        if config is None:
+            row = self.db.one("SELECT config_json FROM campaigns WHERE id=?", (cid,))
+            config = json.loads(row["config_json"]) if row else {}
+        jid = config.get("judge")
+        if not jid:
+            return None
+        ctx = ctx or self.judge_context()
+        spec, means = ctx["spec"], ctx["means"].get(jid, {})
+        out = {"judge": jid, "label": ctx["labels"].get(jid, jid), "errors": 0, "current": None, "eta_s": None,
+               "mean_s": round(sum(means.values()) / len(means), 1) if means else None}
+        prog = self.judging.get(cid)
+        if prog and prog.get("total") is not None:
+            left = prog["modes"][prog["done"]:]
+            out.update(phase="grading", done=prog["done"], total=prog["total"], errors=prog["errors"],
+                       current=prog["current"])
+        elif cid in self.tasks:
+            # Runs still going: the judge will grade every answer of a judged prompt not graded yet (estimate).
+            rows = self.db.query("SELECT prompt_id FROM runs WHERE campaign_id=? AND status IN ('pending','running','success')"
+                                 " AND id NOT IN (SELECT run_id FROM judgments WHERE judge=? AND error IS NULL)", (cid, jid))
+            left = ["harness" if uses_harness(spec[r["prompt_id"]]) else "api" for r in rows if r["prompt_id"] in spec]
+            out.update(phase="waiting" if prog is None else "grading", done=0, total=len(left))
+        else:
+            rows = self.db.query("SELECT r.prompt_id, j.verdict FROM runs r LEFT JOIN judgments j ON j.run_id = r.id AND j.judge=?"
+                                 " WHERE r.campaign_id=? AND r.status='success'", (jid, cid))
+            rows = [r for r in rows if r["prompt_id"] in spec]
+            out.update(phase="done", done=sum(1 for r in rows if r["verdict"]), total=len(rows),
+                       errors=sum(1 for r in rows if r["verdict"] == "error"))
+            return out
+        times = [expected_grade_s(means, m) for m in left]
+        if all(t is not None for t in times):
+            eta = sum(times)
+            if prog and prog.get("current_since") and times:
+                eta -= min(times[0], time.time() - prog["current_since"])  # answer being graded right now
+            out["eta_s"] = round(max(0.0, eta))
+        return out
+
+    def judge_context(self) -> dict:
+        return {"spec": load_evaluation(self.s)["prompts"], "means": judge_durations(self.db),
+                "labels": {j["id"]: j.get("label", j["id"]) for j in load_judges(self.s)["judges"]}}
 
     # ---------- reprise au démarrage ----------
     def recover(self) -> None:
