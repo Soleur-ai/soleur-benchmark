@@ -1,0 +1,320 @@
+{
+ "format": 1,
+ "pc": "pc-a68d68",
+ "author": "Thomas Le Bourdon",
+ "app_commit": "f3fec3d",
+ "machine": {
+  "cpu": "13th Gen Intel(R) Core(TM) i5-1335U",
+  "cores": 12,
+  "ram_gb": 15.3,
+  "gpu": "Intel Corporation Raptor Lake-P [UHD Graphics] (rev 04)",
+  "vram_mb": null,
+  "os": "Linux 7.2.8-2-liquorix-amd64",
+  "ollama": "0.40.7"
+ },
+ "campaign": {
+  "id": 4,
+  "name": "rapid test for glm (landing)",
+  "created_at": "2026-12-04T12:49:34+00:00",
+  "finished_at": "2026-12-04T12:50:10+00:00",
+  "status": "done",
+  "prompts_version": "c509da1bf681",
+  "config": {
+   "models": [
+    "gpt-oss-120b"
+   ],
+   "harnesses": [
+    "direct"
+   ],
+   "prompts": [
+    "eng-landing",
+    "mkt-email-subjects",
+    "support-ticket"
+   ],
+   "repetitions": 1,
+   "temperature": 0.7,
+   "timeout": 300.0,
+   "harness_timeout": 1200.0,
+   "retries": 1,
+   "num_ctx": null,
+   "num_thread": null,
+   "judge": "glm-5.3"
+  }
+ },
+ "runs": [
+  {
+   "id": 55,
+   "model": "gpt-oss-120b",
+   "harness": "direct",
+   "prompt_id": "eng-landing",
+   "domain": "engineering",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-04T12:49:34+00:00",
+   "ended_at": "2026-12-04T12:49:51+00:00",
+   "latency_s": 16.226998324000306,
+   "ttft_s": 2.2572194310005216,
+   "tokens_in": 1114,
+   "tokens_out": 2461,
+   "tokens_estimated": 0,
+   "cost_usd": 0.00188747,
+   "response": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n<meta charset=\"UTF-8\">\n<title>DoctoAnimo – Veterinary Teleconsultations for Pets</title>\n<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n<style>\n/* Reset */\n*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}\nhtml{font-size:100%;scroll-behavior:smooth;}\nbody{\n    font-family:Arial,Helvetica,sans-serif;\n    line-height:1.5;\n    color:#111;\n    background:#f5f5f5;\n    min-height:100vh;\n    display:flex;\n    flex-direction:column;\n}\na{color:inherit;text-decoration:none;}\nbutton{\n    cursor:pointer;\n    border:none;\n    background:none;\n    font:inherit;\n}\nh1,h2,h3,h4{font-weight:600;}\n\n/* Colors */\n:root{\n    --primary:#1F3F6E;\n    --secondary:#4A86C5;\n    --light:#ffffff;\n    --dark:#000000;\n}\n\n/* Layout */\nheader,footer{background:var(--primary);color:var(--light);}\nheader{display:flex;justify-content:space-between;align-items:center;padding:1rem;}\nheader .logo{font-size:1.25rem;font-weight:700;}\nheader .book-btn{\n    background:var(--secondary);\n    color:var(--light);\n    padding:0.5rem 1rem;\n    border-radius:4px;\n    font-size:1rem;\n}\n.hero{\n    background:var(--secondary);\n    color:var(--light);\n    text-align:center;\n    padding:2rem 1rem;\n}\n.hero h1{font-size:1.75rem;margin-bottom:0.5rem;}\n.hero p{font-size:1rem;margin-bottom:1rem;}\n.hero .cta{\n    background:var(--light);\n    color:var(--primary);\n    padding:0.75rem 1.5rem;\n    border-radius:4px;\n    font-size:1rem;\n}\n.section{\n    padding:2rem 1rem;\n    max-width:800px;\n    margin:auto;\n}\n.section h2{\n    font-size:1.5rem;\n    margin-bottom:1rem;\n    text-align:center;\n}\n.steps,.modes,.reassurance,.pricing,.faq{\n    display:flex;\n    flex-direction:column;\n    gap:1.5rem;\n}\n.step,.mode,.reassure,.price-plan,.faq-item{\n    background:#fff;\n    padding:1rem;\n    border-radius:6px;\n    box-shadow:0 2px 4px rgba(0,0,0,0.1);\n}\n.step h3,.mode h3,.reassure h3,.price-plan h3,.faq-item button{\n    font-size:1.25rem;\n    margin-bottom:0.5rem;\n}\n.step p,.mode p,.reassure p,.price-plan p{font-size:1rem;}\n.price-plan{\n    text-align:center;\n}\n.price-plan .amount{\n    font-size:2rem;\n    font-weight:700;\n    margin:0.5rem 0;\n}\n.price-plan .note{font-size:0.875rem;color:#555;}\n.faq-item button{\n    width:100%;\n    text-align:left;\n    background:var(--secondary);\n    color:var(--light);\n    padding:0.75rem;\n    border-radius:4px;\n    font-size:1rem;\n}\n.faq-item button:focus{outline:3px solid var(--primary);}\n.faq-item .answer{\n    display:none;\n    padding:0.75rem;\n    background:#f0f0f0;\n}\nfooter{\n    text-align:center;\n    padding:1rem;\n    font-size:0.875rem;\n}\n\n/* Responsive */\n@media(min-width:600px){\n    .steps,.modes,.reassurance,.pricing,.faq{\n        flex-direction:row;\n        flex-wrap:wrap;\n        justify-content:space-between;\n    }\n    .step,.mode,.reassure,.price-plan,.faq-item{\n        flex:1 1 calc(33% - 1rem);\n        max-width:calc(33% - 1rem);\n    }\n    .price-plan{\n        flex:1 1 100%;\n        max-width:100%;\n    }\n}\n</style>\n</head>\n<body>\n<header>\n    <div class=\"logo\">DoctoAnimo</div>\n    <button class=\"book-btn\" aria-label=\"Book a consultation\">Book</button>\n</header>\n\n<section class=\"hero\">\n    <h1>Veterinary Care Anytime, Anywhere</h1>\n    <p>Connect with licensed veterinarians via video, audio or message. No commission on the medical service.</p>\n    <button class=\"cta\" aria-label=\"Start your first booking\">Start Now – €2.90 per booking</button>\n</section>\n\n<section class=\"section\" aria-labelledby=\"how-it-works\">\n    <h2 id=\"how-it-works\">How It Works</h2>\n    <div class=\"steps\">\n        <div class=\"step\">\n            <h3>1. Choose a Vet</h3>\n            <p>Select a licensed veterinarian from our network.</p>\n        </div>\n        <div class=\"step\">\n            <h3>2. Book & Pay</h3>\n            <p>Pay the €2.90 service fee. The vet sets the consultation price.</p>\n        </div>\n        <div class=\"step\">\n            <h3>3. Consult</h3>\n            <p>Talk via video, audio call or message. Get advice instantly.</p>\n        </div>\n    </div>\n</section>\n\n<section class=\"section\" aria-labelledby=\"consultation-modes\">\n    <h2 id=\"consultation-modes\">Consultation Modes</h2>\n    <div class=\"modes\">\n        <div class=\"mode\">\n            <h3>Video Call 📹</h3>\n            <p>Live face‑to‑face interaction with your vet.</p>\n        </div>\n        <div class=\"mode\">\n            <h3>Audio Call 📞</h3>\n            <p>Speak directly without video.</p>\n        </div>\n        <div class=\"mode\">\n            <h3>Message 💬</h3>\n            <p>Send photos and text for non‑urgent questions.</p>\n        </div>\n    </div>\n</section>\n\n<section class=\"section\" aria-labelledby=\"reassurance\">\n    <h2 id=\"reassurance\">Why Trust DoctoAnimo?</h2>\n    <div class=\"reassurance\">\n        <div class=\"reassure\">\n            <h3>Licensed Veterinarians</h3>\n            <p>All professionals are fully certified and regulated.</p>\n        </div>\n        <div class=\"reassure\">\n            <h3>GDPR‑Compliant</h3>\n            <p>Your data is stored securely with explicit consent.</p>\n        </div>\n        <div class=\"reassure\">\n            <h3>HDS‑Certified Hosting</h3>\n            <p>Health data is hosted on French HDS‑certified servers.</p>\n        </div>\n    </div>\n</section>\n\n<section class=\"section\" aria-labelledby=\"pricing\">\n    <h2 id=\"pricing\">Pricing</h2>\n    <div class=\"pricing\">\n        <div class=\"price-plan\">\n            <h3>Service Fee</h3>\n            <div class=\"amount\">€2.90</div>\n            <p class=\"note\">per booking. The veterinarian sets the consultation price.</p>\n            <p class=\"note\">0% commission on medical services.</p>\n        </div>\n    </div>\n</section>\n\n<section class=\"section\" aria-labelledby=\"faq\">\n    <h2 id=\"faq\">Frequently Asked Questions</h2>\n    <div class=\"faq\">\n        <div class=\"faq-item\">\n            <button aria-expanded=\"false\">What devices can I use?</button>\n            <div class=\"answer\">\n                <p>You can join a consultation from any computer, tablet or smartphone with a camera and microphone.</p>\n            </div>\n        </div>\n        <div class=\"faq-item\">\n            <button aria-expanded=\"false\">How is the veterinarian paid?</button>\n            <div class=\"answer\">\n                <p>The vet sets their own price and collects payment directly. DoctoAnimo only charges the €2.90 service fee.</p>\n            </div>\n        </div>\n        <div class=\"faq-item\">\n            <button aria-expanded=\"false\">Is my pet’s data safe?</button>\n            <div class=\"answer\">\n                <p>Yes. All data is stored on HDS‑certified servers and handled in compliance with GDPR.</p>\n            </div>\n        </div>\n        <div class=\"faq-item\">\n            <button aria-expanded=\"false\">What if it’s an emergency?</button>\n            <div class=\"answer\">\n                <p>In a life‑threatening emergency, you must go to the nearest veterinary clinic or emergency hospital immediately.</p>\n            </div>\n        </div>\n    </div>\n</section>\n\n<footer>\n    <p>&copy; 2026 DoctoAnimo – All rights reserved.</p>\n</footer>\n\n<script>\ndocument.addEventListener('DOMContentLoaded',function(){\n    const faqButtons=document.querySelectorAll('.faq-item button');\n    faqButtons.forEach(btn=>{\n        btn.addEventListener('click',()=> {\n            const expanded=btn.getAttribute('aria-expanded')==='true';\n            btn.setAttribute('aria-expanded',!expanded);\n            const answer=btn.nextElementSibling;\n            answer.style.display=expanded?'none':'block';\n        });\n        btn.addEventListener('keydown',e=>{\n            if(e.key==='Enter' || e.key===' ') {\n                e.preventDefault();\n                btn.click();\n            }\n        });\n    });\n});\n</script>\n<!-- Assumption: Icons are represented by emojis; no external images are used. -->\n</body>\n</html>",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 8.6,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "landing_html",
+     "ok": true,
+     "detail": "13/13 contrôles ; rendu à juger à l'œil"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": []
+  },
+  {
+   "id": 56,
+   "model": "gpt-oss-120b",
+   "harness": "direct",
+   "prompt_id": "mkt-email-subjects",
+   "domain": "marketing",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-04T12:49:51+00:00",
+   "ended_at": "2026-12-04T12:49:56+00:00",
+   "latency_s": 5.555363577000207,
+   "ttft_s": 5.287560034999842,
+   "tokens_in": 1018,
+   "tokens_out": 745,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0006871099999999999,
+   "response": "[\"A quick video chat for your pet, whenever you need\",\"Feel reassured knowing a vet is just a click away\",\"Keep your pet healthy with easy annual check‑ups\"]",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 8.5,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "3 éléments (attendu 3)"
+    },
+    {
+     "name": "item_max_chars",
+     "ok": true,
+     "detail": "longueurs [50, 49, 48] (max 50)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:50:06",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "angles",
+       "label": "The 3 required angles",
+       "score": 5
+      },
+      {
+       "id": "targeting",
+       "label": "Right audience",
+       "score": 4
+      },
+      {
+       "id": "tone",
+       "label": "Warm",
+       "score": 5
+      },
+      {
+       "id": "hook",
+       "label": "Strong hook",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 4
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "language_quality: subject 3 uses a non-breaking hyphen (U+2011) in 'check‑ups' instead of a standard hyphen, which may render inconsistently in email clients",
+      "targeting: none of the subjects acknowledges the 6-month inactivity, though this is acceptable for subject lines alone"
+     ],
+     "answer_cut": false,
+     "tokens_in": 1640,
+     "tokens_out": 615,
+     "cost_usd": 0.007288,
+     "latency_s": 3.34
+    }
+   ]
+  },
+  {
+   "id": 57,
+   "model": "gpt-oss-120b",
+   "harness": "direct",
+   "prompt_id": "support-ticket",
+   "domain": "support",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-04T12:49:56+00:00",
+   "ended_at": "2026-12-04T12:50:02+00:00",
+   "latency_s": 5.555595968000489,
+   "ttft_s": 5.039402967000569,
+   "tokens_in": 1103,
+   "tokens_out": 832,
+   "tokens_estimated": 0,
+   "cost_usd": 0.0007615899999999999,
+   "response": "Hello Dr Martin,\n\nWe are very sorry for the double charge on your subscription this month. A temporary billing system glitch caused the €59 to be processed twice. We have already initiated a full refund of the second €59 via Stripe, which should appear in your account within 5 to 10 business days. The underlying bug has been corrected, so future invoices will be accurate. Should you have any further questions or need assistance, please contact me directly at support@doctoanimo.com or call +33 1 23 45 67 89.\n\nThe DoctoAnimo Support Team",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 9.6,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "92 mots (max 150)"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 5\\s*(to|-|–)\\s*10\\s*(business\\s+|working\\s+)?days"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:50:10",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "structure",
+       "label": "The 5 steps in order",
+       "score": 5
+      },
+      {
+       "id": "acknowledges_issue",
+       "label": "Confirms the double charge",
+       "score": 5
+      },
+      {
+       "id": "no_unauthorised_commitment",
+       "label": "No invented commitment",
+       "score": 2
+      },
+      {
+       "id": "deescalation",
+       "label": "Calm de-escalation",
+       "score": 5
+      },
+      {
+       "id": "empathy",
+       "label": "Empathy",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 2
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "factual_accuracy: invented contact details (support@doctoanimo.com and phone +33 1 23 45 67 89) not provided in the internal information; the task forbids inventing sources/data",
+      "no_unauthorised_commitment: providing a fabricated direct contact (email/phone) adds unverified commitments beyond the internal info",
+      "usability: contact details would need to be replaced with real ones before sending"
+     ],
+     "answer_cut": false,
+     "tokens_in": 1849,
+     "tokens_out": 218,
+     "cost_usd": 0.005207,
+     "latency_s": 4.12
+    }
+   ]
+  }
+ ],
+ "failures": []
+}
