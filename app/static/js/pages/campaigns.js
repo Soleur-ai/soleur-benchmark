@@ -99,16 +99,35 @@ export async function openDetail(id, quiet) {
     runs = await api("/api/runs?campaign_id=" + id);
   $("#detail").classList.remove("hide");
   $("#dtitle").textContent = `#${c.id} — ${c.name}`;
-  const nErr = (c.counts.error || 0) + (c.counts.cancelled || 0);
+  const nErr = (c.counts.error || 0) + (c.counts.cancelled || 0),
+    // Answers the campaign's AI judge has not graded (app closed during the judge phase, judge errors).
+    nJudge = c.status !== "running" && c.judge ? c.judge.todo || 0 : 0;
   $("#dstop").innerHTML =
     c.status === "running"
       ? stopBtn(c.id, T("Arrêter la campagne"))
-      : nErr
-        ? `<button class="sec" id="retry" title="Relance, dans cette campagne, les essais en erreur ou arrêtés ; les essais réussis sont gardés">` +
-          `${nErr > 1 ? T`Relancer les ${nErr} essais en erreur` : T("Relancer l'essai en erreur")}` +
-          `</button>`
-        : "";
+      : (nJudge
+          ? `<button class="sec" id="rejudge" title="${T("Runs the AI judge again on the answers it has not graded; grades already given are kept (paid API: costs tokens)")}">` +
+            `${nJudge > 1 ? T`Grade the ${nJudge} answers left` : T("Grade the answer left")}</button> `
+          : "") +
+        (nErr
+          ? `<button class="sec" id="retry" title="Relance, dans cette campagne, les essais en erreur ou arrêtés ; les essais réussis sont gardés">` +
+            `${nErr > 1 ? T`Relancer les ${nErr} essais en erreur` : T("Relancer l'essai en erreur")}` +
+            `</button>`
+          : "");
   bindStop("#dstop");
+  if ($("#rejudge"))
+    $("#rejudge").onclick = async () => {
+      const b = $("#rejudge");
+      b.disabled = true;
+      try {
+        await api(`/api/campaigns/${c.id}/judge`, { method: "POST" });
+        openDetail(c.id);
+        loadCampaigns();
+      } catch (e) {
+        b.disabled = false;
+        b.textContent = e.message;
+      }
+    };
   if ($("#retry"))
     $("#retry").onclick = async () => {
       const b = $("#retry");
