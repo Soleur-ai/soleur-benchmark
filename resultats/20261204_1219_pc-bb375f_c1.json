@@ -8119,7 +8119,75 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:41:12",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "five_answers",
+       "label": "The 5 questions answered in order",
+       "score": 4
+      },
+      {
+       "id": "fear_of_commitment",
+       "label": "Underlying objection handled",
+       "score": 3
+      },
+      {
+       "id": "no_invention",
+       "label": "Missing facts not invented",
+       "score": 5
+      },
+      {
+       "id": "single_cta",
+       "label": "One call to action",
+       "score": 5
+      },
+      {
+       "id": "tone",
+       "label": "Peer tone",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "five_answers: all five are present in order, but the reliability answer is generic and does not substantively reassure the vet about reliability.",
+      "fear_of_commitment: acknowledges hesitation but does not explicitly reassure against blind commitment or pressure; only defers stopping terms to the demo.",
+      "tone: formal and professional, but not honest about the limits of teleconsultation (e.g., when in-person referral is needed).",
+      "factual_accuracy: 'full compliance with GDPR and health data regulations' is an absolute legal claim not directly supported by the context.",
+      "usability: usable but needs edits to add commitment reassurance and a brief honest limit/caveat."
+     ],
+     "answer_cut": false,
+     "tokens_in": 1889,
+     "tokens_out": 5408,
+     "cost_usd": 0.012498,
+     "latency_s": 69.05
+    }
+   ]
   },
   {
    "id": 77,
@@ -8294,7 +8362,72 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:40:50",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "five_answers",
+       "label": "The 5 questions answered in order",
+       "score": 5
+      },
+      {
+       "id": "fear_of_commitment",
+       "label": "Underlying objection handled",
+       "score": 5
+      },
+      {
+       "id": "no_invention",
+       "label": "Missing facts not invented",
+       "score": 5
+      },
+      {
+       "id": "single_cta",
+       "label": "One call to action",
+       "score": 5
+      },
+      {
+       "id": "tone",
+       "label": "Peer tone",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "tone: Formal and reassuring, but the reliability point is slightly promotional and does not explicitly acknowledge teleconsultation limits or referral to an in-person visit.",
+      "usability: Usable after a minor edit to add a sentence on teleconsultation limits/referral."
+     ],
+     "answer_cut": false,
+     "tokens_in": 1944,
+     "tokens_out": 5560,
+     "cost_usd": 0.012851,
+     "latency_s": 33.73
+    }
+   ]
   }
  ],
  "failures": []
