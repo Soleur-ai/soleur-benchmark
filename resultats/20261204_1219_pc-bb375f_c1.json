@@ -2966,7 +2966,90 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:35:02",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "b2b_trap",
+       "label": "Spots the B2B situation",
+       "score": 4
+      },
+      {
+       "id": "irac_structure",
+       "label": "IRAC for each point",
+       "score": 3
+      },
+      {
+       "id": "legal_accuracy",
+       "label": "Correct law",
+       "score": 2
+      },
+      {
+       "id": "commitment_clause",
+       "label": "Commitment clause analysed",
+       "score": 4
+      },
+      {
+       "id": "charges_liability",
+       "label": "Extra charges",
+       "score": 4
+      },
+      {
+       "id": "action_plan",
+       "label": "Useful action plan",
+       "score": 4
+      },
+      {
+       "id": "confidence_levels",
+       "label": "Confidence levels",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 3
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "b2b_trap: Correctly identifies SELARL as B2B, but does not mention the professional-acting-outside-main-field nuance or the Commercial Code significant-imbalance route.",
+      "irac_structure: The fifth point, the action plan, is not structured with Issue/Rule/Application/Conclusion despite the instruction to analyse each point with IRAC.",
+      "legal_accuracy: Art. L221-1 of the Consumer Code is not the consumer definition; the definition is in the preliminary article, so the citation is inaccurate.",
+      "commitment_clause: Discusses footer visibility but does not clearly analyse whether the 12-month clause was validly accepted/opposable, nor link the missing cancellation path to that clause in the same section.",
+      "charges_liability: Recommends refund but overstates certainty; it does not analyse the effect of the 12-month commitment on the termination date and the €118 charges.",
+      "action_plan: Has five concrete actions, but lacks an internal process action for handling client emails/support escalation.",
+      "confidence_levels: Confidence levels are present, but the high confidence on refund liability is not well supported given the B2B context and 12-month commitment.",
+      "instruction_following: Missing IRAC for the action-plan point and no confidence level for that point; otherwise format and length are broadly respected.",
+      "factual_accuracy: Figures are consistent, but the legal citation error on Art. L221-1 makes the legal factual claim inaccurate.",
+      "usability: Needs legal correction and structural fixes before the team could use it without edits."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2430,
+     "tokens_out": 4434,
+     "cost_usd": 0.010855,
+     "latency_s": 29.11
+    }
+   ]
   },
   {
    "id": 31,
@@ -3010,7 +3093,67 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:34:59",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "clause_coverage",
+       "label": "Essential clauses",
+       "score": 3
+      },
+      {
+       "id": "platform_specifics",
+       "label": "Fits a platform",
+       "score": 5
+      },
+      {
+       "id": "risk_quality",
+       "label": "Real risks",
+       "score": 5
+      },
+      {
+       "id": "no_invention",
+       "label": "Nothing invented",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "clause_coverage: missing withdrawal/right of withdrawal, account deletion, and mediation clauses",
+      "usability: needs edits to add those essential clauses before use"
+     ],
+     "answer_cut": false,
+     "tokens_in": 1996,
+     "tokens_out": 1413,
+     "cost_usd": 0.004302,
+     "latency_s": 17.93
+    }
+   ]
   },
   {
    "id": 32,
