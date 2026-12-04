@@ -36,9 +36,15 @@ MAX_ANSWER_CHARS = 200_000
 _PLACEHOLDER = re.compile(r"\{\{(company_context|prompt|response)\}\}")
 _THINK = re.compile(r"<think>.*?</think>", re.S | re.I)
 _FENCE = re.compile(r"```(?:json)?\s*(.*?)```", re.S | re.I)
-HARNESS_TASK = ("Follow the instructions in AGENTS.md. The answer to evaluate is in AGENTS.md and also saved in the "
-                "answer/ folder (answer/response.txt, plus answer/files/ for the files the assistant wrote). Run the "
-                "tools listed there, then reply ONLY with the JSON object described in AGENTS.md.")
+HARNESS_TASK = ("Follow the instructions in AGENTS.md. The answer to evaluate is NOT in AGENTS.md: it is saved in the "
+                "answer/ folder. First read answer/response.txt and every file in answer/files/ (the files the "
+                "assistant wrote) in full. Run the tools listed in AGENTS.md, then reply ONLY with the JSON object "
+                "described there.")
+# Harness mode: AGENTS.md is sent again with EVERY step of the harness, so the answer is not copied into it (measured
+# 04/12/2026, Llama 3.3 campaign: up to 271,000 input tokens for one grade, 86 % of the judge's cost). The judge
+# reads it once from answer/ with its tools.
+HARNESS_ANSWER = ("[Not copied here: the answer is saved in the answer/ folder. Read answer/response.txt and every "
+                  "file in answer/files/ in full before scoring. Grade those files as the answer.]")
 # Chained prompt (depends_on): the previous step's answer is also saved, so the tools can open or run it.
 HARNESS_PREVIOUS = (" This task is a chained step: the answer of the previous step (given in the task) is also saved in "
                     "answer/previous/ (response.txt, plus files/), to compare it with the answer to evaluate.")
@@ -374,8 +380,9 @@ async def judge_run(db: DB, s: Settings, collector: UsageCollector, rid: int, ju
             harness = next(h for h in load_harnesses(s) if h["id"] == spec["harness_name"])
             parent = parent_of(s, run["prompt_id"])
             previous = previous_run(db, run, parent) if parent else None
+            cut = False  # the judge reads the whole answer from answer/ (never cut there)
             text, t_in, t_out = await call_harness(
-                judge, harness, fill(spec["judge_prompt"], prompts["context"], task, answer),
+                judge, harness, fill(spec["judge_prompt"], prompts["context"], task, HARNESS_ANSWER),
                 answer_files(run, previous), s, collector,
                 f"judge{rid}-{re.sub(r'[^a-z0-9]', '', judge_id.lower())}",
                 HARNESS_TASK + (HARNESS_PREVIOUS if previous else ""))
