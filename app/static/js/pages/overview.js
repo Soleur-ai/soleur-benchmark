@@ -201,18 +201,19 @@ function renderOverviewLive(local) {
 
 function renderOverviewBoard(sum) {
   const rows = ((sum && sum.rows) || [])
-    .filter(r => r.checked > 0)
-    .sort((a, b) => b.pass_rate - a.pass_rate || b.runs - a.runs)
+    // Ranked on the AI judge: mean of its scores out of 5 (every criterion of every graded answer)
+    .filter(r => r.judge && r.judge.score != null)
+    .sort((a, b) => b.judge.score - a.judge.score || b.judge.graded - a.judge.graded)
     .slice(0, 6);
   const g = sum && (sum.groups || []).find(x => x.id === sum.group),
     pc = sum && (sum.pcs || []).find(p => p.pc === sum.pc);
   $("#ov-board-sub").textContent = rows.length
-    ? T("Share of automatic checks passed") +
+    ? T("Mean AI judge score, out of 5") +
       (sum.pc === "*" ? " · " + T("every PC of the team") : pc ? " · " + ovMachine(pc.machine) : "") +
       (g && g.num_ctx ? " · " + T`context ${g.num_ctx.toLocaleString("en-US")}` : "")
     : "";
   if (!rows.length) {
-    $("#ov-board").innerHTML = `<div class="empty"><p>${T("No checked run yet.")}</p></div>`;
+    $("#ov-board").innerHTML = `<div class="empty"><p>${T("No answer graded by the AI judge yet.")}</p></div>`;
     return;
   }
   $("#ov-board").innerHTML = rows
@@ -222,11 +223,11 @@ function renderOverviewBoard(sum) {
       <span class="lb-rank">${i + 1}` +
         `</span>
       <span class="lb-name"><b>${esc(ovModel(r.model))}</b><small>` +
-        `${esc(ovHarness(r.harness))} · ${T`${esc(r.runs)} runs`}</small>` +
+        `${esc(ovHarness(r.harness))} · ${T`${esc(r.judge.graded)} graded`}</small>` +
         `</span>
-      <span class="lb-track"><i style="width:${Math.round(100 * r.pass_rate)}%">` +
+      <span class="lb-track"><i style="width:${Math.round((100 * r.judge.score) / 5)}%">` +
         `</i></span>
-      <span class="lb-v">${ovPct(r.pass_rate)}</span></div>`
+      <span class="lb-v" title="${T`${esc(r.judge.graded)} answer(s) graded`}">${r.judge.score.toFixed(1)}<small>/5</small></span></div>`
     )
     .join("");
 }

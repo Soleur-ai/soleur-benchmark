@@ -30,6 +30,7 @@
 .lb.top .lb-track i{background:var(--accent-gradient)}
 .lb.top .lb-rank{color:var(--accent-text)}
 .lb-v{font:500 13px var(--mono);color:var(--text-1);text-align:right}
+.lb-v small{margin-left:1px;font-size:11px;color:var(--text-3)}  /* "/5" after the AI judge score */
 @keyframes bar-grow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 /* Phone: the activity table keeps Campaign, By, Runs and When */
 @media (max-width:700px){
