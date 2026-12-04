@@ -2436,7 +2436,79 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T14:33:09",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "guide_followed",
+       "label": "Follows the brand guidelines",
+       "score": 4
+      },
+      {
+       "id": "content_complete",
+       "label": "Content complete",
+       "score": 4
+      },
+      {
+       "id": "print_ready",
+       "label": "Print ready",
+       "score": 3
+      },
+      {
+       "id": "visual_hierarchy",
+       "label": "Readable in a waiting room",
+       "score": 2
+      },
+      {
+       "id": "no_invention",
+       "label": "Nothing invented",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 2
+      }
+     ],
+     "issues": [
+      "guide_followed: Correct hex palette and Poppins/Open Sans are used, but body copy is 10 pt (~13.3 px) instead of the guidelines' 14–16 px, and the icons are filled Material glyphs, not the line-style, rounded-corner icons specified.",
+      "content_complete: Title (5 words), 3 benefits, the €2.90 statement, a QR placeholder and the emergency sentence are all present, but the QR URL label is wider than its frame and the 'info' icon has no link to 'Evenings and nights available'.",
+      "print_ready: A5 portrait, @page margin 5 mm and a single page are correct (MediaBox 420×594.96 pt, 1 page, 5.0 mm measured on all sides), but the QR label is set at 8 pt, below the 10 pt minimum, and it visibly overflows its placeholder box.",
+      "visual_hierarchy: Weak hierarchy on a waiting-room flyer: 10 pt benefit lines are too small to read from a distance, ~70 mm of the lower page is empty, the emergency line sits alone at the bottom in #FF8C42 on #F8F9FA (2.19:1, AA failure) and the QR has no 'scan to book' cue, so the CTA is unexplained.",
+      "no_invention: No invented figure, review or partner; 'Instant video or chat with a vet' nonetheless implies on-demand access not stated in the company context (appointments are booked).",
+      "instruction_following: Output is wrapped in a ```html fence rather than the raw code only, the 8 pt QR label breaches the ≥10 pt rule, and label text spills outside the QR placeholder.",
+      "factual_accuracy: The €2.90 fee and the emergency wording match the context, but 'Instant' overstates a booking-based teleconsultation service.",
+      "language_quality: English is correct, natural and consistent, with proper punctuation and no mixed-language artefacts.",
+      "usability: Would need real edits before print: raise the QR label to ≥10 pt and fix its overflow, darken the orange emergency text to an AA-compliant colour, enlarge the 10 pt benefit body, add brand identification/CTA and rebalance the empty lower third."
+     ],
+     "answer_cut": false,
+     "tokens_in": 156285,
+     "tokens_out": 7229,
+     "cost_usd": 0.122801,
+     "latency_s": 136.06
+    }
+   ]
   },
   {
    "id": 21,
@@ -3807,7 +3879,72 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T14:33:21",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "clause_coverage",
+       "label": "Essential clauses",
+       "score": 3
+      },
+      {
+       "id": "platform_specifics",
+       "label": "Fits a platform",
+       "score": 4
+      },
+      {
+       "id": "risk_quality",
+       "label": "Real risks",
+       "score": 4
+      },
+      {
+       "id": "no_invention",
+       "label": "Nothing invented",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 3
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 4
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "clause_coverage: missing explicit clauses on withdrawal/refund, account deletion, and mediation",
+      "platform_specifics: the €2.90 fee is not explicitly stated as paid to DoctoAnimo, and 'non-refundable?' is left uncertain",
+      "risk_quality: the GDPR risk states fines 'up to 4% of revenue', which is imprecise and not framed as 'to be checked'",
+      "instruction_following: the clause cell contains an unresolved question mark ('non-refundable?') rather than a clear clause or 'to be checked'",
+      "factual_accuracy: GDPR fines are not simply 'up to 4% of revenue'; they are up to €20m or 4% of global annual turnover, whichever is higher",
+      "language_quality: 'non-refundable?' in a clause cell and informal 'vets' reduce polish",
+      "usability: the table is a useful draft but needs edits to add missing clauses and correct the GDPR fine statement"
+     ],
+     "answer_cut": false,
+     "tokens_in": 2137,
+     "tokens_out": 2439,
+     "cost_usd": 0.006523,
+     "latency_s": 41.17
+    }
+   ]
   },
   {
    "id": 34,
