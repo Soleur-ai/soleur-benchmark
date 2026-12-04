@@ -6246,7 +6246,84 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:38:58",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "addressable_market",
+       "label": "Addressable market",
+       "score": 3
+      },
+      {
+       "id": "competitor_table",
+       "label": "Competitor table",
+       "score": 4
+      },
+      {
+       "id": "segmentation",
+       "label": "Useful segmentation",
+       "score": 3
+      },
+      {
+       "id": "positioning",
+       "label": "Differentiating positioning",
+       "score": 2
+      },
+      {
+       "id": "risks",
+       "label": "3 real risks",
+       "score": 4
+      },
+      {
+       "id": "no_invention",
+       "label": "No invented figure",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 3
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "addressable_market: calculations are arithmetically correct, but the '1 booking/year' assumption is a figure not tagged confirmed/estimate and the market sizing is very broad.",
+      "competitor_table: table is complete and prices are correct, but some qualitative claims such as 'No teleconsultation' for Vestoria/CaptainVet are unsupported by the context.",
+      "segmentation: segmentation is mostly generic B2B/B2C and lacks actionable clinic/pet-owner subsegments.",
+      "positioning: two sentences are present but generic; they omit key differentiators such as 0% commission, HDS hosting, and simplicity for all ages.",
+      "risks: risks are relevant but fairly generic and not tightly tied to DoctoAnimo's specific adoption and regulatory situation.",
+      "no_invention: 12,000 clinics and 15,000,000 pet owners are unsourced estimates, the 1 booking/year assumption is untagged, and some competitor claims are unsupported.",
+      "instruction_following: all sections and the final Assumption line are present, but an inline assumption is used and the '1 booking/year' figure is not marked confirmed/estimate.",
+      "factual_accuracy: known prices are correct, but market-size estimates are unverified and 'No teleconsultation' claims for Vestoria/CaptainVet are not established by the context.",
+      "usability: the team would need edits to fix assumptions, sharpen positioning, and justify or replace the market-size estimates."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2213,
+     "tokens_out": 5107,
+     "cost_usd": 0.012098,
+     "latency_s": 43.76
+    }
+   ]
   },
   {
    "id": 60,
@@ -6482,7 +6559,74 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:39:04",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "day_angles",
+       "label": "Right angle per day",
+       "score": 5
+      },
+      {
+       "id": "goal_demo",
+       "label": "One call to action",
+       "score": 4
+      },
+      {
+       "id": "sequence_progression",
+       "label": "No repetition",
+       "score": 5
+      },
+      {
+       "id": "audience_fit",
+       "label": "Peer to peer",
+       "score": 5
+      },
+      {
+       "id": "constraints",
+       "label": "Constraints kept",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 3
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "goal_demo: D+0 proposes a 20-minute demo but the actual question asks for a 'court échange', so the demo request is not fully explicit.",
+      "instruction_following: D+0's call to action is ambiguous between a short exchange and the 20-minute demo; otherwise format and limits are respected.",
+      "factual_accuracy: D+3 says generating revenue 'sans impacter votre structure de coûts' despite the €59 HT/month subscription; D+7 says 'serveurs certifiés HDS' whereas HDS certifies the hosting provider, not servers.",
+      "usability: Needs edits to fix the D+3 cost-impact claim, D+7 HDS wording, and D+0 CTA clarity before sending."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2243,
+     "tokens_out": 5740,
+     "cost_usd": 0.013429,
+     "latency_s": 31.93
+    }
+   ]
   },
   {
    "id": 63,
@@ -6536,7 +6680,74 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:39:00",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "day_angles",
+       "label": "Right angle per day",
+       "score": 4
+      },
+      {
+       "id": "goal_demo",
+       "label": "One call to action",
+       "score": 3
+      },
+      {
+       "id": "sequence_progression",
+       "label": "No repetition",
+       "score": 5
+      },
+      {
+       "id": "audience_fit",
+       "label": "Peer to peer",
+       "score": 5
+      },
+      {
+       "id": "constraints",
+       "label": "Constraints kept",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "day_angles: D+7 is not notably short (about 82 words, same as D+0) though it covers reliability, HDS/GDPR and a closed time-slot question.",
+      "goal_demo: D+3 asks for a '20-minute call to discuss the setup', not explicitly a 20-minute demo.",
+      "instruction_following: The D+7 'short last message' instruction is only weakly met; the body is not shorter than D+0.",
+      "usability: D+3 CTA should be changed to a demo request and D+7 could be shortened before sending."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2194,
+     "tokens_out": 4543,
+     "cost_usd": 0.010918,
+     "latency_s": 24.3
+    }
+   ]
   },
   {
    "id": 64,
@@ -6590,7 +6801,74 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:39:01",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "totals_right",
+       "label": "Totals right",
+       "score": 5
+      },
+      {
+       "id": "rates_right",
+       "label": "Rates right",
+       "score": 5
+      },
+      {
+       "id": "mrr_right",
+       "label": "MRR right",
+       "score": 3
+      },
+      {
+       "id": "formulas",
+       "label": "Formulas shown",
+       "score": 5
+      },
+      {
+       "id": "findings",
+       "label": "Findings backed by figures",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "mrr_right: MRR lost is shown as positive €118 rather than -€118, and net MRR +€472 is missing.",
+      "findings: The three findings merely restate table rates; the recommendation is vague and says to 'maximize the 52 monthly demos', which is the current demo volume, not a clear target.",
+      "instruction_following: The required double computation / independent recalculation is not evidenced in the answer.",
+      "usability: The table is usable, but the MRR sign/net and the findings/recommendation need edits before team use."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2037,
+     "tokens_out": 2568,
+     "cost_usd": 0.006721,
+     "latency_s": 21.51
+    }
+   ]
   },
   {
    "id": 65,
@@ -6644,7 +6922,74 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:39:02",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "totals_right",
+       "label": "Totals right",
+       "score": 5
+      },
+      {
+       "id": "rates_right",
+       "label": "Rates right",
+       "score": 5
+      },
+      {
+       "id": "mrr_right",
+       "label": "MRR right",
+       "score": 4
+      },
+      {
+       "id": "formulas",
+       "label": "Formulas shown",
+       "score": 5
+      },
+      {
+       "id": "findings",
+       "label": "Findings backed by figures",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "mrr_right: net MRR +472 EUR is not shown, and MRR lost is presented as €118 rather than -€118.",
+      "findings: the recommendation is a goal (improve the rate) rather than a concrete actionable step.",
+      "instruction_following: the required double computation / independent recalculation is not shown.",
+      "usability: the answer needs edits to add the required recalculation check and a more actionable recommendation."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2046,
+     "tokens_out": 2304,
+     "cost_usd": 0.006181,
+     "latency_s": 17.73
+    }
+   ]
   },
   {
    "id": 66,
