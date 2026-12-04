@@ -8879,7 +8879,74 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T14:42:49",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "categories",
+       "label": "4 categories",
+       "score": 5
+      },
+      {
+       "id": "context_only",
+       "label": "Based on the context only",
+       "score": 2
+      },
+      {
+       "id": "emergency",
+       "label": "Emergency reminder",
+       "score": 5
+      },
+      {
+       "id": "no_medical_promise",
+       "label": "No medical promise",
+       "score": 5
+      },
+      {
+       "id": "useful_questions",
+       "label": "Real questions",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 2
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "context_only: several answers invent features or policies not present in the context, such as real-time availability, clinic profiles/species details, digital prescriptions, refund policy, and a data-deletion process.",
+      "instruction_following: the explicit instruction to rely only on the context is not respected in several answers.",
+      "factual_accuracy: unverified claims are made about real-time availability, digital prescriptions, refunds, clinic profiles, and legal/veterinary record-keeping requirements.",
+      "usability: multiple answers would need correction or removal of unverified claims before the FAQ could be published."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2212,
+     "tokens_out": 3658,
+     "cost_usd": 0.009098,
+     "latency_s": 49.33
+    }
+   ]
   },
   {
    "id": 75,
