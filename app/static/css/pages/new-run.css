@@ -22,6 +22,7 @@
 .nr-head h2{margin:0;font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--text-strong)}
 .nr-head p{margin:4px 0 0;font-size:13px;line-height:1.45;color:var(--text-3)}
 .nr-head-tools{display:flex;align-items:center;gap:14px;flex:none}
+.nr-pick{display:inline-flex;gap:6px}  /* All / None: small secondary buttons, visibly clickable */
 .nr-body{padding:0 var(--nr-pad)}
 .nr-count{flex:none;font-size:13px;color:var(--text-3);white-space:nowrap}
 .nr-count b{font:500 13px var(--mono);color:var(--text-1)}
