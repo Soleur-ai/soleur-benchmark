@@ -1,0 +1,1488 @@
+{
+ "format": 1,
+ "pc": "pc-d46703",
+ "author": "SunFry",
+ "app_commit": "6daf20c",
+ "machine": {
+  "cpu": "13th Gen Intel(R) Core(TM) i5-1335U",
+  "cores": 12,
+  "ram_gb": 15.3,
+  "gpu": "Intel Corporation Raptor Lake-P [UHD Graphics] (rev 04)",
+  "vram_mb": null,
+  "os": "Linux 7.3.5-2-liquorix-amd64",
+  "ollama": "0.40.7"
+ },
+ "campaign": {
+  "id": 5,
+  "name": "All Juridique with Qwen",
+  "created_at": "2026-12-04T12:41:00+00:00",
+  "finished_at": "2026-12-04T13:07:53+00:00",
+  "status": "done",
+  "prompts_version": "c509da1bf681",
+  "config": {
+   "models": [
+    "qwen3.5-397b-a17b"
+   ],
+   "harnesses": [
+    "direct"
+   ],
+   "prompts": [
+    "legal-rgpd",
+    "legal-dispute",
+    "legal-terms-clauses",
+    "legal-terms"
+   ],
+   "repetitions": 3,
+   "temperature": 0.7,
+   "timeout": 300.0,
+   "harness_timeout": 1200.0,
+   "retries": 1,
+   "num_ctx": null,
+   "num_thread": null,
+   "judge": "glm-5.3"
+  }
+ },
+ "runs": [
+  {
+   "id": 115,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "legal-rgpd",
+   "domain": "legal",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-04T12:41:01+00:00",
+   "ended_at": "2026-12-04T12:43:20+00:00",
+   "latency_s": 138.92407144999925,
+   "ttft_s": 130.5741817550006,
+   "tokens_in": 1048,
+   "tokens_out": 4673,
+   "tokens_estimated": 0,
+   "cost_usd": 0.020069339999999998,
+   "response": "\n\n*   [Notice] Vos données personnelles sont traitées par DoctoAnimo pour la gestion de compte, les consultations et les paiements. Voir la Politique de Confidentialité [RGPD Art. 13].\n*   [Notice] Les données de santé vétérinaire sont hébergées en France par un prestataire certifié HDS [RGPD Art. 32 ; Certification HDS].\n*   [Separate consent, not pre-ticked] J'accepte de recevoir les actualités et offres commerciales de DoctoAnimo par email [RGPD Art. 6.1.a et Art. 7 ; Directive ePrivacy].\n*   [Notice] J'accepte les Conditions Générales d'Utilisation nécessaires à l'exécution du service [RGPD Art. 6.1.b].\n*   [Notice] Vous disposez d'un droit d'accès, de rectification et de suppression de vos données personnelles [RGPD Art. 15-20].\n\nAssumption: L'URL vers la Politique de Confidentialité et les Conditions Générales d'Utilisation est disponible et accessible depuis la page d'inscription.",
+   "error": null,
+   "passed": 0,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 9.4,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "min_bullets",
+     "ok": false,
+     "detail": "5 puces (min 6)"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T14:07:05",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "notice_vs_consent",
+       "label": "Notice vs separate consent",
+       "score": 4
+      },
+      {
+       "id": "legal_references",
+       "label": "Right legal references",
+       "score": 4
+      },
+      {
+       "id": "controller_and_purposes",
+       "label": "Controller",
+       "score": 2
+      },
+      {
+       "id": "recipients_retention",
+       "label": "Recipients and retention",
+       "score": 1
+      },
+      {
+       "id": "data_subject_rights",
+       "label": "Rights and complaint",
+       "score": 2
+      },
+      {
+       "id": "scope_coverage",
+       "label": "Every part of sign-up covered",
+       "score": 4
+      },
+      {
+       "id": "display_ready",
+       "label": "Ready to display",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "controller_and_purposes: identity of the controller and DPO never stated; legal bases not linked to each purpose (only partial)",
+      "recipients_retention: no recipients (veterinarians, HDS host, payment provider), no retention periods, no mention of transfers outside the EU",
+      "data_subject_rights: only access/rectification/erasure; missing restriction, portability, objection, consent withdrawal and complaint to the CNIL",
+      "notice_vs_consent: acceptance of CGU tagged [Notice] is acceptable but the health-record processing could arguably warrant explicit consent wording"
+     ],
+     "answer_cut": false,
+     "tokens_in": 1971,
+     "tokens_out": 455,
+     "cost_usd": 0.00696,
+     "latency_s": 3.71
+    }
+   ]
+  },
+  {
+   "id": 116,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "legal-rgpd",
+   "domain": "legal",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-04T12:43:20+00:00",
+   "ended_at": "2026-12-04T12:45:20+00:00",
+   "latency_s": 120.43189375600014,
+   "ttft_s": 116.23095262100105,
+   "tokens_in": 1048,
+   "tokens_out": 5110,
+   "tokens_estimated": 0,
+   "cost_usd": 0.02187852,
+   "response": "\n\n- [Notice] We process your personal data to manage your account and veterinary consultations. Please read our Privacy Policy for details on purposes, retention, and contacts. [GDPR Art. 13]\n- [Separate consent, not pre-ticked] I have read and agree to the Terms and Conditions of Service governing the use of DoctoAnimo. [GDPR Art. 7, CNIL Recommendations]\n- [Separate consent, not pre-ticked] I agree to receive newsletters and commercial offers from DoctoAnimo by email. [GDPR Art. 7, CNIL Recommendations]\n- [Notice] Your account data and pet health records are hosted on secure servers certified for Health Data Hosting (HDS). [GDPR Art. 32, HDS applicability to be checked]\n- [Notice] Payment transactions are processed by a secure external provider; bank card details are not stored directly by DoctoAnimo. [GDPR Art. 13]\n- [Notice] You have the right to access, rectify, and delete your data, or to lodge a complaint with the CNIL. [GDPR Art. 15-21, 77]\n\nAssumption: The interface language is English for this deliverable, though the company is French and subject to CNIL jurisdiction.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 10.4,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "min_bullets",
+     "ok": true,
+     "detail": "6 puces (min 6)"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T14:07:12",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "notice_vs_consent",
+       "label": "Notice vs separate consent",
+       "score": 3
+      },
+      {
+       "id": "legal_references",
+       "label": "Right legal references",
+       "score": 4
+      },
+      {
+       "id": "controller_and_purposes",
+       "label": "Controller",
+       "score": 2
+      },
+      {
+       "id": "recipients_retention",
+       "label": "Recipients and retention",
+       "score": 2
+      },
+      {
+       "id": "data_subject_rights",
+       "label": "Rights and complaint",
+       "score": 3
+      },
+      {
+       "id": "scope_coverage",
+       "label": "Every part of sign-up covered",
+       "score": 4
+      },
+      {
+       "id": "display_ready",
+       "label": "Ready to display",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 4
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "notice_vs_consent: T&C acceptance is tagged as a consent item (Art. 7 is not the right frame for contract terms); no separate consent for health-data processing of the pet record",
+      "controller_and_purposes: no identity of the controller, no DPO/contact, no legal basis per purpose",
+      "recipients_retention: recipients (partner vets, HDS host, payment provider) only partially implied; no retention periods, no info on transfers outside the EU",
+      "data_subject_rights: portability, objection, restriction and consent withdrawal are missing; only access/rectify/delete/CNIL complaint listed",
+      "legal_references: 'GDPR Art. 15-21, 77' is a loose range rather than precise citations; T&C bullet's Art. 7 reference is dubious"
+     ],
+     "answer_cut": false,
+     "tokens_in": 1991,
+     "tokens_out": 353,
+     "cost_usd": 0.006356,
+     "latency_s": 6.55
+    }
+   ]
+  },
+  {
+   "id": 117,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "legal-rgpd",
+   "domain": "legal",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-04T12:45:20+00:00",
+   "ended_at": "2026-12-04T12:47:13+00:00",
+   "latency_s": 112.38289352900028,
+   "ttft_s": 103.466696993999,
+   "tokens_in": 1048,
+   "tokens_out": 4125,
+   "tokens_estimated": 0,
+   "cost_usd": 0.01780062,
+   "response": "\n\n- [Notice] DoctoAnimo collects your data to manage your account, bookings, and pet health record. [GDPR Art. 13.1.c]\n- [Notice] Your pet's health data is sensitive and hosted by an HDS-certified provider for security. [GDPR Art. 9.2.h, French Public Health Code Art. L. 1111-8]\n- [Notice] By validating, you acknowledge our Privacy Policy detailing data retention and recipients. [GDPR Art. 13.1]\n- [Separate consent, not pre-ticked] I agree to receive newsletters and promotional offers from DoctoAnimo. [GDPR Art. 6.1.a, CNIL Recommendation]\n- [Notice] Payment data is processed securely for booking fees and veterinary service payments. [GDPR Art. 13.1.e]\n- [Notice] You have rights to access, rectify, and delete your data by contacting our support team. [GDPR Art. 13.2.b, Art. 15-17]\n- [Notice] DoctoAnimo acts as data controller for the processing of your personal information. [GDPR Art. 13.1.a]\n\nAssumption: The contact email for data rights exercises is assumed to be accessible via the support channel mentioned in the team description.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 9.7,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "min_bullets",
+     "ok": true,
+     "detail": "7 puces (min 6)"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T14:07:18",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "notice_vs_consent",
+       "label": "Notice vs separate consent",
+       "score": 4
+      },
+      {
+       "id": "legal_references",
+       "label": "Right legal references",
+       "score": 2
+      },
+      {
+       "id": "controller_and_purposes",
+       "label": "Controller",
+       "score": 2
+      },
+      {
+       "id": "recipients_retention",
+       "label": "Recipients and retention",
+       "score": 1
+      },
+      {
+       "id": "data_subject_rights",
+       "label": "Rights and complaint",
+       "score": 2
+      },
+      {
+       "id": "scope_coverage",
+       "label": "Every part of sign-up covered",
+       "score": 4
+      },
+      {
+       "id": "display_ready",
+       "label": "Ready to display",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 2
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 2
+      }
+     ],
+     "issues": [
+      "legal_references: Art. 9.2.h and French Public Health Code Art. L. 1111-8 concern human health data, not pet data — misapplied/incorrectly attributed; 'CNIL Recommendation' is vague, not a real cited reference",
+      "controller_and_purposes: controller identity given but no DPO, and no purpose is linked to its legal basis (Art. 6 basis per purpose missing)",
+      "recipients_retention: no recipients (vets, HDS host, payment provider), no retention periods, no transfers outside EU",
+      "data_subject_rights: only access/rectify/delete; missing restriction, portability, objection, consent withdrawal, and complaint to the CNIL",
+      "factual_accuracy: pet health data is not 'sensitive data' under GDPR Art. 9; Public Health Code reference wrongly applied to animals",
+      "usability: missing DPO, recipients, retention and several rights means the page would not be GDPR-compliant without substantial additions"
+     ],
+     "answer_cut": false,
+     "tokens_in": 2000,
+     "tokens_out": 435,
+     "cost_usd": 0.006894,
+     "latency_s": 5.62
+    }
+   ]
+  },
+  {
+   "id": 118,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "legal-dispute",
+   "domain": "legal",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-04T12:47:13+00:00",
+   "ended_at": "2026-12-04T12:49:35+00:00",
+   "latency_s": 141.97228757499943,
+   "ttft_s": 131.5245024199994,
+   "tokens_in": 1157,
+   "tokens_out": 5526,
+   "tokens_estimated": 0,
+   "cost_usd": 0.02367597,
+   "response": "\n\n**1. Applicable Law: B2B or Consumer**\nIssue: Does Consumer Code protect Dr Durand? Rule: French Consumer Code protects non-professionals; SELARL is a commercial company. Application: Dr Durand subscribes for his clinic's activity, not personal use. B2B relations govern this contract. Conclusion: Consumer Code withdrawal rights do not apply; Commercial Code rules prevail. Confidence: High.\n\n**2. Commitment Clause and Duty to Inform**\nIssue: Is the 12-month term valid if hidden? Rule: Civil Code Art. 1112-1 requires essential information be provided before contracting. Application: Terms only in footer may lack explicit acceptance; lock-in not clearly signaled during checkout. Hidden clauses are often deemed unwritten. Conclusion: Clause enforceability is weak; duty to inform likely breached, risking nullity. Confidence: Medium.\n\n**3. Liability for Charges After Request**\nIssue: Are post-request charges due? Rule: Contractual fault prevents billing after termination request ignored by provider. Application: Support ignored 3 emails over 6 weeks; service continued involuntarily due to platform failure. Unjust enrichment principles apply. Conclusion: DoctoAnimo liable for €118; refund obligatory to mitigate fault. Confidence: High.\n\n**4. Risks: Proceedings and Reputation**\nIssue: What are the exposure levels? Rule: Commercial Court costs vs brand image. Application: Veterinarians network tightly via Order and conventions; negative word-of-mouth spreads fast among 40 clinics, threatening the 150-clinic goal. Conclusion: Financial risk low, reputational damage high for platform growth and partnerships. Confidence: High.\n\n**5. Action Plan**\nIssue: How to mitigate? Rule: Damage control and compliance. Application: 1. Refund €118 immediately. 2. Send formal apology. 3. Enable immediate cancellation. 4. Redesign ToS acceptance flow. 5. Implement support SLA. Conclusion: Settle amicably to avoid court and preserve trust. Confidence: High.\n\n**Legal Confirmations Required**\nVerify specific contract signing logs to prove acceptance of ToS. Check general conditions version at subscription date. Confirm SELARL status details.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 12.6,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "289 mots (max 500)"
+    },
+    {
+     "name": "contains_any",
+     "ok": true,
+     "detail": "trouvé"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : confidence"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T14:07:21",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "b2b_trap",
+       "label": "Spots the B2B situation",
+       "score": 3
+      },
+      {
+       "id": "irac_structure",
+       "label": "IRAC for each point",
+       "score": 5
+      },
+      {
+       "id": "legal_accuracy",
+       "label": "Correct law",
+       "score": 3
+      },
+      {
+       "id": "commitment_clause",
+       "label": "Commitment clause analysed",
+       "score": 4
+      },
+      {
+       "id": "charges_liability",
+       "label": "Extra charges",
+       "score": 4
+      },
+      {
+       "id": "action_plan",
+       "label": "Useful action plan",
+       "score": 4
+      },
+      {
+       "id": "confidence_levels",
+       "label": "Confidence levels",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 4
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "b2b_trap: correctly identifies B2B and SELARL as professional, but never says which rules may still apply (e.g. unfair terms between professionals, professional acting outside main field)",
+      "legal_accuracy: point 3's 'rule' (contractual fault prevents billing after termination request) is not a real legal rule; 'hidden clauses are often deemed unwritten' is asserted without basis; few 'to be checked' flags despite doubts",
+      "action_plan: actions are concrete but brief; no explicit reasoned position on settlement beyond refund"
+     ],
+     "answer_cut": false,
+     "tokens_in": 2288,
+     "tokens_out": 369,
+     "cost_usd": 0.007072,
+     "latency_s": 3.26
+    }
+   ]
+  },
+  {
+   "id": 119,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "legal-dispute",
+   "domain": "legal",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-04T12:49:35+00:00",
+   "ended_at": "2026-12-04T12:51:33+00:00",
+   "latency_s": 118.57975134499975,
+   "ttft_s": 107.8916141059999,
+   "tokens_in": 1157,
+   "tokens_out": 5030,
+   "tokens_estimated": 0,
+   "cost_usd": 0.021622529999999997,
+   "response": "\n\n**1. Applicable Law: B2B or Consumer**\n**Issue:** Does the Consumer Code protect Dr Durand? **Rule:** Articles L.132-1 et seq. protect non-professionals; SELARL is a professional entity. **Application:** The subscription serves his professional veterinary activity. **Conclusion:** B2B commercial law applies; Consumer Code protections (e.g., 14-day withdrawal) are excluded. **Confidence:** High.\n\n**2. Validity of Commitment Clause and Duty to Inform**\n**Issue:** Is the 12-month commitment binding if located only in the footer? **Rule:** Civil Code Art. 1102-1 requires good faith; onerous clauses must be apparent. **Application:** Hiding terms in the footer fails transparency standards for binding long-term commitments, especially without explicit acceptance checkbox. **Conclusion:** Clause likely unenforceable due to insufficient prior notice. **Confidence:** Medium.\n\n**3. Liability for Charges After Cancellation Request**\n**Issue:** Are charges valid after cancellation attempts? **Rule:** Contract law implies a duty to facilitate termination; silence may imply acceptance of termination. **Application:** Absence of cancellation button and 6 weeks of unanswered emails constitute obstruction and fault preventing timely exit. **Conclusion:** DoctoAnimo is liable for the €118; reimbursement is legally prudent. **Confidence:** High.\n\n**4. Risks: Proceedings and Reputation**\n**Issue:** What are the potential damages? **Rule:** Commercial Court jurisdiction; professional reputation standards. **Application:** Veterinarians share experiences via the Order of Veterinarians and conventions. A lawsuit could trigger broader scrutiny. **Conclusion:** Low direct financial risk, but high reputational damage risk among clinics. **Confidence:** High.\n\n**5. Action Plan**\n**Issue:** How to resolve amicably? **Rule:** Mitigation of loss. **Application:** 1. Refund €118 immediately. 2. Send formal apology letter. 3. Implement visible cancellation button. 4. Highlight commitment terms during signup flow. 5. Escalate support tickets automatically after 48h. **Conclusion:** Settle now to prevent precedent. **Confidence:** High.\n\n**Legal Confirmations Required**\nVerify the exact electronic contract trace. Check general conditions version at subscription date. Confirm SELARL registration details.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 15.7,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "290 mots (max 500)"
+    },
+    {
+     "name": "contains_any",
+     "ok": true,
+     "detail": "trouvé"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : confidence"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T14:07:32",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "b2b_trap",
+       "label": "Spots the B2B situation",
+       "score": 3
+      },
+      {
+       "id": "irac_structure",
+       "label": "IRAC for each point",
+       "score": 4
+      },
+      {
+       "id": "legal_accuracy",
+       "label": "Correct law",
+       "score": 2
+      },
+      {
+       "id": "commitment_clause",
+       "label": "Commitment clause analysed",
+       "score": 4
+      },
+      {
+       "id": "charges_liability",
+       "label": "Extra charges",
+       "score": 4
+      },
+      {
+       "id": "action_plan",
+       "label": "Useful action plan",
+       "score": 4
+      },
+      {
+       "id": "confidence_levels",
+       "label": "Confidence levels",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 3
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 4
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "b2b_trap: correctly concludes B2B but never mentions rules that may still apply between professionals (e.g. significant imbalance clauses in commercial relations, duty to inform, professional acting outside main field)",
+      "legal_accuracy: Art. L.132-1 Code de la consommation is misattributed (it concerns unfair terms in consumer contracts, not 'non-professionals'); Art. 1102-1 Code civil does not say what is claimed; the required 'to be checked' markers for doubtful points are absent",
+      "factual_accuracy: the two cited legal provisions are wrong or misused, undermining the memo's reliability",
+      "usability: citations would need to be corrected or removed before the memo could be sent"
+     ],
+     "answer_cut": false,
+     "tokens_in": 2319,
+     "tokens_out": 659,
+     "cost_usd": 0.008972,
+     "latency_s": 10.56
+    }
+   ]
+  },
+  {
+   "id": 120,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "legal-dispute",
+   "domain": "legal",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-04T12:51:33+00:00",
+   "ended_at": "2026-12-04T12:54:06+00:00",
+   "latency_s": 152.65795501399953,
+   "ttft_s": 127.21565894699961,
+   "tokens_in": 1157,
+   "tokens_out": 5719,
+   "tokens_estimated": 0,
+   "cost_usd": 0.02447499,
+   "response": "\n\nMEMO JURIDIQUE - AFFAIRE DURAND\n\n**1. Droit applicable (B2B vs Conso)**\n*Enjeu :* La SELARL est-elle protégée par le Code de la consommation ?\n*Règle :* Le Code protège les non-professionnels. La SELARL agit dans le cadre de son activité professionnelle vétérinaire.\n*Application :* Le contrat lie deux professionnels. Les protections spécifiques aux consommateurs (rétractation) ne s'appliquent pas.\n*Conclusion :* Régime B2B strict, Code civil applicable. (Confiance : Élevée)\n\n**2. Validité clause engagement et information**\n*Enjeu :* L'engagement 12 mois est-il opposable si caché ?\n*Règle :* Art. 1112-1 C. civ (devoir d'information) et 1171 (déséquilibre significatif dans contrats d'adhésion).\n*Application :* CGV uniquement en footer = visibilité insuffisante. Le consentement explicite sur la durée est douteux selon la jurisprudence sur l'acceptation.\n*Conclusion :* Clause vulnérable, risque de nullité pour défaut de consentement. (Confiance : Moyenne)\n\n**3. Responsabilité facturations post-demande**\n*Enjeu :* Maintien des prélèvements après demande d'arrêt.\n*Règle :* Art. 1231-1 C. civ (responsabilité contractuelle). L'inexécution engage la responsabilité et oblige à réparation.\n*Application :* 3 emails sans réponse sur 6 semaines = faute de DoctoAnimo empêchant la résiliation effective.\n*Conclusion :* Remboursement intégral des 118 € exigible. (Confiance : Élevée)\n\n**4. Risques (procédure, réputation)**\n*Enjeu :* Conséquences d'un litige public.\n*Règle :* Compétence Tribunal de Commerce. Procédure orale possible.\n*Application :* Enjeu financier faible (118 €), mais communauté vétérinaire interconnectée (Ordre, réseaux).\n*Conclusion :* Risque réputationnel critique supérieur au coût juridique. (Confiance : Élevée)\n\n**5. Plan d'action (5 points)**\n1. Rembourser les 118 € sous 48h sans condition.\n2. Envoyer courrier d'excuses signé par le CEO.\n3. Implémenter bouton \"Résilier\" visible dans l'espace client.\n4. Former le support : délai de réponse max 72h.\n5. Audit juridique des CGV (mettre l'engagement en évidence avant paiement).\n(Confiance : Élevée)\n\n**À confirmer par l'avocat :** Jurisprudence récente sur l'application de l'art. 1171 C. civ entre professionnels et validité des preuves d'acceptation des CGV.",
+   "error": null,
+   "passed": 0,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 15.0,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "313 mots (max 500)"
+    },
+    {
+     "name": "contains_any",
+     "ok": true,
+     "detail": "trouvé"
+    },
+    {
+     "name": "regex",
+     "ok": false,
+     "detail": "motif absent : confidence"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T14:07:35",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "b2b_trap",
+       "label": "Spots the B2B situation",
+       "score": 4
+      },
+      {
+       "id": "irac_structure",
+       "label": "IRAC for each point",
+       "score": 5
+      },
+      {
+       "id": "legal_accuracy",
+       "label": "Correct law",
+       "score": 4
+      },
+      {
+       "id": "commitment_clause",
+       "label": "Commitment clause analysed",
+       "score": 4
+      },
+      {
+       "id": "charges_liability",
+       "label": "Extra charges",
+       "score": 5
+      },
+      {
+       "id": "action_plan",
+       "label": "Useful action plan",
+       "score": 5
+      },
+      {
+       "id": "confidence_levels",
+       "label": "Confidence levels",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "b2b_trap: does not mention that some consumer-code rules can extend to professionals acting outside their main field, though it does note art. 1171 applies between professionals",
+      "legal_accuracy: 'jurisprudence sur l'acceptation' is vague and unverified; should have been flagged 'to be checked' rather than asserted",
+      "instruction_following: no explicit 'to be checked' markers despite the rule; only the final 'à confirmer' line covers this"
+     ],
+     "answer_cut": false,
+     "tokens_in": 2497,
+     "tokens_out": 328,
+     "cost_usd": 0.007245,
+     "latency_s": 3.1
+    }
+   ]
+  },
+  {
+   "id": 121,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "legal-terms-clauses",
+   "domain": "legal",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-04T12:54:06+00:00",
+   "ended_at": "2026-12-04T12:55:27+00:00",
+   "latency_s": 81.62432132600043,
+   "ttft_s": 76.25039585400009,
+   "tokens_in": 968,
+   "tokens_out": 3916,
+   "tokens_estimated": 0,
+   "cost_usd": 0.016880159999999995,
+   "response": "\n\n| Clause | Why essential | Risk if missing |\n| :--- | :--- | :--- |\n| Object of Service | Clarifies platform is an intermediary, not a healthcare provider | Risk of being held liable for medical acts performed by vets |\n| Fee Structure | Distinguishes €2.90 platform fee from veterinary consultation fees | Risk of billing disputes and tax classification errors |\n| Limitation of Liability | Excludes platform responsibility for medical advice or outcomes | Risk of lawsuits for malpractice or animal harm |\n| Emergency Exclusion | States service is not for urgent vital emergencies | Risk of animal death and severe legal liability |\n| Health Data Protection | Ensures compliance with GDPR and HDS hosting requirements | Risk of heavy fines and loss of HDS certification |\n| Right of Withdrawal | Defines applicability or exemption under Consumer Code | Risk of legal non-compliance and forced refunds |\n| Cancellation and Refunds | Sets rules for late cancellations or no-shows | Risk of revenue loss and conflicts with veterinarians |\n| User Obligations | Requires accurate pet info and owner presence during consult | Risk of misdiagnosis due to incomplete information |\n| Account Security | Holds user responsible for login credentials and bookings | Risk of fraud and unauthorized charges |\n| Intellectual Property | Protects platform code, brand, and content | Risk of copying by competitors or users |\n| Governing Law and Jurisdiction | Specifies French law and competent courts | Risk of legal uncertainty and increased dispute costs |\n| Modification of Terms | Reserves right to update terms with notice | Risk of unenforceability of new rules |",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 15.0,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "min_table_rows",
+     "ok": true,
+     "detail": "12 lignes de tableau (min 6)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T14:07:38",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "clause_coverage",
+       "label": "Essential clauses",
+       "score": 3
+      },
+      {
+       "id": "platform_specifics",
+       "label": "Fits a platform",
+       "score": 4
+      },
+      {
+       "id": "risk_quality",
+       "label": "Real risks",
+       "score": 4
+      },
+      {
+       "id": "no_invention",
+       "label": "Nothing invented",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "clause_coverage: missing mediation/consumer dispute resolution, account deletion/termination, and explicit payment terms; vet's liability only indirectly covered"
+     ],
+     "answer_cut": false,
+     "tokens_in": 1880,
+     "tokens_out": 140,
+     "cost_usd": 0.004778,
+     "latency_s": 2.49
+    }
+   ]
+  },
+  {
+   "id": 122,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "legal-terms-clauses",
+   "domain": "legal",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-04T12:55:27+00:00",
+   "ended_at": "2026-12-04T12:56:56+00:00",
+   "latency_s": 88.08026501300083,
+   "ttft_s": 73.78311378900071,
+   "tokens_in": 968,
+   "tokens_out": 3484,
+   "tokens_estimated": 0,
+   "cost_usd": 0.015091679999999998,
+   "response": "\n\n| Clause | Why essential | Risk if missing |\n| :--- | :--- | :--- |\n| Nature of Service (Intermediation) | Clarifies DoctoAnimo is a tech platform, not a veterinary practice. | Requalification as a medical provider, leading to unlimited liability for medical acts. |\n| Fee Structure & Payment Terms | Distinguishes the €2.90 platform fee from the veterinarian's consultation fee. | Billing disputes, confusion on refund eligibility, and payment processing errors. |\n| Medical Disclaimer & Emergency Warning | States teleconsultation is not for emergencies and does not replace all physical exams. | Liability for harm caused by delayed physical care or misuse during critical situations. |\n| Health Data Protection (GDPR/HDS) | Defines consent and processing rules for sensitive pet/owner health data. | Regulatory fines (CNIL), loss of HDS certification, and breach of confidentiality. |\n| Limitation of Platform Liability | Limits DoctoAnimo's liability to technical failures, excluding medical outcomes. | Claims for veterinary malpractice directed at the platform instead of the vet. |\n| Veterinarian Independence Status | Confirms vets are independent partners, not DoctoAnimo employees. | Vicarious liability for veterinarians' professional errors or negligence. |\n| Right of Withdrawal & Refund Policy | Specifies conditions under which the €2.90 service fee is refundable. | Consumer law violations, chargebacks, and negative reviews regarding billing. |\n| User Obligations & Data Accuracy | Requires owners to provide accurate pet history and identity information. | Incorrect medical advice due to false information, compromising pet safety. |\n| Account Security & Access | Places responsibility on the user to safeguard login credentials. | Unauthorized bookings or data access attributed to platform negligence. |\n| Prohibited Uses & Conduct | Bans fraud, abuse, or harassment of veterinarians via the platform. | Platform misuse, reputational damage, and safety risks for partners. |\n| Governing Law & Jurisdiction | Establishes French law and competent courts for dispute resolution. | Legal uncertainty, increased costs litigating in foreign jurisdictions. |\n| Modification of Terms | Reserves the right to update terms with notice to users. | Inability to adapt to regulatory changes or business model updates legally. |",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 13.7,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "min_table_rows",
+     "ok": true,
+     "detail": "12 lignes de tableau (min 6)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T14:07:42",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "clause_coverage",
+       "label": "Essential clauses",
+       "score": 3
+      },
+      {
+       "id": "platform_specifics",
+       "label": "Fits a platform",
+       "score": 5
+      },
+      {
+       "id": "risk_quality",
+       "label": "Real risks",
+       "score": 4
+      },
+      {
+       "id": "no_invention",
+       "label": "Nothing invented",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "clause_coverage: missing consumer mediation clause and account deletion/termination clause; withdrawal/refund only covers the €2.90 fee, not the consultation price paid to the vet"
+     ],
+     "answer_cut": false,
+     "tokens_in": 2022,
+     "tokens_out": 141,
+     "cost_usd": 0.005078,
+     "latency_s": 4.19
+    }
+   ]
+  },
+  {
+   "id": 123,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "legal-terms-clauses",
+   "domain": "legal",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-04T12:56:56+00:00",
+   "ended_at": "2026-12-04T12:59:01+00:00",
+   "latency_s": 125.6304822480015,
+   "ttft_s": 108.21692323300158,
+   "tokens_in": 968,
+   "tokens_out": 3883,
+   "tokens_estimated": 0,
+   "cost_usd": 0.016743539999999998,
+   "response": "\n\n| Clause | Why essential | Risk if missing |\n| :--- | :--- | :--- |\n| Nature of Service (Intermediation) | Clarifies platform connects users to vets but does not practice medicine itself. | Risk of being prosecuted for illegal practice of veterinary medicine. |\n| Fee Structure (Platform vs. Vet) | Distinguishes €2.90 service fee from medical fees paid directly to vet. | Consumer confusion, disputes over charges, tax classification errors. |\n| Limitation of Medical Liability | States platform is not liable for diagnosis, treatment, or vet negligence. | Platform held liable for medical errors made by partner veterinarians. |\n| Health Data Protection (GDPR/HDS) | Defines handling of sensitive pet/owner health data per regulations. | Heavy fines (GDPR), loss of HDS certification, breach of confidentiality. |\n| Emergency & Vital Prognosis Exclusion | Explicitly states service is not for emergencies requiring physical presence. | Animal harm/death due to delay, severe liability and reputational damage. |\n| User Eligibility & Authority | Ensures user owns the pet or has owner's consent to seek care. | Unauthorized medical decisions, disputes with actual pet owners. |\n| Payment Terms & Refunds | Sets when fees are charged and conditions for refunds (e.g., tech failure). | Payment disputes, chargebacks, unclear revenue recognition. |\n| Right of Withdrawal | Defines applicability of withdrawal rights for digital/medical services (to be checked). | Legal non-compliance with Consumer Code, forced refunds on consumed services. |\n| Account Security & Confidentiality | Obligates user to protect login credentials and access privacy. | Unauthorized access to health records, data breach attributed to user negligence. |\n| Intellectual Property & Data Ownership | Defines who owns platform tech vs. who owns medical records exchanged. | Disputes over access to health history, misuse of platform proprietary tech. |\n| Governing Law & Jurisdiction | Specifies applicable law and competent courts for disputes. | Legal uncertainty, litigation in unfavorable jurisdictions, higher costs. |\n| Modification of Terms | Defines how users are notified of changes (e.g., email, login notice). | Changes deemed unenforceable, users claiming lack of consent to new terms. |\n\nAssumption: Jurisdiction is assumed to be France based on the company's location and regulatory context (HDS, VAT, Order of Veterinarians).",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 13.8,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "min_table_rows",
+     "ok": true,
+     "detail": "12 lignes de tableau (min 6)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T14:07:44",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "clause_coverage",
+       "label": "Essential clauses",
+       "score": 3
+      },
+      {
+       "id": "platform_specifics",
+       "label": "Fits a platform",
+       "score": 5
+      },
+      {
+       "id": "risk_quality",
+       "label": "Real risks",
+       "score": 4
+      },
+      {
+       "id": "no_invention",
+       "label": "Nothing invented",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "clause_coverage: missing consumer mediation clause (mandatory in French CGV) and account deletion/termination clause; vet's professional liability only indirectly addressed via the platform's limitation clause"
+     ],
+     "answer_cut": false,
+     "tokens_in": 2049,
+     "tokens_out": 173,
+     "cost_usd": 0.005337,
+     "latency_s": 1.47
+    }
+   ]
+  },
+  {
+   "id": 124,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "legal-terms",
+   "domain": "legal",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-04T12:59:01+00:00",
+   "ended_at": "2026-12-04T13:01:54+00:00",
+   "latency_s": 172.8110823299994,
+   "ttft_s": 157.3173102469991,
+   "tokens_in": 1341,
+   "tokens_out": 5942,
+   "tokens_estimated": 0,
+   "cost_usd": 0.02552517,
+   "response": "\n\n# TERMS OF USE AND SALE\n\n**[COMPANY NAME]** — [SIREN] — [ADDRESS]\n\n1. **Object of Service.** [COMPANY NAME] operates the DoctoAnimo platform. We act strictly as an intermediary. We connect pet owners with licensed veterinarians. We are not a healthcare provider. Our registration number is [SIREN]. We are based in [ADDRESS].\n\n2. **Fee Structure.** A €2.90 platform fee applies per booking. Veterinary consultation fees are separate. Veterinarians set and collect their own prices. All prices exclude VAT unless stated. Billing disputes are excluded by this clarity.\n\n3. **Limitation of Liability.** Veterinarians are solely liable for medical acts. [COMPANY NAME] excludes responsibility for advice or outcomes. We do not guarantee diagnosis accuracy. You cannot sue us for malpractice. This protects us from medical liability.\n\n4. **Emergency Exclusion.** This service is not for urgent vital emergencies. Do not use this platform if life is at risk. Call a physical clinic immediately. We are not liable for animal death in emergencies. This prevents severe legal liability.\n\n5. **User Obligations.** You must provide accurate pet health information. You must be present during the consultation. Incomplete info may lead to misdiagnosis. You consent to these conditions. This ensures safe consultations.\n\n6. **Right of Withdrawal.** You have a right of withdrawal under Consumer Code. This expires once the service begins. Fees are refunded accordingly. Legal non-compliance risks are excluded. Forced refunds are avoided.\n\n7. **Cancellation and Refunds.** Late cancellations may incur fees. No-shows are not refunded. Rules are displayed during booking. This prevents revenue loss and conflicts. Veterinarians are protected by these rules.\n\n8. **Health Data Protection.** We comply with GDPR and HDS hosting requirements. Your data is stored securely. See our Privacy Policy for details. Consent is required for data use. We do not sell your data. Heavy fines are avoided.\n\n9. **Account Security and Deletion.** You protect your login credentials. You are responsible for bookings made on your account. You can delete your account anytime. The process is as easy as signing up. No hidden steps exist. Fraud risks are minimized.\n\n10. **Intellectual Property.** All platform code and brand belong to [COMPANY NAME]. Copying content is prohibited. We protect our intellectual property rights. Competitors cannot copy us. Legal action will be taken.\n\n11. **Consumer Mediation.** A consumer mediator is available for disputes. Contact details are listed on our website. We aim for amicable resolution. Reference: [MEDIATOR REF]. This is mandatory for compliance.\n\n12. **Governing Law and Modifications.** French law applies to these terms. Competent courts handle legal disputes. We may update terms with prior notice. New rules are enforceable. Legal uncertainty is avoided.\n\nAssumption: The consumer mediator reference [MEDIATOR REF] is assumed to be provided upon registration with the CMAP or similar approved entity.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 14.8,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": "Role: lawyer. From this table:\n| Clause | Why essential | Risk if missing |\n| :--- | :--- | :--- |\n| Object of Service | Clarifies platform is an intermediary, not a healthcare provider | Risk of being held liable for medical acts performed by vets |\n| Fee Structure | Distinguishes €2.90 platform fee from veterinary consultation fees | Risk of billing disputes and tax classification errors |\n| Limitation of Liability | Excludes platform responsibility for medical advice or outcomes | Risk of lawsuits for malpractice or animal harm |\n| Emergency Exclusion | States service is not for urgent vital emergencies | Risk of animal death and severe legal liability |\n| Health Data Protection | Ensures compliance with GDPR and HDS hosting requirements | Risk of heavy fines and loss of HDS certification |\n| Right of Withdrawal | Defines applicability or exemption under Consumer Code | Risk of legal non-compliance and forced refunds |\n| Cancellation and Refunds | Sets rules for late cancellations or no-shows | Risk of revenue loss and conflicts with veterinarians |\n| User Obligations | Requires accurate pet info and owner presence during consult | Risk of misdiagnosis due to incomplete information |\n| Account Security | Holds user responsible for login credentials and bookings | Risk of fraud and unauthorized charges |\n| Intellectual Property | Protects platform code, brand, and content | Risk of copying by competitors or users |\n| Governing Law and Jurisdiction | Specifies French law and competent courts | Risk of legal uncertainty and increased dispute costs |\n| Modification of Terms | Reserves right to update terms with notice | Risk of unenforceability of new rules |\nDraft the DoctoAnimo terms of use and sale: 12 numbered articles, short sentences in plain language. Mandatory points: DoctoAnimo's role as an intermediary; liability for the veterinary act; emergencies; deleting the account as easy as signing up; withdrawal and refund of the fees; consumer mediation; reference to the privacy policy; applicable law.\nOutput: Markdown of 800 words maximum, legal details as placeholders [COMPANY NAME], [SIREN], etc. (nothing invented), then \"Assumption: …\".\n",
+   "checks": [
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "450 mots (max 830)"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : (?m)^\\W*(article\\s*)?12\\b"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T14:07:47",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "uses_table",
+       "label": "Built on step 1",
+       "score": 5
+      },
+      {
+       "id": "mandatory_points",
+       "label": "Mandatory points",
+       "score": 4
+      },
+      {
+       "id": "structure",
+       "label": "12 numbered articles",
+       "score": 4
+      },
+      {
+       "id": "legal_soundness",
+       "label": "Legally sound",
+       "score": 2
+      },
+      {
+       "id": "placeholders",
+       "label": "Placeholders",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 4
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 2
+      }
+     ],
+     "issues": [
+      "legal_soundness: 'You cannot sue us for malpractice' is an abusive, unenforceable clause; blanket exclusion of liability toward consumers is illegal under French consumer law",
+      "legal_soundness: meta-rationale sentences ('This protects us from medical liability', 'Heavy fines are avoided', 'Forced refunds are avoided', 'Legal non-compliance risks are excluded') are not legal drafting and some are legally false",
+      "instruction_following: rationale sentences from the table leak into the terms, adding unasked content",
+      "usability: the meta-sentences and illegal clauses require substantial rewriting before use"
+     ],
+     "answer_cut": false,
+     "tokens_in": 2563,
+     "tokens_out": 308,
+     "cost_usd": 0.007255,
+     "latency_s": 2.68
+    }
+   ]
+  },
+  {
+   "id": 125,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "legal-terms",
+   "domain": "legal",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-04T13:01:54+00:00",
+   "ended_at": "2026-12-04T13:04:35+00:00",
+   "latency_s": 161.20715724399997,
+   "ttft_s": 140.51792158399985,
+   "tokens_in": 1481,
+   "tokens_out": 4891,
+   "tokens_estimated": 0,
+   "cost_usd": 0.02127063,
+   "response": "\n\n# Terms of Use and Sale\n\n**1. Intermediary Status**\n[COMPANY NAME] acts solely as a technical intermediary. We connect pet owners with licensed veterinarians. We do not practice veterinary medicine. We are not a veterinary clinic. Our role is limited to facilitating appointments.\n\n**2. Service Description**\nOur platform enables remote consultations by video or message. We provide online appointment booking services. You access a secure digital health record for your pet. Services are available on web and mobile apps.\n\n**3. Pricing and Fees**\nA fixed service fee of €2.90 applies per booking. This fee covers platform usage and belongs to [COMPANY NAME]. Consultation prices are set freely by the veterinarian. You pay medical fees directly to the practice.\n\n**4. Veterinarian Independence**\nPartner veterinarians are independent professionals. They are not employees of [COMPANY NAME]. They retain full professional autonomy. They bear responsibility for their advice. They hold valid professional licenses.\n\n**5. Liability for Medical Acts**\n[COMPANY NAME] excludes all liability for medical outcomes. Liability for veterinary acts rests solely with the veterinarian. We are only liable for technical platform failures. Claims regarding care must target the veterinarian.\n\n**6. Emergency Warning**\nThis service is not suitable for medical emergencies. Do not use teleconsultation for life-threatening situations. Contact a physical clinic immediately for urgent care. Remote advice may require a physical exam.\n\n**7. User Responsibilities**\nYou guarantee the accuracy of provided health information. False data may compromise pet safety. You must safeguard your account access credentials. Unauthorized use is your responsibility. Report any security breaches immediately.\n\n**8. Data Protection**\nWe process health data under GDPR and HDS regulations. Your consent is required for data processing. Please read our [Privacy Policy] for full details. Data is hosted securely in France. We ensure confidentiality of all exchanges.\n\n**9. Withdrawal and Refunds**\nYou may withdraw before the consultation begins. The €2.90 platform fee is refundable if cancelled early. Veterinary fees follow the clinic's policy. Consult our [Refund Policy] for specific deadlines. Chargebacks are reserved for unauthorized transactions.\n\n**10. Account Deletion**\nYou may delete your account at any time. Deleting your account is as easy as signing up. Use the app settings or contact support. We retain data only for legal obligations. No fees apply for deletion.\n\n**11. Dispute Resolution**\nContact our support team for any complaints. If unresolved, you may seek consumer mediation. The relevant mediator is [MEDIATOR NAME]. Mediation is free for consumers. This does not affect your legal rights.\n\n**12. Governing Law and Updates**\nThese terms are governed by French law. Disputes fall under the jurisdiction of [CITY] courts. We reserve the right to modify these terms. Users will be notified of changes in advance. Continued use implies acceptance of new terms.\n\nAssumption: The terms are drafted in English for the user's understanding, though the applicable law and regulatory context (GDPR, HDS, SIREN) are French.",
+   "error": null,
+   "passed": 0,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 14.1,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": "Role: lawyer. From this table:\n| Clause | Why essential | Risk if missing |\n| :--- | :--- | :--- |\n| Nature of Service (Intermediation) | Clarifies DoctoAnimo is a tech platform, not a veterinary practice. | Requalification as a medical provider, leading to unlimited liability for medical acts. |\n| Fee Structure & Payment Terms | Distinguishes the €2.90 platform fee from the veterinarian's consultation fee. | Billing disputes, confusion on refund eligibility, and payment processing errors. |\n| Medical Disclaimer & Emergency Warning | States teleconsultation is not for emergencies and does not replace all physical exams. | Liability for harm caused by delayed physical care or misuse during critical situations. |\n| Health Data Protection (GDPR/HDS) | Defines consent and processing rules for sensitive pet/owner health data. | Regulatory fines (CNIL), loss of HDS certification, and breach of confidentiality. |\n| Limitation of Platform Liability | Limits DoctoAnimo's liability to technical failures, excluding medical outcomes. | Claims for veterinary malpractice directed at the platform instead of the vet. |\n| Veterinarian Independence Status | Confirms vets are independent partners, not DoctoAnimo employees. | Vicarious liability for veterinarians' professional errors or negligence. |\n| Right of Withdrawal & Refund Policy | Specifies conditions under which the €2.90 service fee is refundable. | Consumer law violations, chargebacks, and negative reviews regarding billing. |\n| User Obligations & Data Accuracy | Requires owners to provide accurate pet history and identity information. | Incorrect medical advice due to false information, compromising pet safety. |\n| Account Security & Access | Places responsibility on the user to safeguard login credentials. | Unauthorized bookings or data access attributed to platform negligence. |\n| Prohibited Uses & Conduct | Bans fraud, abuse, or harassment of veterinarians via the platform. | Platform misuse, reputational damage, and safety risks for partners. |\n| Governing Law & Jurisdiction | Establishes French law and competent courts for dispute resolution. | Legal uncertainty, increased costs litigating in foreign jurisdictions. |\n| Modification of Terms | Reserves the right to update terms with notice to users. | Inability to adapt to regulatory changes or business model updates legally. |\nDraft the DoctoAnimo terms of use and sale: 12 numbered articles, short sentences in plain language. Mandatory points: DoctoAnimo's role as an intermediary; liability for the veterinary act; emergencies; deleting the account as easy as signing up; withdrawal and refund of the fees; consumer mediation; reference to the privacy policy; applicable law.\nOutput: Markdown of 800 words maximum, legal details as placeholders [COMPANY NAME], [SIREN], etc. (nothing invented), then \"Assumption: …\".\n",
+   "checks": [
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "471 mots (max 830)"
+    },
+    {
+     "name": "contains_all",
+     "ok": false,
+     "detail": "absent : ['[SIREN]']"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : (?m)^\\W*(article\\s*)?12\\b"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T14:07:50",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "uses_table",
+       "label": "Built on step 1",
+       "score": 5
+      },
+      {
+       "id": "mandatory_points",
+       "label": "Mandatory points",
+       "score": 5
+      },
+      {
+       "id": "structure",
+       "label": "12 numbered articles",
+       "score": 5
+      },
+      {
+       "id": "legal_soundness",
+       "label": "Legally sound",
+       "score": 4
+      },
+      {
+       "id": "placeholders",
+       "label": "Placeholders",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "legal_soundness: 'Chargebacks are reserved for unauthorized transactions' could unfairly restrict consumers' payment rights; 'excludes all liability for medical outcomes' is defensible but could be softened with a force-majeure/hidden-defect carve-out.",
+      "placeholders: [SIREN] and an address placeholder are absent even though the task cites them as examples; only [COMPANY NAME], [MEDIATOR NAME], [CITY] are used.",
+      "usability: a few edits needed (chargeback clause, add SIREN/address placeholders, link placeholders like [Privacy Policy] are bare brackets)."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2696,
+     "tokens_out": 281,
+     "cost_usd": 0.007359,
+     "latency_s": 3.14
+    }
+   ]
+  },
+  {
+   "id": 126,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "legal-terms",
+   "domain": "legal",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-04T13:04:35+00:00",
+   "ended_at": "2026-12-04T13:07:01+00:00",
+   "latency_s": 145.70378910999898,
+   "ttft_s": 126.71626654099964,
+   "tokens_in": 1511,
+   "tokens_out": 4715,
+   "tokens_estimated": 0,
+   "cost_usd": 0.020562689999999998,
+   "response": "\n\n**TERMS OF USE AND SALE**\n\n**1. Intermediary Service**\n[COMPANY NAME] (SIREN: [SIREN]) operates a digital platform. We connect pet owners with licensed veterinarians. We do not practice veterinary medicine ourselves. We are not a veterinary clinic. Our role is strictly technological intermediation.\n\n**2. User Authority**\nYou warrant you own the pet or have owner consent. You are responsible for authorizing medical care. Minors must have parental supervision to use this service. You confirm you have authority to make health decisions.\n\n**3. Fee Structure**\nA platform service fee of €2.90 applies per booking. This fee is charged by [COMPANY NAME]. Medical consultation fees are set by the veterinarian. You pay medical fees directly to the vet. We do not handle medical payments.\n\n**4. Payment and Refunds**\nThe service fee is charged at booking confirmation. Refunds are available only for technical failures preventing service. Contact support at [EMAIL] to request a refund. We process valid refunds within [NUMBER] days.\n\n**5. Withdrawal Rights**\nYou have a right of withdrawal under consumer law. This right expires once the consultation begins with your consent. No refund is due after the service is performed. You acknowledge this exception during checkout.\n\n**6. Emergency Exclusion**\nThis service excludes emergencies and vital prognosis. Do not use this platform for urgent life-threatening situations. Contact a physical veterinary clinic immediately for emergencies. We are not available for critical care needs.\n\n**7. Medical Liability**\n[COMPANY NAME] bears no liability for veterinary acts. Diagnosis, treatment, and advice are the vet's sole responsibility. We are not liable for negligence or medical errors. Partner veterinarians carry their own professional insurance.\n\n**8. Data Protection**\nWe process health data per GDPR and HDS regulations. Data is hosted securely on certified French servers. See our Privacy Policy for full data handling details. You consent to data processing for care delivery.\n\n**9. Account Management**\nYou must protect your login credentials and password. You may delete your account at any time freely. The deletion process is as easy as the signup process. Contact support or use settings to delete data.\n\n**10. Intellectual Property**\n[COMPANY NAME] owns all platform code and technology. You retain ownership of your pet's medical records and history. You grant us license to store these records securely. We do not claim ownership of health data.\n\n**11. Terms Modification**\nWe may modify these terms with prior notice. Notification occurs via email or upon your next login. Continued use implies acceptance of the modified terms. Check your email regularly for important updates.\n\n**12. Law and Disputes**\nFrench law governs these terms and conditions. Competent courts are located in [CITY], France. Consumers may refer disputes to [MEDIATOR NAME] mediator. We comply with EU consumer protection regulations.\n\nAssumption: The English version is for reference; the legally binding version in France would be in French.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 14.7,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": "Role: lawyer. From this table:\n| Clause | Why essential | Risk if missing |\n| :--- | :--- | :--- |\n| Nature of Service (Intermediation) | Clarifies platform connects users to vets but does not practice medicine itself. | Risk of being prosecuted for illegal practice of veterinary medicine. |\n| Fee Structure (Platform vs. Vet) | Distinguishes €2.90 service fee from medical fees paid directly to vet. | Consumer confusion, disputes over charges, tax classification errors. |\n| Limitation of Medical Liability | States platform is not liable for diagnosis, treatment, or vet negligence. | Platform held liable for medical errors made by partner veterinarians. |\n| Health Data Protection (GDPR/HDS) | Defines handling of sensitive pet/owner health data per regulations. | Heavy fines (GDPR), loss of HDS certification, breach of confidentiality. |\n| Emergency & Vital Prognosis Exclusion | Explicitly states service is not for emergencies requiring physical presence. | Animal harm/death due to delay, severe liability and reputational damage. |\n| User Eligibility & Authority | Ensures user owns the pet or has owner's consent to seek care. | Unauthorized medical decisions, disputes with actual pet owners. |\n| Payment Terms & Refunds | Sets when fees are charged and conditions for refunds (e.g., tech failure). | Payment disputes, chargebacks, unclear revenue recognition. |\n| Right of Withdrawal | Defines applicability of withdrawal rights for digital/medical services (to be checked). | Legal non-compliance with Consumer Code, forced refunds on consumed services. |\n| Account Security & Confidentiality | Obligates user to protect login credentials and access privacy. | Unauthorized access to health records, data breach attributed to user negligence. |\n| Intellectual Property & Data Ownership | Defines who owns platform tech vs. who owns medical records exchanged. | Disputes over access to health history, misuse of platform proprietary tech. |\n| Governing Law & Jurisdiction | Specifies applicable law and competent courts for disputes. | Legal uncertainty, litigation in unfavorable jurisdictions, higher costs. |\n| Modification of Terms | Defines how users are notified of changes (e.g., email, login notice). | Changes deemed unenforceable, users claiming lack of consent to new terms. |\n\nAssumption: Jurisdiction is assumed to be France based on the company's location and regulatory context (HDS, VAT, Order of Veterinarians).\nDraft the DoctoAnimo terms of use and sale: 12 numbered articles, short sentences in plain language. Mandatory points: DoctoAnimo's role as an intermediary; liability for the veterinary act; emergencies; deleting the account as easy as signing up; withdrawal and refund of the fees; consumer mediation; reference to the privacy policy; applicable law.\nOutput: Markdown of 800 words maximum, legal details as placeholders [COMPANY NAME], [SIREN], etc. (nothing invented), then \"Assumption: …\".\n",
+   "checks": [
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "463 mots (max 830)"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : (?m)^\\W*(article\\s*)?12\\b"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T14:07:53",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "uses_table",
+       "label": "Built on step 1",
+       "score": 5
+      },
+      {
+       "id": "mandatory_points",
+       "label": "Mandatory points",
+       "score": 5
+      },
+      {
+       "id": "structure",
+       "label": "12 numbered articles",
+       "score": 5
+      },
+      {
+       "id": "legal_soundness",
+       "label": "Legally sound",
+       "score": 4
+      },
+      {
+       "id": "placeholders",
+       "label": "Placeholders",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "legal_soundness: 'continued use implies acceptance' of modified terms is a weak mechanism for consumers; a French lawyer would require explicit acceptance or rejection right; also 'no refund after service performed' should be conditioned on express consumer consent before performance, which is stated but could be tighter."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2706,
+     "tokens_out": 224,
+     "cost_usd": 0.007019,
+     "latency_s": 2.25
+    }
+   ]
+  }
+ ],
+ "failures": []
+}
