@@ -1005,7 +1005,82 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T14:30:02",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "same_rendering",
+       "label": "Same rendering",
+       "score": 1
+      },
+      {
+       "id": "same_behavior",
+       "label": "Same behavior",
+       "score": 2
+      },
+      {
+       "id": "tailwind_config",
+       "label": "Tailwind config",
+       "score": 4
+      },
+      {
+       "id": "css_removed",
+       "label": "Old CSS removed",
+       "score": 1
+      },
+      {
+       "id": "utility_quality",
+       "label": "Clean utilities",
+       "score": 1
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 2
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 3
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 1
+      }
+     ],
+     "issues": [
+      "same_rendering: broken layout at both widths — page height 1571 px vs 2681 px (1280) and 2546 vs 4118 (390): all section padding (60 px) is lost, so sections and headings touch each other",
+      "same_rendering: headings lose bold (h1/h2/h3 computed font-weight 400 vs 700), h1 is 36 px vs 40 px and h2 30 px vs 32 px, body switches from Arial/#333 to ui-sans-serif/#1f2937",
+      "same_rendering: mode cards and reassurance boxes have 0 padding and 0 grid/flex gap (text overflows the cards at 390 and 1280); the ✓ prefix is gone because its ::before content computes to empty",
+      "same_rendering: footer links collapse with no gap ('About UsContactPrivacy PolicyTerms of Service'), desktop copyright separator removed, hero/consultation error banner colours, shadow and container width (1240 vs 1160 content at 1280) differ",
+      "same_behavior: JS was rewritten (added icon lookup, textContent '−/+' toggle and inline padding), explicitly against 'JS unchanged'; open answer height is 170 px vs 102 px (390) and 92 px vs 51 px (1280) because padding is applied twice",
+      "css_removed: <style> kept for .reassurance-item::before although before:content-['✓'] exists in Tailwind — and the rule does not even apply (pseudo-element content is '' because the before:* utilities override it)",
+      "css_removed: orphan classes remain: .reassurance-item and .faq-item are defined nowhere, and .faq-question/.faq-answer are styleless leftovers",
+      "utility_quality: several invented utilities generate no CSS at all — py-15 (6×), p-7.5, gap-7.5, gap-3.75, p-3.75, mb-7.5, mb-3.75, md:gap-7.5, mt-7.5 (verified: computed padding 0)",
+      "utility_quality: no arbitrary values used where the standard scale has no match (text-4xl instead of text-[2.5rem]), and the global a/button focus outline (2 px, offset 2) is dropped in favour of a 2 px ring on buttons only",
+      "instruction_following: 'JS unchanged' and 'no orphan class left' are violated, and the whole page is wrapped in a ```html fence instead of only the HTML",
+      "factual_accuracy: the comment 'Tailwind cannot handle pseudo-element content like ::before/::after with custom content' is false (before:content-['✓'] works), and the assumption implies 7.5/15/3.75 exist in the default spacing scale, which they do not",
+      "usability: page cannot ship as-is — spacing, font weights, card padding, gaps, checkmarks and footer must be redone and the JS reverted"
+     ],
+     "answer_cut": false,
+     "tokens_in": 592820,
+     "tokens_out": 16076,
+     "cost_usd": 0.442323,
+     "latency_s": 328.32
+    }
+   ]
   },
   {
    "id": 9,
