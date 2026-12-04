@@ -1049,7 +1049,78 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:33:24",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "same_rendering",
+       "label": "Same rendering",
+       "score": 2
+      },
+      {
+       "id": "same_behavior",
+       "label": "Same behavior",
+       "score": 5
+      },
+      {
+       "id": "tailwind_config",
+       "label": "Tailwind config",
+       "score": 5
+      },
+      {
+       "id": "css_removed",
+       "label": "Old CSS removed",
+       "score": 3
+      },
+      {
+       "id": "utility_quality",
+       "label": "Clean utilities",
+       "score": 2
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "same_rendering: h2 and card h3 lose their bold weight (Tailwind preflight resets it, only h1 got font-bold) and card titles render at 32px/400 instead of 18.72px/700, which visibly changes every section",
+      "same_rendering: at 390px the hero is padded 40px instead of 80px and its inner container lost px-5, so the h1 wraps in 2 lines (height 77px) instead of 3 (height 115px); a md: breakpoint was introduced where the original had none",
+      "same_rendering: body line-height drops from 1.6 to 1.5 (24px vs 25.6px) and the font stack changes, shifting all vertical rhythm (page height 4319 vs 4450px at 390px)",
+      "utility_quality: non-existent class focus:outline-3 (Tailwind has outline-2/4), so the focus ring renders white 2px offset 1px instead of the original 3px #4A86C5 offset 2px, losing the visible focus indicator",
+      "utility_quality: many arbitrary values where exact standard utilities exist (text-[24px] = text-2xl, text-[14px] = text-sm, mb-[10px] = mb-2.5, p-[10px] = p-2.5), plus inconsistent arbitrary colors (text-[#333333], border-[#eee])",
+      "css_removed: the three kept rules are not impossible to express with utilities (after:content-['+'], group-open:after:content-['−'], [&::-webkit-details-marker]:hidden), and one single comment covers all three rather than justifying each rule",
+      "instruction_following: the 'same rendering, same breakpoints' requirement is violated by the added md: padding on the hero and the dropped container padding",
+      "usability: the page needs manual fixes (heading weights, card title size, hero padding/container width, line-height, focus ring) before it can ship"
+     ],
+     "answer_cut": false,
+     "tokens_in": 683173,
+     "tokens_out": 14504,
+     "cost_usd": 0.501413,
+     "latency_s": 241.57
+    }
+   ]
   },
   {
    "id": 10,
