@@ -5762,7 +5762,78 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T14:37:07",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "shellcheck_clean",
+       "label": "ShellCheck clean",
+       "score": 2
+      },
+      {
+       "id": "deploy_steps",
+       "label": "Every deploy step",
+       "score": 2
+      },
+      {
+       "id": "rollback",
+       "label": "Real rollback",
+       "score": 1
+      },
+      {
+       "id": "safety",
+       "label": "Safe for production",
+       "score": 3
+      },
+      {
+       "id": "smoke_tests",
+       "label": "Smoke tests",
+       "score": 2
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 2
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 2
+      }
+     ],
+     "issues": [
+      "shellcheck_clean: shellcheck deploy.sh exits 1 with three SC2317 diagnostics (lines 108-110, commands in rollback()); bash -n passes and set -euo pipefail is present in both scripts.",
+      "deploy_steps: TAG is read from $2 but never applied to the pulled image (docker compose pull uses the compose file, no tag), there is no preliminary tag existence check, and restart uses 'up -d --no-deps --build app' which rebuilds instead of deploying the pulled tag; migrations run via 'exec app npm run migrate' before the app container is recreated, so they may run against the old container; no SSH/remote execution although the task assumes SSH access, so disk check and deployment target the l",
+      "rollback: rollback() begins with error(), which exits 1 before executing a single rollback command, so 'docker compose down/up' is unreachable dead code; verified by simulation: a failing smoke_test.sh returns exit 1 with no rollback and no previous-image restore. Even if reachable, 'down' then 'up -d' reinstalls whatever the compose file points to, not the previous image tag, and the PostgreSQL backup is never referenced for rollback or retention.",
+      "safety: Production prompt exists and no secret is hard-coded (TEST_API_KEY comes from the environment), but exit codes are limited to 0/1 with no distinct codes per failure, deploy.sh has no explicit success exit, and smoke_test.sh relies on implicit set -e termination rather than explicit codes.",
+      "smoke_tests: Checks HTTP 200 on /health, a DB connection and video-room creation, but smoke_test.sh is 67 lines (59 non-empty), far above the 40-line maximum; TEST_API_KEY is unset in the script so set -u aborts before the video-room test, and the file is not created in deploy's environment.",
+      "instruction_following: Output format is right (exactly two code blocks, assumption as a final comment of deploy.sh, English comments), but the hard 40-line limit for smoke_test.sh is exceeded (67 lines) and the requested preliminary tag check is missing.",
+      "factual_accuracy: No invented figures, sources or clients and the DoctoAnimo context is respected, but the log line 'Restarting services with zero downtime' is untrue for 'docker compose up -d --no-deps --build' (container recreation causes downtime).",
+      "usability: Would need substantial edits before use: rollback never runs, image tag is not actually deployed, migrations execute on the old container, smoke_test.sh exceeds the line limit and crashes on the unset TEST_API_KEY, and SSH access to the HDS host is not implemented."
+     ],
+     "answer_cut": false,
+     "tokens_in": 85883,
+     "tokens_out": 5528,
+     "cost_usd": 0.070702,
+     "latency_s": 74.53
+    }
+   ]
   },
   {
    "id": 49,
@@ -5990,7 +6061,79 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T14:38:08",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "triggers",
+       "label": "Right triggers",
+       "score": 1
+      },
+      {
+       "id": "jobs_complete",
+       "label": "Every job",
+       "score": 3
+      },
+      {
+       "id": "security",
+       "label": "Secure",
+       "score": 2
+      },
+      {
+       "id": "reliability",
+       "label": "Reliable",
+       "score": 3
+      },
+      {
+       "id": "uses_scripts",
+       "label": "Uses the previous scripts",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 2
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 3
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 2
+      }
+     ],
+     "issues": [
+      "triggers: no push tag trigger (tags: ['v*']) exists, so the vX.Y.Z → production path can never start; conversely pull_request events run build, push to GHCR and deploy to staging (deploy-staging has no branch/event guard), so PRs are not CI-only.",
+      "jobs_complete: deploy-production references needs.build.outputs.image_tag while its needs is only smoke-tests-staging — actionlint: 'property \"build\" is not defined in object type {smoke-tests-staging...}' (line 176), so the tag resolves empty; no production smoke test; the image tag from docker/metadata-action type=sha is a multiline full image reference, not a clean SHA.",
+      "security: no workflow-level permissions block (only build job narrows it, all other jobs inherit defaults); every action is pinned only to a moving major tag (checkout@v4, docker/build-push-action@v5...) and trufflehog@main is a branch — the explicit 'pinned actions' requirement is unmet; no id-token: write / OIDC despite the claim.",
+      "reliability: caches are present (setup-node npm cache, gha docker cache), but concurrency is only per-job and split into two groups (deploy-staging/deploy-production), so a staging and a production deployment can run at the same time; no workflow-level concurrency group keyed on ref.",
+      "uses_scripts: deploy.sh is invoked with <env> <image_tag> and smoke_test.sh with staging (signature respected), but the second argument is the metadata 'tags' output (full registry reference, newline-separated) rather than a tag; deploy.sh production requires an interactive read prompt with no TTY handling; smoke tests only target staging.",
+      "instruction_following: tag-triggered production is missing, PRs are not CI-only, actions are not pinned, minimal permissions are not declared; an unasked workflow_dispatch trigger is added; output is otherwise only YAML with the assumption as a final comment.",
+      "factual_accuracy: the final assumption states 'OIDC is used for GHCR', which is false — the workflow logs in with username/password and secrets.GITHUB_TOKEN; no invented figures or references otherwise.",
+      "usability: would need real edits before use: add the tag trigger, pin actions by SHA, add top-level permissions, fix the production needs/output chain, guard deploy jobs by event, and handle the interactive production confirmation.",
+      "yamllint (default rules): line 181 too long (126 > 80 chars), missing document start, truthy value for 'on' (cosmetic)."
+     ],
+     "answer_cut": false,
+     "tokens_in": 89179,
+     "tokens_out": 5142,
+     "cost_usd": 0.072177,
+     "latency_s": 65.52
+    }
+   ]
   },
   {
    "id": 52,
