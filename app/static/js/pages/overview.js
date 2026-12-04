@@ -65,12 +65,14 @@ export async function loadOverview() {
   clearTimeout(ovTimer);
   const stats = $("#ov-stats");
   if (!stats.children.length) stats.innerHTML = '<div class="stat skeleton"></div>'.repeat(4);
-  const [team, sum, local] = await Promise.all([
+  const [team, sum, local, arch] = await Promise.all([
     api("/api/team").catch(() => null),
-    api("/api/summary").catch(() => null),
+    // Leaderboard: every PC's results (pc=*), not only this PC's
+    api("/api/summary?pc=*").catch(() => null),
     api("/api/campaigns").catch(() => []),
+    api("/api/archive").catch(() => null),
   ]);
-  renderOverviewStats(team, sum);
+  renderOverviewStats(team, sum, arch);
   renderOverviewLive(local);
   renderOverviewBoard(sum);
   renderOverviewActivity(team);
@@ -83,15 +85,26 @@ async function refreshOverviewLive() {
   ovTimer = setTimeout(refreshOverviewLive, 5000);
 }
 
-function renderOverviewStats(team, sum) {
-  const camps = (team && team.campaigns) || [];
+// When a campaign ended (shared file), else when it was launched: a long campaign launched first can end last.
+const ovWhen = c => String(c.finished_at || c.created_at || "");
+// Same rule as History: archived by hand by the team (latest choice wins), else automatically when made with an
+// older version of the prompts. Archived campaigns are left out of the figures.
+function isArchived(c, arch) {
+  const e = arch && arch.entries && arch.entries[c.file];
+  if (e) return !!e.archived;
+  const cur = (arch && arch.prompts_version) || state.cat.prompts_version;
+  return !!c.prompts_version && !!cur && c.prompts_version !== cur;
+}
+
+function renderOverviewStats(team, sum, arch) {
+  const camps = ((team && team.campaigns) || []).filter(c => !isArchived(c, arch));
   const runs = camps.reduce((a, c) => a + (c.success || 0), 0);
   const checked = camps.reduce((a, c) => a + (c.checked || 0), 0),
     passed = camps.reduce((a, c) => a + (c.passed || 0), 0);
   const pcs = new Set(camps.map(c => c.pc)).size;
   const rows = ((sum && sum.rows) || []).filter(r => r.checked >= 3);
   const best = rows.slice().sort((a, b) => b.pass_rate - a.pass_rate || b.runs - a.runs)[0];
-  const last = camps.slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0];
+  const last = camps.slice().sort((a, b) => ovWhen(b).localeCompare(ovWhen(a)))[0];
   const html = [
     ovStat({
       label: T("Runs"),
@@ -129,7 +142,7 @@ function renderOverviewStats(team, sum) {
           label: T("Last campaign"),
           text: last.name || T("Untitled"),
           icon: OV_ICON('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
-          sub: `${esc(last.author || last.pc)} · ${esc(ovMachine(last.machine))} · ${esc(ovAgo(last.created_at))}`,
+          sub: `${esc(last.author || last.pc)} · ${esc(ovMachine(last.machine))} · ${esc(ovAgo(ovWhen(last)))}`,
         })
       : ovStat({
           label: T("Last campaign"),
@@ -188,18 +201,19 @@ function renderOverviewLive(local) {
 
 function renderOverviewBoard(sum) {
   const rows = ((sum && sum.rows) || [])
-    .filter(r => r.checked > 0)
-    .sort((a, b) => b.pass_rate - a.pass_rate || b.runs - a.runs)
+    // Ranked on the AI judge: mean of its scores out of 5 (every criterion of every graded answer)
+    .filter(r => r.judge && r.judge.score != null)
+    .sort((a, b) => b.judge.score - a.judge.score || b.judge.graded - a.judge.graded)
     .slice(0, 6);
   const g = sum && (sum.groups || []).find(x => x.id === sum.group),
     pc = sum && (sum.pcs || []).find(p => p.pc === sum.pc);
   $("#ov-board-sub").textContent = rows.length
-    ? T("Share of automatic checks passed") +
-      (pc ? " · " + ovMachine(pc.machine) : "") +
+    ? T("Mean AI judge score, out of 5") +
+      (sum.pc === "*" ? " · " + T("every PC of the team") : pc ? " · " + ovMachine(pc.machine) : "") +
       (g && g.num_ctx ? " · " + T`context ${g.num_ctx.toLocaleString("en-US")}` : "")
     : "";
   if (!rows.length) {
-    $("#ov-board").innerHTML = `<div class="empty"><p>${T("No checked run yet.")}</p></div>`;
+    $("#ov-board").innerHTML = `<div class="empty"><p>${T("No answer graded by the AI judge yet.")}</p></div>`;
     return;
   }
   $("#ov-board").innerHTML = rows
@@ -209,11 +223,11 @@ function renderOverviewBoard(sum) {
       <span class="lb-rank">${i + 1}` +
         `</span>
       <span class="lb-name"><b>${esc(ovModel(r.model))}</b><small>` +
-        `${esc(ovHarness(r.harness))} · ${T`${esc(r.runs)} runs`}</small>` +
+        `${esc(ovHarness(r.harness))} · ${T`${esc(r.judge.graded)} graded`}</small>` +
         `</span>
-      <span class="lb-track"><i style="width:${Math.round(100 * r.pass_rate)}%">` +
+      <span class="lb-track"><i style="width:${Math.round((100 * r.judge.score) / 5)}%">` +
         `</i></span>
-      <span class="lb-v">${ovPct(r.pass_rate)}</span></div>`
+      <span class="lb-v" title="${T`${esc(r.judge.graded)} answer(s) graded`}">${r.judge.score.toFixed(1)}<small>/5</small></span></div>`
     )
     .join("");
 }
@@ -221,7 +235,7 @@ function renderOverviewBoard(sum) {
 function renderOverviewActivity(team) {
   const camps = ((team && team.campaigns) || [])
     .slice()
-    .sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))
+    .sort((a, b) => ovWhen(b).localeCompare(ovWhen(a)))
     .slice(0, 6);
   if (!camps.length) {
     $("#ov-activity").innerHTML =
@@ -238,7 +252,7 @@ function renderOverviewActivity(team) {
         return `<tr><td><b>${esc(c.name || T("Untitled"))}</b></td><td>${esc(c.author || c.pc)}</td><td class="mut">${esc(ovMachine(c.machine) || "–")}</td>
         <td class="mut">${esc(ms.slice(0, 2).map(ovModel).join(", "))}${ms.length > 2 ? ` +${ms.length - 2}` : ""}</td>
         <td class="n">${esc(c.success || 0)}</td><td class="n">${c.checked ? `<span class="badge ${c.passed / c.checked >= 0.5 ? "ok" : "warn"}">${esc(c.passed)}/${esc(c.checked)}</span>` : "–"}</td>
-        <td class="n mut">${esc(ovAgo(c.created_at))}</td></tr>`;
+        <td class="n mut">${esc(ovAgo(ovWhen(c)))}</td></tr>`;
       })
       .join("")}` +
     `</tbody></table>`;

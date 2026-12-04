@@ -95,10 +95,12 @@ const promptRow = p =>
     value: p.id,
     checked: true,
     cells: [
-      `<span class="name">${esc(p.title)}</span>` +
+      // Title and "chained" mark in one cell: the row is a 4-column grid, a 5th item pushed every cell to the right.
+      `<span class="name">${esc(p.title)}` +
         (p.depends_on
           ? ` <span class="chain-mark" title="${T("Uses the answer to another prompt")}">${T("chained")}</span>`
-          : ""),
+          : "") +
+        `</span>`,
       `<span class="tag">${esc(DOMAIN[p.domain] || p.domain)}</span>`,
       `<span class="num" data-checks="${esc(p.id)}">–</span>`,
     ],
