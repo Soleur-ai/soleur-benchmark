@@ -5686,7 +5686,74 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:38:19",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "factor_coverage",
+       "label": "Six factors",
+       "score": 5
+      },
+      {
+       "id": "item_specificity",
+       "label": "Specific to DoctoAnimo",
+       "score": 3
+      },
+      {
+       "id": "factor_placement",
+       "label": "Items in the right factor",
+       "score": 5
+      },
+      {
+       "id": "opportunity_threat",
+       "label": "One justified label",
+       "score": 5
+      },
+      {
+       "id": "uncertain_as_trend",
+       "label": "Uncertain facts as trends",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "item_specificity: several items are generic market trends rather than specific to DoctoAnimo, its clinics, pet owners, HDS, competitors or barriers.",
+      "uncertain_as_trend: some uncertain impacts are stated as facts rather than trends, e.g. reduced carbon footprint and reduced physical resource usage.",
+      "factual_accuracy: some broad claims such as state-supported digitalization, pet humanization spending and carbon-footprint benefits are not supported by the provided context.",
+      "usability: the table is usable but needs edits to make several items more DoctoAnimo-specific and to phrase uncertain impacts as trends."
+     ],
+     "answer_cut": false,
+     "tokens_in": 1978,
+     "tokens_out": 3369,
+     "cost_usd": 0.008339,
+     "latency_s": 24.49
+    }
+   ]
   },
   {
    "id": 56,
