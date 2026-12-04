@@ -1296,7 +1296,7 @@
      "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
      "mode": "harness",
      "criteria_version": "f78a9bc2003c",
-     "created_at": "2026-12-04T13:32:14",
+     "created_at": "2026-12-04T13:33:35",
      "verdict": "pass",
      "scores": [
       {
@@ -1332,7 +1332,7 @@
       {
        "id": "instruction_following",
        "label": "Follows every instruction",
-       "score": 5
+       "score": 4
       },
       {
        "id": "factual_accuracy",
@@ -1347,18 +1347,20 @@
       {
        "id": "usability",
        "label": "Usable as is",
-       "score": 5
+       "score": 4
       }
      ],
      "issues": [
-      "error_handling: header validation only runs while iterating rows, so a header-only or empty CSV with missing columns silently prints [] and exits 0 instead of signalling the missing column",
-      "error_handling: data errors (missing file/column, invalid date) exit with code 1, the same code used for 'duplicates found', so a caller cannot distinguish an error from a detection"
+      "error_handling: missing-column detection happens inside the row loop, so a header-only or empty CSV with missing columns returns [] and exit 0 instead of an error; the message also dumps an unordered Python set repr",
+      "error_handling: an unparsable created_at on a non-subscription or non-succeeded row is silently skipped rather than reported",
+      "code_quality: header validation is re-checked on every row (O(n) redundant work) and the tests import an unused `json` while the test functions carry no type hints despite the 'typed functions' brief",
+      "instruction_following: the 'Assumption:' comment sits at the end of the script block, not at the very end of the answer (the tests block follows it)"
      ],
      "answer_cut": false,
-     "tokens_in": 89812,
-     "tokens_out": 3806,
-     "cost_usd": 0.069849,
-     "latency_s": 35.83
+     "tokens_in": 115675,
+     "tokens_out": 3978,
+     "cost_usd": 0.08805,
+     "latency_s": 76.38
     }
    ]
   },
