@@ -76,7 +76,8 @@ async function loadPrompt() {
   const fill = (sel, opts) => {
     const cur = sel.value;
     sel.innerHTML =
-      `<option value="">all</option>` + opts.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join("");
+      `<option value="">${T("all")}</option>` +
+      opts.map(([v, l]) => `<option value="${esc(v)}">${esc(l)}</option>`).join("");
     if (opts.some(o => o[0] === cur)) sel.value = cur;
   };
   const uniq = (f, l) => [...new Map(scRuns.map(r => [f(r), l(r)])).entries()].sort((a, b) => a[1].localeCompare(b[1]));
@@ -91,7 +92,7 @@ async function loadPrompt() {
     $("#sc-harn"),
     uniq(
       r => r.harness,
-      r => (r.harness === "direct" ? "No harness" : scHarn(r.harness))
+      r => (r.harness === "direct" ? T("No harness") : scHarn(r.harness))
     )
   );
   const shown = scRuns.filter(
@@ -159,12 +160,12 @@ function renderChips() {
         r =>
           `<span class="mchip" title="${esc(scModel(r.model) + " · " + scHarn(r.harness) + " · " + (r.machine || r.pc))}">` +
           `${esc(label(r))}` +
-          `<button type="button" class="mchip-x" data-rm="${esc(scKey(r))}" aria-label="Remove ${esc(label(r))}">✕</button>` +
+          `<button type="button" class="mchip-x" data-rm="${esc(scKey(r))}" aria-label="${T`Remove ${esc(label(r))}`}">✕</button>` +
           `</span>`
       )
       .join("") +
     (others.length
-      ? `<details class="madd"><summary class="mchip add">+ Add a model · ${scCombos.length} answered</summary>` +
+      ? `<details class="madd"><summary class="mchip add">${T`+ Add a model · ${scCombos.length} answered`}</summary>` +
         `<div class="madd-menu">` +
         `${others.map(r => `<button type="button" data-add="${esc(scKey(r))}">${esc(label(r))}</button>`).join("")}` +
         `</div></details>`
@@ -203,34 +204,34 @@ function renderSimple() {
         const maker = (String(m.label || "").match(/\((.*?)[,)]/) || [])[1] || "";
         const verdict =
           r.passed === 1 || r.passed === true
-            ? '<span class="pill s-success">Passed</span>'
+            ? `<span class="pill s-success">${T("Passed")}</span>`
             : r.passed === 0 || r.passed === false
-              ? '<span class="pill s-error">Failed</span>'
-              : '<span class="pill">To grade by hand</span>';
+              ? `<span class="pill s-error">${T("Failed")}</span>`
+              : `<span class="pill">${T("To grade by hand")}</span>`;
         const cost =
           m.cloud || (r.cost_usd || 0) > 0
             ? `$${(r.cost_usd || 0).toLocaleString("en-US", { maximumFractionDigits: 4 })}`
-            : "Free";
+            : T("Free");
         const checks = (r.checks || []).filter(c => c.ok != null);
         return (
           `<article class="ac">` +
           `<header class="ac-head"><div class="ac-title"><b>${esc(scModel(r.model))}</b>` +
           `<span>` +
-          `${esc([maker, r.harness === "direct" ? "no harness" : scHarn(r.harness), scMach(r.machine || r.pc)].filter(Boolean).join(" · "))}` +
+          `${esc([maker, r.harness === "direct" ? T("no harness") : scHarn(r.harness), scMach(r.machine || r.pc)].filter(Boolean).join(" · "))}` +
           `</span></div>` +
-          `<div class="ac-meta">${verdict}<span class="chip-m" title="Total time to get the answer">` +
+          `<div class="ac-meta">${verdict}<span class="chip-m" title="${T("Total time to get the answer")}">` +
           `${esc(scDur(r.latency_s))}</span>` +
-          `${r.tokens_out != null ? `<span class="chip-m" title="Tokens of the answer">${esc(r.tokens_out.toLocaleString("en-US"))} tokens</span>` : ""}` +
-          `<span class="chip-m" title="Estimated cost of this run">${esc(cost)}</span></div>` +
+          `${r.tokens_out != null ? `<span class="chip-m" title="${T("Tokens of the answer")}">${esc(r.tokens_out.toLocaleString("en-US"))} tokens</span>` : ""}` +
+          `<span class="chip-m" title="${T("Estimated cost of this run")}">${esc(cost)}</span></div>` +
           (runs.length > 1
-            ? `<div class="ac-reps"><span>Run</span>` +
+            ? `<div class="ac-reps"><span>${T("Run")}</span>` +
               `${runs.map((_, n) => `<button type="button" class="${n === k ? "on" : ""}" data-col="${esc(key)}" data-rep="${n}" aria-pressed="${n === k}">${n + 1}</button>`).join("")}` +
               `</div>`
             : "") +
           `</header>` +
           `<div class="ac-body">${answer(r.response)}${filesView(r.files)}</div>` +
           (checks.length
-            ? `<footer class="ac-foot"><p>Automatic checks</p><ul>` +
+            ? `<footer class="ac-foot"><p>${T("Automatic checks")}</p><ul>` +
               `${checks.map(c => `<li class="${c.ok ? "ok" : "ko"}">${c.ok ? "✔" : "✘"} ${esc(cname(c.name))}${c.detail ? ` · ${esc(c.detail)}` : ""}</li>`).join("")}` +
               `</ul></footer>`
             : "") +
@@ -239,14 +240,14 @@ function renderSimple() {
       })
       .join("") ||
     (scCombos.length
-      ? '<div class="panel sc-empty"><div class="empty"><p>Pick at least one model above.</p></div></div>'
+      ? `<div class="panel sc-empty"><div class="empty"><p>${T("Pick at least one model above.")}</p></div></div>`
       : `<div class="panel sc-empty"><div class="empty">` +
         `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">` +
         `<rect x="3" y="4" width="7" height="16" rx="1.5"/>` +
         `<rect x="14" y="4" width="7" height="16" rx="1.5"/>` +
         `</svg>
-      <p>No answer to compare for this instruction yet. Launch a campaign with it, then come back here.</p>` +
-        `<button class="sec" type="button" data-go="new">New campaign</button></div></div>`);
+      <p>${T("No answer to compare for this instruction yet. Launch a campaign with it, then come back here.")}</p>` +
+        `<button class="sec" type="button" data-go="new">${T("New campaign")}</button></div></div>`);
   $$("#sc-cols [data-rep]").forEach(
     b =>
       (b.onclick = () => {

@@ -10,14 +10,14 @@ let cloudT,
   cloudN = 0; // cloud model search: typing delay timer, and request counter (latest answer wins)
 
 const DOMAIN = {
-  engineering: "Engineering",
-  marketing: "Marketing",
-  legal: "Legal",
-  finance: "Finance",
-  operations: "Operations",
-  product: "Product",
-  sales: "Sales",
-  support: "Support",
+  engineering: T("Engineering"),
+  marketing: T("Marketing"),
+  legal: T("Legal"),
+  finance: T("Finance"),
+  operations: T("Operations"),
+  product: T("Product"),
+  sales: T("Sales"),
+  support: T("Support"),
 };
 
 // Expected duration of one run: same model × harness × prompt, else same model × harness (same rule as the server).
@@ -50,10 +50,10 @@ function modelRow(m) {
   const [, name = m.label || m.id, maker = ""] = String(m.label || m.id).match(/^(.*?)\s*\((.*)\)\s*$/) || [];
   const missing = m.installed === false;
   const who = missing
-    ? `<span class="dim warn" title="ollama pull ${esc(m.id)}">Not downloaded</span>`
+    ? `<span class="dim warn" title="ollama pull ${esc(m.id)}">${T("Not downloaded")}</span>`
     : m.cloud
       ? `<span class="dim">` +
-        `${esc([m.provider || "Cloud", m.price_unknown ? "price not published" : "paid", m.user_added ? "added by search" : ""].filter(Boolean).join(" · "))}` +
+        `${esc([m.provider || T("Cloud"), m.price_unknown ? T("price not published") : T("paid"), m.user_added ? T("added by search") : ""].filter(Boolean).join(" · "))}` +
         `</span>`
       : `<span class="dim">${esc(maker.replace(/,\s*/, " · ") || mname(m.id))}</span>`;
   return tableRow({
@@ -73,8 +73,8 @@ function harnessRow(h) {
   const off = h.available === false;
   const what =
     h.id === "direct"
-      ? "The model alone, without tools"
-      : "Agent with tools" + (h.min_ctx ? ` · needs ${h.min_ctx.toLocaleString("en-US")} tokens of context` : "");
+      ? T("The model alone, without tools")
+      : T("Agent with tools") + (h.min_ctx ? T` · needs ${h.min_ctx.toLocaleString("en-US")} tokens of context` : "");
   return tableRow({
     group: "h",
     value: h.id,
@@ -84,8 +84,8 @@ function harnessRow(h) {
       `<span class="name">${esc(h.label)}</span>`,
       `<span class="dim">${esc(what)}</span>`,
       off
-        ? `<span class="state">Not installed · <a href="#/harnesses" data-go="harnesses">Install</a></span>`
-        : `<span class="state ready">Ready</span>`,
+        ? `<span class="state">${T("Not installed")} · <a href="#/harnesses" data-go="harnesses">${T("Install")}</a></span>`
+        : `<span class="state ready">${T("Ready")}</span>`,
     ],
   });
 }
@@ -96,7 +96,9 @@ const promptRow = p =>
     checked: true,
     cells: [
       `<span class="name">${esc(p.title)}</span>` +
-        (p.depends_on ? ` <span class="chain-mark" title="Uses the answer to another prompt">chained</span>` : ""),
+        (p.depends_on
+          ? ` <span class="chain-mark" title="${T("Uses the answer to another prompt")}">${T("chained")}</span>`
+          : ""),
       `<span class="tag">${esc(DOMAIN[p.domain] || p.domain)}</span>`,
       `<span class="num" data-checks="${esc(p.id)}">–</span>`,
     ],
@@ -113,13 +115,13 @@ export function renderModels() {
       .map(modelRow)
       .join("") +
     (others.length
-      ? `<div class="tr grp"><span></span><span>Other models installed in Ollama</span></div>` +
+      ? `<div class="tr grp"><span></span><span>${T("Other models installed in Ollama")}</span></div>` +
         others.map(modelRow).join("")
       : "");
   $("#models-cloud").innerHTML = cloud.length
-    ? `<p class="tbl-note">Never checked by default: every run uses paid tokens (the first million are free with Scaleway).</p>` +
+    ? `<p class="tbl-note">${T("Never checked by default: every run uses paid tokens (the first million are free with Scaleway).")}</p>` +
       cloud.map(modelRow).join("")
-    : `<p class="tbl-note">No cloud model yet: add <code>SCW_SECRET_KEY</code> to <code>.env</code>, then restart the app. You can already browse the catalog below.</p>`;
+    : `<p class="tbl-note">${T("No cloud model yet: add <code>SCW_SECRET_KEY</code> to <code>.env</code>, then restart the app. You can already browse the catalog below.")}</p>`;
   if (keep)
     $$("input[name=m]").forEach(x => {
       if (!x.disabled) x.checked = keep.has(x.value);
@@ -132,7 +134,7 @@ function renderHarnesses() {
   $("#harnesses").innerHTML =
     ready.map(harnessRow).join("") +
     (off.length
-      ? `<button class="tbl-more" type="button" id="h-more" aria-expanded="false" aria-controls="h-off">Show ${off.length} harness${off.length > 1 ? "es" : ""} not installed on this PC</button>` +
+      ? `<button class="tbl-more" type="button" id="h-more" aria-expanded="false" aria-controls="h-off">${showOff(off.length)}</button>` +
         `<div id="h-off" hidden>${off.map(harnessRow).join("")}</div>`
       : "");
   const more = $("#h-more");
@@ -141,11 +143,11 @@ function renderHarnesses() {
       const open = more.getAttribute("aria-expanded") !== "true";
       more.setAttribute("aria-expanded", open);
       $("#h-off").hidden = !open;
-      more.textContent = open
-        ? "Hide the harnesses not installed"
-        : `Show ${off.length} harness${off.length > 1 ? "es" : ""} not installed on this PC`;
+      more.textContent = open ? T("Hide the harnesses not installed") : showOff(off.length);
     };
 }
+const showOff = n =>
+  n > 1 ? T`Show ${n} harnesses not installed on this PC` : T`Show ${n} harness not installed on this PC`;
 // "Select all" box of a table header: checked, empty, or "–" when only part of the rows is selected.
 function syncAll(box, inputs) {
   const on = inputs.filter(x => x.checked).length;
@@ -181,31 +183,31 @@ async function cloudSearch() {
   if (n !== cloudN) return; // a newer keystroke already started another search
   const p = r.providers[0] || {},
     nb =
-      `${r.total} result${r.total > 1 ? "s" : ""}` +
-      (r.total > r.items.length ? ` (${r.items.length} shown: type more to narrow)` : "");
+      T`${r.total} result${r.total > 1 ? "s" : ""}` +
+      (r.total > r.items.length ? T` (${r.items.length} shown: type more to narrow)` : "");
   $("#cloud-st").innerHTML = p.live
-    ? `Live list from ${esc(p.provider)} and app catalog · ${nb}`
+    ? T`Live list from ${esc(p.provider)} and app catalog · ${nb}`
     : p.key
-      ? `<span class="warn">Live list unavailable (${esc(p.error || "?")})</span>: app catalog only · ${nb}`
-      : `App catalog (prices from Nov. 2026) · ${nb}. To use them, add <code>` +
-        `${esc(p.key_env || "the key")}</code> to <code>.env</code>.`;
+      ? T`<span class="warn">Live list unavailable (${esc(p.error || "?")})</span>: app catalog only · ${nb}`
+      : T`App catalog (prices from Nov. 2026) · ${nb}. To use them, add <code>${esc(p.key_env || T("the key"))}</code> to <code>.env</code>.`;
   $("#cloud-res").innerHTML =
     r.items
       .map(
         i =>
           `<div class="cres"><div class="cres-body"><b>${esc(i.label)}</b><code>${esc(i.id)}</code>` +
           `<span>` +
-          `${i.ctx ? Math.round(i.ctx / 1000) + "k context · " : ""}${i.in_eur != null ? `${eur(i.in_eur)} in / ${eur(i.out_eur)} out per million tokens` : "price not published"}` +
-          `${i.live === false ? ' · <span class="warn">not in the live list</span>' : i.live && !i.in_catalog ? " · found live" : ""}` +
+          `${i.ctx ? T`${Math.round(i.ctx / 1000)}k context · ` : ""}` +
+          `${i.in_eur != null ? T`${eur(i.in_eur)} in / ${eur(i.out_eur)} out per million tokens` : T("price not published")}` +
+          `${i.live === false ? ` · <span class="warn">${T("not in the live list")}</span>` : i.live && !i.in_catalog ? T(" · found live") : ""}` +
           `</span></div>` +
           (i.default
-            ? '<span class="cres-done">Already listed</span>'
+            ? `<span class="cres-done">${T("Already listed")}</span>`
             : i.added
-              ? `<button class="sec" data-crm="${esc(i.id)}" data-cp="${esc(i.provider)}">Remove</button>`
-              : `<button class="sec" data-cadd="${esc(i.id)}" data-cp="${esc(i.provider)}">Add</button>`) +
+              ? `<button class="sec" data-crm="${esc(i.id)}" data-cp="${esc(i.provider)}">${T("Remove")}</button>`
+              : `<button class="sec" data-cadd="${esc(i.id)}" data-cp="${esc(i.provider)}">${T("Add")}</button>`) +
           `</div>`
       )
-      .join("") || '<p class="cres-empty">No model found.</p>';
+      .join("") || `<p class="cres-empty">${T("No model found.")}</p>`;
   $$("#cloud-res [data-cadd],#cloud-res [data-crm]").forEach(
     b =>
       (b.onclick = async () => {
@@ -256,21 +258,22 @@ export function plan() {
     ["p", ps],
   ].forEach(([k, l]) => {
     const el = $("#n-" + k);
-    el.innerHTML = `<b>${l.length}</b> of ${totals[k]}`;
+    el.innerHTML = T`<b>${l.length}</b> of ${totals[k]}`;
     el.classList.toggle("zero", !l.length);
   });
   syncAll($("#all-m"), localModelInputs());
   syncAll($("#all-p"), promptInputs());
   const pl = (x, w, ws) => `${x} ${x === 1 ? w : ws}`;
   $("#plan-n").textContent = n.toLocaleString("en-US");
-  $("#plan-unit").textContent = n === 1 ? "run" : "runs";
+  $("#plan-unit").textContent = n === 1 ? T("run") : T("runs");
   $("#plan-formula").textContent =
-    `${pl(ms.length, "model", "models")} × ${pl(hs.length, "harness", "harnesses")} × ${pl(ps.length, "prompt", "prompts")} × ${r}`;
+    `${pl(ms.length, T("model"), T("models"))} × ${pl(hs.length, T("harness"), T("harnesses"))} × ` +
+    `${pl(ps.length, T("prompt"), T("prompts"))} × ${r}`;
   $("#plan-eta").textContent = !n
-    ? "Pick at least one model, one harness and one prompt."
+    ? T("Pick at least one model, one harness and one prompt.")
     : unk === n
-      ? "Duration unknown: no past run on this PC for these choices."
-      : `About ${fmtDuration(tot)} on this PC${unk ? `, plus ${pl(unk, "run", "runs")} never timed` : ""}`;
+      ? T("Duration unknown: no past run on this PC for these choices.")
+      : T`About ${fmtDuration(tot)} on this PC` + (unk ? T`, plus ${pl(unk, T("run"), T("runs"))} never timed` : "");
 }
 
 // ---------- GitHub notice (results not shared) ----------
@@ -309,7 +312,7 @@ function renderPresets() {
           `<button class="preset" type="button" data-preset="${esc(p.id)}" aria-pressed="false" title="${esc(p.description || "")}">` +
           `${esc(p.label)}</button>`
       )
-      .join("") || '<span class="nr-sub">No preset.</span>';
+      .join("") || `<span class="nr-sub">${T("No preset.")}</span>`;
   $$("#presets [data-preset]").forEach(b => (b.onclick = () => applyPreset(ps.find(p => p.id === b.dataset.preset))));
 }
 function applyPreset(p) {
@@ -433,7 +436,7 @@ async function launch() {
     state.detailDismissed = false;
     show("campaigns");
     openDetail(r.id);
-    toast(`Campaign #${r.id} launched`, "live");
+    toast(T`Campaign #${r.id} launched`, "live");
   } catch (e) {
     $("#newmsg").textContent = e.message;
   }
@@ -456,12 +459,12 @@ export async function loadJudgeChoice() {
   const pick =
     saved != null && (saved === "" || ok.includes(saved)) ? saved : ok.includes(cfg.default) ? cfg.default : "";
   $("#judge").innerHTML =
-    '<option value="">No AI judge</option>' +
+    `<option value="">${T("No AI judge")}</option>` +
     cfg.judges
       .map(
         j =>
           `<option value="${esc(j.id)}"${j.unavailable ? " disabled" : ""}${j.id === pick ? " selected" : ""}>` +
-          `${esc(j.label)}${j.unavailable ? " — " + esc(j.unavailable) : ""}</option>`
+          `${esc(j.label)}${j.unavailable ? " — " + esc(I18N.TS(j.unavailable)) : ""}</option>`
       )
       .join("");
   $("#judge").onchange = e => {
@@ -495,7 +498,7 @@ export function initNewRun() {
     if (box && !box.checked) {
       box.checked = true;
       toast(
-        `Also selected "${(state.cat.prompts.find(x => x.id === p.depends_on) || {}).title}": the chained prompt uses its answer`
+        T`Also selected "${(state.cat.prompts.find(x => x.id === p.depends_on) || {}).title}": the chained prompt uses its answer`
       );
     }
   });
@@ -543,6 +546,6 @@ export function initNewRun() {
     .filter(m => m.num_ctx)
     .map(m => `${m.id}: ${m.num_ctx}`)
     .join(" · ");
-  $("#ctx").title = `Empty = value of config/models.yaml (${defs || "no Ollama model"})`;
-  $("#thr").title = `Empty = Ollama's choice (this PC: ${state.cat.defaults.cpu_count} cores)`;
+  $("#ctx").title = T`Empty = value of config/models.yaml (${defs || T("no Ollama model")})`;
+  $("#thr").title = T`Empty = Ollama's choice (this PC: ${state.cat.defaults.cpu_count} cores)`;
 }

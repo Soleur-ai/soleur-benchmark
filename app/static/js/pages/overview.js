@@ -14,7 +14,7 @@ const ovModel = id => {
 };
 const ovHarness = h =>
   h === "direct"
-    ? "no harness"
+    ? T("no harness")
     : (((state.cat && state.cat.harnesses) || []).find(x => x.id === h) || { label: h }).label;
 const ovMachine = m =>
   String(m || "")
@@ -23,10 +23,10 @@ const ovMachine = m =>
 function ovAgo(iso) {
   if (!iso) return "–";
   const s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
-  if (s < 60) return "just now";
-  if (s < 3600) return Math.floor(s / 60) + " min ago";
-  if (s < 86400) return Math.floor(s / 3600) + " h ago";
-  if (s < 86400 * 7) return Math.floor(s / 86400) + " d ago";
+  if (s < 60) return T("just now");
+  if (s < 3600) return T`${Math.floor(s / 60)} min ago`;
+  if (s < 86400) return T`${Math.floor(s / 3600)} h ago`;
+  if (s < 86400 * 7) return T`${Math.floor(s / 86400)} d ago`;
   return new Date(iso).toLocaleDateString(I18N.lang === "fr" ? "fr-FR" : "en-GB", { day: "numeric", month: "short" });
 }
 
@@ -94,14 +94,14 @@ function renderOverviewStats(team, sum) {
   const last = camps.slice().sort((a, b) => String(b.created_at).localeCompare(String(a.created_at)))[0];
   const html = [
     ovStat({
-      label: "Runs",
+      label: T("Runs"),
       value: runs,
       icon: OV_ICON('<path d="M3 12h4l3-8 4 16 3-8h4"/>'),
-      sub: `${camps.length} campaign${camps.length > 1 ? "s" : ""} · ${pcs} PC${pcs > 1 ? "s" : ""}`,
+      sub: T`${camps.length} campaign${camps.length > 1 ? "s" : ""} · ${pcs} PC${pcs > 1 ? "s" : ""}`,
     }),
     best
       ? ovStat({
-          label: "Best model",
+          label: T("Best model"),
           text: ovModel(best.model),
           icon: OV_ICON(
             '<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/>' +
@@ -109,33 +109,33 @@ function renderOverviewStats(team, sum) {
           ),
           sub:
             `<b class="up">${ovPct(best.pass_rate)}` +
-            `</b> checks passed · ${esc(ovHarness(best.harness))} · ${esc(ovMachine(best.machine))}`,
+            T`</b> checks passed · ${esc(ovHarness(best.harness))} · ${esc(ovMachine(best.machine))}`,
         })
       : ovStat({
-          label: "Best model",
+          label: T("Best model"),
           text: "–",
           icon: OV_ICON('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/>'),
-          sub: "No checked run yet",
+          sub: T("No checked run yet"),
         }),
     ovStat({
-      label: "Pass rate",
+      label: T("Pass rate"),
       value: checked ? Math.round((100 * passed) / checked) : 0,
       suffix: "%",
       icon: OV_ICON('<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>'),
-      sub: `${passed.toLocaleString("en-US")} of ${checked.toLocaleString("en-US")} checked runs`,
+      sub: T`${passed.toLocaleString("en-US")} of ${checked.toLocaleString("en-US")} checked runs`,
     }),
     last
       ? ovStat({
-          label: "Last campaign",
-          text: last.name || "Untitled",
+          label: T("Last campaign"),
+          text: last.name || T("Untitled"),
           icon: OV_ICON('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
           sub: `${esc(last.author || last.pc)} · ${esc(ovMachine(last.machine))} · ${esc(ovAgo(last.created_at))}`,
         })
       : ovStat({
-          label: "Last campaign",
+          label: T("Last campaign"),
           text: "–",
           icon: OV_ICON('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
-          sub: "Nothing shared yet",
+          sub: T("Nothing shared yet"),
         }),
   ].join("");
   const el = $("#ov-stats"),
@@ -153,30 +153,30 @@ function renderOverviewLive(local) {
     run = (local || []).find(c => c.status === "running");
   if (!run) {
     el.innerHTML =
-      `<div class="panel-head"><div><h2>On this PC</h2>` +
-      `<p class="panel-sub">No campaign running.</p></div></div>
+      `<div class="panel-head"><div><h2>${T("On this PC")}</h2>` +
+      `<p class="panel-sub">${T("No campaign running.")}</p></div></div>
       <div class="empty">` +
       `${OV_ICON('<path d="M5 3l14 9-14 9z"/>')}` +
-      `<p>Pick models, harnesses and prompts, then launch: progress shows up here live.</p>
-      <button class="sec" type="button" data-go="new">Set up a campaign</button>` +
+      `<p>${T("Pick models, harnesses and prompts, then launch: progress shows up here live.")}</p>
+      <button class="sec" type="button" data-go="new">${T("Set up a campaign")}</button>` +
       `</div>`;
     return;
   }
   const done = (run.counts.success || 0) + (run.counts.error || 0),
     pct = run.total ? Math.round((100 * done) / run.total) : 0;
   el.innerHTML =
-    `<div class="panel-head"><div><h2><i class="dot live"></i> Running now</h2>` +
-    `<p class="panel-sub">Campaign #${esc(run.id)}${run.name ? " · " + esc(run.name) : ""}</p>` +
+    `<div class="panel-head"><div><h2><i class="dot live"></i> ${T("Running now")}</h2>` +
+    `<p class="panel-sub">${T`Campaign #${esc(run.id)}`}${run.name ? " · " + esc(run.name) : ""}</p>` +
     `</div>
-      <button class="sec" type="button" data-go="campaigns">Open</button>` +
+      <button class="sec" type="button" data-go="campaigns">${T("Open")}</button>` +
     `</div>
-    <div class="live-num"><b>${done}</b><span>/ ${esc(run.total)} runs</span><em>` +
+    <div class="live-num"><b>${done}</b><span>${T`/ ${esc(run.total)} runs`}</span><em>` +
     `${pct}%</em>` +
     `</div>
     <div class="progress running" role="progressbar" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100">` +
     `<i style="width:${pct}%"></i></div>
     <p class="panel-sub">` +
-    `${run.counts.error ? `<span class="s-error">${esc(run.counts.error)} error${run.counts.error > 1 ? "s" : ""}</span> · ` : ""}${esc(run.counts.success || 0)} done</p>`;
+    `${run.counts.error ? `<span class="s-error">${T`${esc(run.counts.error)} error${run.counts.error > 1 ? "s" : ""}`}</span> · ` : ""}${T`${esc(run.counts.success || 0)} done`}</p>`;
 }
 
 function renderOverviewBoard(sum) {
@@ -187,10 +187,12 @@ function renderOverviewBoard(sum) {
   const g = sum && (sum.groups || []).find(x => x.id === sum.group),
     pc = sum && (sum.pcs || []).find(p => p.pc === sum.pc);
   $("#ov-board-sub").textContent = rows.length
-    ? `Share of automatic checks passed${pc ? " · " + ovMachine(pc.machine) : ""}${g && g.num_ctx ? " · context " + g.num_ctx.toLocaleString("en-US") : ""}`
+    ? T("Share of automatic checks passed") +
+      (pc ? " · " + ovMachine(pc.machine) : "") +
+      (g && g.num_ctx ? " · " + T`context ${g.num_ctx.toLocaleString("en-US")}` : "")
     : "";
   if (!rows.length) {
-    $("#ov-board").innerHTML = '<div class="empty"><p>No checked run yet.</p></div>';
+    $("#ov-board").innerHTML = `<div class="empty"><p>${T("No checked run yet.")}</p></div>`;
     return;
   }
   $("#ov-board").innerHTML = rows
@@ -200,7 +202,7 @@ function renderOverviewBoard(sum) {
       <span class="lb-rank">${i + 1}` +
         `</span>
       <span class="lb-name"><b>${esc(ovModel(r.model))}</b><small>` +
-        `${esc(ovHarness(r.harness))} · ${esc(r.runs)} runs</small>` +
+        `${esc(ovHarness(r.harness))} · ${T`${esc(r.runs)} runs`}</small>` +
         `</span>
       <span class="lb-track"><i style="width:${Math.round(100 * r.pass_rate)}%">` +
         `</i></span>
@@ -216,17 +218,17 @@ function renderOverviewActivity(team) {
     .slice(0, 6);
   if (!camps.length) {
     $("#ov-activity").innerHTML =
-      '<div class="empty"><p>No campaign shared yet. Finished campaigns are shared automatically.</p></div>';
+      `<div class="empty"><p>${T("No campaign shared yet. Finished campaigns are shared automatically.")}</p></div>`;
     return;
   }
   $("#ov-activity").innerHTML =
-    `<table class="data anim"><thead><tr><th>Campaign</th><th>By</th><th>Machine</th>` +
-    `<th>Models</th><th class="n">Runs</th><th class="n">Passed</th><th class="n">When</th>` +
+    `<table class="data anim"><thead><tr><th>${T("Campaign")}</th><th>${T("By")}</th><th>${T("Machine")}</th>` +
+    `<th>${T("Models")}</th><th class="n">${T("Runs")}</th><th class="n">${T("Passed")}</th><th class="n">${T("When")}</th>` +
     `</tr></thead><tbody>` +
     `${camps
       .map(c => {
         const ms = (c.config && c.config.models) || [];
-        return `<tr><td><b>${esc(c.name || "Untitled")}</b></td><td>${esc(c.author || c.pc)}</td><td class="mut">${esc(ovMachine(c.machine) || "–")}</td>
+        return `<tr><td><b>${esc(c.name || T("Untitled"))}</b></td><td>${esc(c.author || c.pc)}</td><td class="mut">${esc(ovMachine(c.machine) || "–")}</td>
         <td class="mut">${esc(ms.slice(0, 2).map(ovModel).join(", "))}${ms.length > 2 ? ` +${ms.length - 2}` : ""}</td>
         <td class="n">${esc(c.success || 0)}</td><td class="n">${c.checked ? `<span class="badge ${c.passed / c.checked >= 0.5 ? "ok" : "warn"}">${esc(c.passed)}/${esc(c.checked)}</span>` : "–"}</td>
         <td class="n mut">${esc(ovAgo(c.created_at))}</td></tr>`;

@@ -116,7 +116,7 @@ export const gb = b =>
 export const ROLE = { benchmark: T("Benchmark"), other: T("Autre"), derived: T("Dérivé (harnais)") };
 
 // ---------- Catalog pages (Models, Harnesses) ----------
-export const ORIG = { europe: "Europe", usa: "USA", chine: "China" };
+export const ORIG = { europe: T("Europe"), usa: T("USA"), chine: T("China") };
 export const JSON_POST = body => ({
   method: "POST",
   headers: { "Content-Type": "application/json" },

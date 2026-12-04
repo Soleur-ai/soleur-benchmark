@@ -3,6 +3,10 @@
 // Ajouter un texte : une ligne "texte français": "English text" dans la bonne rubrique.
 window.I18N_EN = {
 "js": {
+  "# Soleur Bench — synthèse de la comparaison\n\n{0}\n\n{1}\n\n": "# Soleur Bench — comparison summary\n\n{0}\n\n{1}\n\n",
+  "Score : {0} % conformité, {1} % rapidité. Conformité = part des essais qui passent les contrôles automatiques de format.\n\n": "Score: {0} % compliance, {1} % speed. Compliance = share of the runs that pass the automatic format checks.\n\n",
+  "« {0} »\nLes avis déjà donnés sur ce critère ne seront plus affichés.": "“{0}”\nThe reviews already given on this criterion will no longer be shown.",
+  "#{0} — {1}\n\nToutes ses réponses et mesures seront effacées définitivement.": "#{0} — {1}\n\nAll its answers and measurements will be deleted for good.",
   "Passer en mode nuit": "Switch to dark mode",
   "Passer en mode jour": "Switch to light mode",
   "{0} essai(s) conforme(s) sur {1} · {2}/{3} prompt(s) testé(s)": "{0} compliant run(s) out of {1} · {2}/{3} prompt(s) tested",

@@ -39,8 +39,8 @@ export async function loadCampaigns(list) {
       ? ""
       : `<tbody><tr><td colspan="10"><div class="empty">` +
         `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">` +
-        `<path d="M3 12h4l3-8 4 16 3-8h4"/></svg><p>No campaign on this PC yet.</p>` +
-        `<button class="sec" type="button" data-go="new">Create a campaign</button></div></td></tr>` +
+        `<path d="M3 12h4l3-8 4 16 3-8h4"/></svg><p>${T("No campaign on this PC yet.")}</p>` +
+        `<button class="sec" type="button" data-go="new">${T("Create a campaign")}</button></div></td></tr>` +
         `</tbody>`);
   $$("#ctable tr.click").forEach(
     tr =>
@@ -134,11 +134,11 @@ export async function openDetail(id, quiet) {
       .map(([k, v]) => (ST[k] || k) + " : " + v)
       .join(" · ")}</p>` +
     (jd && jd.judge
-      ? `<p class="mut">AI judge ${esc(jd.judge_label)}: ${
+      ? `<p class="mut">${T`AI judge ${esc(jd.judge_label)}:`} ${
           ["pass", "partial", "fail", "n/a", "error"]
             .filter(k => jd.counts[k])
-            .map(k => `${esc(k)} ${jd.counts[k]}`)
-            .join(" · ") || "nothing graded yet"
+            .map(k => `${esc(T(k))} ${jd.counts[k]}`)
+            .join(" · ") || T("nothing graded yet")
         }</p>`
       : "");
   $("#druns").innerHTML = runsTable(runs, jd && jd.verdicts);
@@ -311,13 +311,17 @@ export function renderLive() {
         ? ""
         : T('<div class="lrun"><span class="sub">Aucun essai en cours à cet instant.</span></div>')) +
     (d.judging
-      ? `<div class="lrun"><span class="who">AI judge · ${esc(d.judging.label)}</span>` +
+      ? `<div class="lrun"><span class="who">${T`AI judge · ${esc(d.judging.label)}`}</span>` +
         `<span class="what">` +
-        `${d.judging.total == null ? "Starting…" : `Grading the answers: ${d.judging.done}/${d.judging.total}` + (d.judging.current ? ` (answer #${d.judging.current})` : "")}` +
+        (d.judging.total == null
+          ? T("Starting…")
+          : T`Grading the answers: ${d.judging.done}/${d.judging.total}` +
+            (d.judging.current ? T` (answer #${d.judging.current})` : "")) +
         `</span>` +
         (d.judging.errors
           ? `<span class="sub s-error">` +
-            `${d.judging.errors} answer(s) could not be graded: open them to see why and judge again.</span>`
+            T`${d.judging.errors} answer(s) could not be graded: open them to see why and judge again.` +
+            `</span>`
           : "") +
         "</div>"
       : "") +
@@ -329,24 +333,24 @@ export const JUDGE_VERDICT = { pass: "s-success", partial: "s-running", fail: "s
 const nil = v => v == null || v === "";
 const RUN_COLS = [
   { h: "#", td: r => r.id },
-  { h: "Model", td: r => esc(mname(r.model)) },
-  { h: "Harness", td: r => esc(r.harness) },
-  { h: "Prompt", td: r => esc(r.prompt_id) },
-  { h: "Rep.", n: 1, td: r => r.repetition, hide: rs => rs.every(r => r.repetition === 1) },
-  { h: "Context", n: 1, td: r => r.num_ctx ?? "–", hide: rs => rs.every(r => nil(r.num_ctx)) },
-  { h: "Status", td: r => pill(r.status) },
-  { h: "Duration s", n: 1, tip: "Total duration of the run", td: r => f(r.latency_s) },
+  { h: T("Model"), td: r => esc(mname(r.model)) },
+  { h: T("Harness"), td: r => esc(r.harness) },
+  { h: T("Prompt"), td: r => esc(r.prompt_id) },
+  { h: T("Rep."), n: 1, td: r => r.repetition, hide: rs => rs.every(r => r.repetition === 1) },
+  { h: T("Context"), n: 1, td: r => r.num_ctx ?? "–", hide: rs => rs.every(r => nil(r.num_ctx)) },
+  { h: T("Status"), td: r => pill(r.status) },
+  { h: T("Duration s"), n: 1, tip: T("Total duration of the run"), td: r => f(r.latency_s) },
   {
-    h: "1st word s",
+    h: T("1st word s"),
     n: 1,
-    tip: "Time before the first word of the answer",
+    tip: T("Time before the first word of the answer"),
     td: r => f(r.ttft_s),
     hide: rs => rs.every(r => nil(r.ttft_s)),
   },
   {
-    h: "Tokens in / out",
+    h: T("Tokens in / out"),
     n: 1,
-    tip: "Tokens sent to the model (context + prompt) / tokens of the answer. ~ = estimated",
+    tip: T("Tokens sent to the model (context + prompt) / tokens of the answer. ~ = estimated"),
     td: r =>
       `${r.tokens_estimated ? "~" : ""}${r.tokens_in ?? "–"} / ${r.tokens_estimated ? "~" : ""}${r.tokens_out ?? "–"}`,
   },
@@ -354,15 +358,19 @@ const RUN_COLS = [
   {
     h: "GPU %",
     n: 1,
-    tip: "Share of the model loaded on the graphics card (measured by Ollama). 100 = all on the GPU; the rest runs on the CPU, slower.",
+    tip: T(
+      "Share of the model loaded on the graphics card (measured by Ollama). 100 = all on the GPU; the rest runs on the CPU, slower."
+    ),
     cls: r => (r.gpu_pct != null && r.gpu_pct < 100 ? "warn" : ""),
     td: r => r.gpu_pct ?? "–",
     hide: rs => rs.every(r => nil(r.gpu_pct)),
   },
   {
-    h: "Cost $",
+    h: T("Cost $"),
     n: 1,
-    tip: "Estimated cost = input tokens × input price + output tokens × output price (config/models.yaml). 0 for a local model.",
+    tip: T(
+      "Estimated cost = input tokens × input price + output tokens × output price (config/models.yaml). 0 for a local model."
+    ),
     td: r => f(r.cost_usd, 4),
     hide: rs => rs.every(r => nil(r.cost_usd) || r.cost_usd === 0),
   },
@@ -370,10 +378,11 @@ const RUN_COLS = [
 function runsTable(runs, verdicts) {
   const cols = RUN_COLS.filter(c => !(c.hide && runs.length && c.hide(runs)));
   const th = c => `<th${c.n ? ' class="n"' : ""}${c.tip ? ` title="${esc(c.tip)}"` : ""}>${c.h}</th>`;
-  const passTip =
-    "Automatic format checks of the benchmark: ✔ all pass, ✘ at least one fails, – no automatic check. Does not judge quality.";
+  const passTip = T(
+    "Automatic format checks of the benchmark: ✔ all pass, ✘ at least one fails, – no automatic check. Does not judge quality."
+  );
   return (
-    `<thead><tr>${cols.map(th).join("")}<th title="${passTip}">Checks</th></tr></thead><tbody>` +
+    `<thead><tr>${cols.map(th).join("")}<th title="${passTip}">${T("Checks")}</th></tr></thead><tbody>` +
     runs
       .map(
         r =>
@@ -384,9 +393,10 @@ function runsTable(runs, verdicts) {
             )
             .join("") +
           `<td>` +
-          `${r.passed == null ? "–" : r.passed ? "✔" : "✘"}${r.finish_reason === "length" ? ' <span class="warn" title="Answer cut off by the context window">cut off</span>' : ""}` +
+          `${r.passed == null ? "–" : r.passed ? "✔" : "✘"}${r.finish_reason === "length" ? ` <span class="warn" title="${T("Answer cut off by the context window")}">${T("cut off")}</span>` : ""}` +
           (verdicts && verdicts[r.id]
-            ? ` <span class="pill ${JUDGE_VERDICT[verdicts[r.id]] || ""}" title="AI judge verdict (open the answer for the scores)">judge: ${esc(verdicts[r.id])}` +
+            ? ` <span class="pill ${JUDGE_VERDICT[verdicts[r.id]] || ""}" title="${T("AI judge verdict (open the answer for the scores)")}">` +
+              T`judge: ${esc(T(verdicts[r.id]))}` +
               `</span>`
             : "") +
           `</td></tr>`
@@ -428,11 +438,11 @@ async function judgeBox(rid, msg) {
   try {
     [cfg, j] = await Promise.all([api("/api/judge"), api(`/api/runs/${rid}/judgments`)]);
   } catch (e) {
-    el.innerHTML = `<h2>AI judge</h2><p class="msg">${esc(e.message)}</p>`;
+    el.innerHTML = `<h2>${T("AI judge")}</h2><p class="msg">${esc(e.message)}</p>`;
     return;
   }
   if (!cfg.judges.length) {
-    el.innerHTML = '<h2>AI judge</h2><p class="mut">No judge configured (config/judge.yaml).</p>';
+    el.innerHTML = `<h2>${T("AI judge")}</h2><p class="mut">${T("No judge configured (config/judge.yaml).")}</p>`;
     return;
   }
   let pick;
@@ -442,19 +452,19 @@ async function judgeBox(rid, msg) {
   if (!cfg.judges.some(x => x.id === pick)) pick = cfg.default;
   const why = j.refused[pick];
   el.innerHTML =
-    '<h2>AI judge</h2><div class="row items-center gap-8">' +
-    `<label>Judge <select id="judge-sel">` +
+    `<h2>${T("AI judge")}</h2><div class="row items-center gap-8">` +
+    `<label>${T("Judge")} <select id="judge-sel">` +
     `${cfg.judges.map(x => `<option value="${esc(x.id)}"${x.id === pick ? " selected" : ""}>${esc(x.label)}</option>`).join("")}` +
     `</select></label>` +
-    `<button id="judge-go"${why ? " disabled" : ""} title="Sends this answer to the judge (paid API: costs tokens)">` +
-    `${j.judgments.some(x => x.judge === pick) ? "Judge again" : "Judge this answer"}</button>` +
+    `<button id="judge-go"${why ? " disabled" : ""} title="${T("Sends this answer to the judge (paid API: costs tokens)")}">` +
+    `${j.judgments.some(x => x.judge === pick) ? T("Judge again") : T("Judge this answer")}</button>` +
     `<span id="judge-msg" class="${msg && msg.err ? "msg" : "mut"}">${esc(msg ? msg.text : "")}</span></div>` +
     (j.mode
       ? `<p class="mut my-6">` +
-        `${j.mode === "harness" ? "For this prompt the judge runs inside OpenCode and uses tools (Benchmark tab)." : "For this prompt the judge reads the text of the answer only."}` +
+        `${j.mode === "harness" ? T("For this prompt the judge runs inside OpenCode and uses tools (Benchmark tab).") : T("For this prompt the judge reads the text of the answer only.")}` +
         `</p>`
       : "") +
-    (why ? `<p class="mut my-6">Not available with this judge: ${esc(why)}.</p>` : "") +
+    (why ? `<p class="mut my-6">${T`Not available with this judge: ${esc(I18N.TS(why))}.`}</p>` : "") +
     j.judgments.map(judgmentView).join("");
   $("#judge-sel").onchange = e => {
     try {
@@ -466,9 +476,9 @@ async function judgeBox(rid, msg) {
     const b = $("#judge-go");
     b.disabled = true;
     $("#judge-sel").disabled = true;
-    b.textContent = "Judging…";
+    b.textContent = T("Judging…");
     $("#judge-msg").className = "mut";
-    $("#judge-msg").textContent = "can take a minute";
+    $("#judge-msg").textContent = T("can take a minute");
     let m = null;
     try {
       await api(`/api/runs/${rid}/judge`, {
@@ -477,7 +487,7 @@ async function judgeBox(rid, msg) {
         body: JSON.stringify({ judge: pick }),
       });
     } catch (e) {
-      m = { err: true, text: "Judging failed: " + e.message };
+      m = { err: true, text: T("Judging failed: ") + e.message };
     }
     judgeBox(rid, m);
   };
@@ -495,21 +505,21 @@ export function judgmentView(g) {
   if (g.error)
     return (
       `<p class="ptitle">` +
-      `${esc(g.judge_label)} · <span class="pill s-error">error</span> <span class="mut fw-400">` +
+      `${esc(g.judge_label)} · <span class="pill s-error">${T("error")}</span> <span class="mut fw-400">` +
       `${esc(when)}</span></p><p class="msg">${esc(g.error)}</p>`
     );
   return (
     `<p class="ptitle">` +
     `${esc(g.judge_label)} · <span class="pill ${JUDGE_VERDICT[g.verdict] || ""}">` +
-    `${esc(g.verdict)}</span>` +
+    `${esc(T(g.verdict))}</span>` +
     ` <span class="mut fw-400">` +
-    `${esc(when)} · ${g.mode === "harness" ? "with tools (OpenCode)" : "text only"} · $${f(g.cost_usd, 4)} · ${f(g.tokens_in, 0)} / ${f(g.tokens_out, 0)} tokens` +
+    `${esc(when)} · ${g.mode === "harness" ? T("with tools (OpenCode)") : T("text only")} · $${f(g.cost_usd, 4)} · ${f(g.tokens_in, 0)} / ${f(g.tokens_out, 0)} tokens` +
     (g.current
       ? ""
-      : ' · <span class="warn" title="prompts/evaluation.yaml changed after this grade">older criteria</span>') +
-    (g.answer_cut ? ' · <span class="warn">answer cut (too long)</span>' : "") +
+      : ` · <span class="warn" title="${T("prompts/evaluation.yaml changed after this grade")}">${T("older criteria")}</span>`) +
+    (g.answer_cut ? ` · <span class="warn">${T("answer cut (too long)")}</span>` : "") +
     "</span></p>" +
-    `<div class="tw"><table><tr><th>Criterion</th><th class="n">Score /5</th><th>Judge's reason</th></tr>` +
+    `<div class="tw"><table><tr><th>${T("Criterion")}</th><th class="n">${T("Score /5")}</th><th>${T("Judge's reason")}</th></tr>` +
     g.scores
       .map(
         s =>

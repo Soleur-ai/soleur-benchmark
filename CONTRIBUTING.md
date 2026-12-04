@@ -45,8 +45,13 @@ HTML, CSS and JavaScript are read on every page load.
   before adding a function: two files must not export the same name.
 - The interface is in English by default (FR / EN toggle). French texts already in the code are translated in
   `app/static/js/i18n/i18n-en.js` (key = exact French text): `js` section for `T("…")` in JavaScript, `html` for
-  fixed HTML, `srv` for Python messages and `config/*.yaml`. Text written directly in English needs nothing.
-  Never pass through `T(...)` a value that is compared in code or sent to the server. `tests/test_i18n.py` checks it.
+  fixed HTML, `srv` for Python messages and `config/*.yaml`. **Text written in English needs its French translation**
+  in `app/static/js/i18n/i18n-fr.js` (key = exact English text), otherwise it stays in English in French mode: wrap
+  it in `T("…")` / ``T`… ${x} …` `` in JavaScript and add it to the `js` section; `html` for fixed HTML; `text` for
+  Python messages, config texts and any other text shown in the page (matched on the whole text).
+  The benchmark content (`prompts/`) stays in English in both modes.
+  Never pass through `T(...)` a value that is compared in code or sent to the server. `tests/test_i18n.py` checks the
+  two files, and that every `T(...)` text has a translation.
 - Model answers are **untrusted data**: always display them escaped (see "Sécurité" in the README).
 
 ## Known pitfalls

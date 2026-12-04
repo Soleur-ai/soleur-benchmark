@@ -16,7 +16,7 @@ export function initCmdk() {
     // Pages come from the sidebar (same labels and icons, already translated); actions are listed here.
     function build() {
       const pages = [...document.querySelectorAll(".side-nav button[data-tab]")].map(b => ({
-        group: "Pages",
+        group: T("Pages"),
         label: b.querySelector("span").textContent.trim(),
         icon: b.querySelector("svg").outerHTML,
         run: () => show(b.dataset.tab),
@@ -27,8 +27,8 @@ export function initCmdk() {
       const light = document.documentElement.dataset.theme === "light";
       const actions = [
         {
-          group: "Actions",
-          label: "Start a new campaign",
+          group: T("Actions"),
+          label: T("Start a new campaign"),
           icon: icon('<path d="M5 3l14 9-14 9z"/>'),
           run: () => {
             show("new");
@@ -36,8 +36,8 @@ export function initCmdk() {
           },
         },
         {
-          group: "Actions",
-          label: light ? "Switch to dark mode" : "Switch to light mode",
+          group: T("Actions"),
+          label: light ? T("Switch to dark mode") : T("Switch to light mode"),
           icon: icon(
             light
               ? '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>'
@@ -47,7 +47,7 @@ export function initCmdk() {
           run: () => document.getElementById("theme-tog").click(),
         },
         {
-          group: "Actions",
+          group: T("Actions"),
           label: I18N.lang === "en" ? "Passer en français" : "Switch to English",
           icon: icon('<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/>'),
           run: () => document.getElementById("lang").click(),
@@ -61,7 +61,7 @@ export function initCmdk() {
       sel = Math.min(sel, Math.max(0, items.length - 1));
       list.innerHTML = "";
       if (!items.length) {
-        list.innerHTML = '<li class="cmdk-empty">No result</li>';
+        list.innerHTML = `<li class="cmdk-empty">${T("No result")}</li>`;
         return;
       }
       let group = "";

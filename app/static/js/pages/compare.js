@@ -211,17 +211,17 @@ function renderMatrix(rows) {
     fastest = Math.min(...cols.map(r => r.latency_s.median ?? Infinity));
   const cell = (r, p) => {
     const c = r.by_prompt[p.id];
-    if (!c || !c.checked) return '<span class="mx-cell na" title="No automatic check (grade by hand)">–</span>';
+    if (!c || !c.checked) return `<span class="mx-cell na" title="${T("No automatic check (grade by hand)")}">–</span>`;
     const k = c.passed === c.checked ? "ok" : c.passed ? "part" : "ko";
     return `<span class="mx-cell ${k}">${k === "ok" ? "✔" : k === "ko" ? "✘" : "◐"} ${c.passed}/${c.checked}</span>`;
   };
   tb.innerHTML =
-    `<thead><tr><th class="mx-p">Prompt</th>` +
+    `<thead><tr><th class="mx-p">${T("Prompt")}</th>` +
     cols
       .map(
         r =>
           `<th class="mx-col"><b>${esc(scModel(r.model))}</b><span>` +
-          `${esc(r.harness === "direct" ? "no harness" : hlabel(r.harness))}</span></th>`
+          `${esc(r.harness === "direct" ? T("no harness") : hlabel(r.harness))}</span></th>`
       )
       .join("") +
     `</tr></thead>` +
@@ -235,13 +235,13 @@ function renderMatrix(rows) {
       )
       .join("")}` +
     `</tbody>` +
-    `<tfoot><tr><td class="mx-p">Pass rate</td>${cols
+    `<tfoot><tr><td class="mx-p">${T("Pass rate")}</td>${cols
       .map(r => {
         const v = r.checked ? pct(r.pass_rate) : null;
         return `<td><b class="${v != null && v === best ? "best" : ""}">${v == null ? "–" : v + " %"}</b></td>`;
       })
       .join("")}</tr>` +
-    `<tr><td class="mx-p">Median time</td>` +
+    `<tr><td class="mx-p">${T("Median time")}</td>` +
     cols
       .map(r => {
         const m = r.latency_s.median;

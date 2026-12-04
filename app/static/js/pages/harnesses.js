@@ -5,13 +5,13 @@ import { HARNESS_LOGO, brandLogo, shortMaker } from "../ui/logos.js";
 
 let hPoll = null,
   hData = null;
-const METHOD = { npm: "npm", uv: "uv (Python)", github: "Verified GitHub archive", manual: "Manual install" };
+const METHOD = { npm: "npm", uv: "uv (Python)", github: T("Verified GitHub archive"), manual: T("Manual install") };
 // Is the harness wired in config/harnesses.yaml (usable in New campaign)?
 function campaignState(h) {
-  if (h.campaign_why) return { cls: "warn", txt: "Not ready to test yet" };
-  if (h.campaigns === "oui") return { cls: "ok", txt: "✓ Ready for campaigns" };
-  if (h.campaigns === "prévu") return { cls: "warn", txt: "Wiring in progress" };
-  return { cls: "", txt: "Not in campaigns yet" };
+  if (h.campaign_why) return { cls: "warn", txt: T("Not ready to test yet") };
+  if (h.campaigns === "oui") return { cls: "ok", txt: T("✓ Ready for campaigns") };
+  if (h.campaigns === "prévu") return { cls: "warn", txt: T("Wiring in progress") };
+  return { cls: "", txt: T("Not in campaigns yet") };
 }
 export async function loadHarnesses() {
   try {
@@ -43,18 +43,18 @@ function harnessCard(h) {
   if (h.campaign_why) {
     /* the reason is shown as the note */
   } else if (h.method === "manual") {
-    status = `<span class="icard-status">Manual install</span>`;
+    status = `<span class="icard-status">${T("Manual install")}</span>`;
     if (h.url)
-      act = `<a class="link-btn" href="${esc(h.url)}" target="_blank" rel="noopener noreferrer">Official site ↗</a>`;
+      act = `<a class="link-btn" href="${esc(h.url)}" target="_blank" rel="noopener noreferrer">${T("Official site ↗")}</a>`;
   } else if (run) {
-    status = `<span class="icard-status warn">Installing…</span>`;
-    act = `<button type="button" class="sec btn-s" data-hcancel="${esc(h.id)}">Cancel</button>`;
+    status = `<span class="icard-status warn">${T("Installing…")}</span>`;
+    act = `<button type="button" class="sec btn-s" data-hcancel="${esc(h.id)}">${T("Cancel")}</button>`;
   } else if (h.missing) status = `<span class="icard-status warn">${cfgText(h.missing)}</span>`;
   else {
     if (j && j.status === "error")
-      status = `<span class="icard-status err icard-log" title="${esc(j.log.slice(-800))}">Install failed (hover for details)</span>`;
-    else if (j && j.status === "cancelled") status = `<span class="icard-status">Install cancelled</span>`;
-    act = `<button type="button" class="sec btn-s" data-hinst="${esc(h.id)}" data-name="${esc(h.name)}">Install</button>`;
+      status = `<span class="icard-status err icard-log" title="${esc(j.log.slice(-800))}">${T("Install failed (hover for details)")}</span>`;
+    else if (j && j.status === "cancelled") status = `<span class="icard-status">${T("Install cancelled")}</span>`;
+    act = `<button type="button" class="sec btn-s" data-hinst="${esc(h.id)}" data-name="${esc(h.name)}">${T("Install")}</button>`;
   }
   const note = h.campaign_why || h.note || (h.method === "manual" ? h.why : "");
   return (
@@ -65,7 +65,7 @@ function harnessCard(h) {
     `<div class="icard-tags"><span class="itag">${esc(ORIG[h.origin] || h.origin)}</span>` +
     `${cfgText(h.license, "itag")}` +
     `<span class="itag">${esc(METHOD[h.method] || h.method)}${h.version ? ` ${esc(h.version)}` : ""}</span>` +
-    `${h.doc ? '<span class="itag team" title="In the team\'s list of harnesses to test">Team list</span>' : ""}` +
+    `${h.doc ? `<span class="itag team" title="${T("In the team's list of harnesses to test")}">${T("Team list")}</span>` : ""}` +
     `</div>` +
     `${note ? `<p class="icard-note">${cfgText(note)}</p>` : ""}` +
     `<div class="icard-foot">${status}${act ? `<span class="acts">${act}</span>` : ""}</div></article>`
@@ -75,10 +75,10 @@ function renderHarnessCatalog() {
   const d = hData;
   if (!d) return;
   const inst = d.harnesses.filter(h => h.installed);
-  $("#h-imeta").textContent = `${inst.length} installed`;
+  $("#h-imeta").textContent = T`${inst.length} installed`;
   $("#h-installed").innerHTML = inst.length
-    ? `<div class="tr th"><span></span><span>Harness</span><span>Version</span>` +
-      `<span>Location</span><span>Campaigns</span></div>` +
+    ? `<div class="tr th"><span></span><span>${T("Harness")}</span><span>${T("Version")}</span>` +
+      `<span>${T("Location")}</span><span>${T("Campaigns")}</span></div>` +
       inst
         .map(h => {
           const st = campaignState(h);
@@ -90,14 +90,14 @@ function renderHarnessCatalog() {
             `${esc(shortVersion(h.installed_version))}</span><span class="dim" title="${esc(h.path)}">` +
             `${esc(h.path)}</span>` +
             `<span class="act"><span class="pill ${st.cls === "ok" ? "s-success" : ""}">` +
-            `${st.cls === "ok" ? "Ready" : st.txt}</span></span></div>`
+            `${st.cls === "ok" ? T("Ready") : st.txt}</span></span></div>`
           );
         })
         .join("")
-    : `<div class="empty"><p>No harness from the catalog is installed on this PC yet. Pick one below.</p></div>`;
+    : `<div class="empty"><p>${T("No harness from the catalog is installed on this PC yet. Pick one below.")}</p></div>`;
   $("#h-meta").textContent = d.in_container
-    ? "App running in a container: harnesses are installed on the PC itself (MODE=local ./start.sh)."
-    : `Installed without admin rights in ${d.prefix}. Same pinned version for the whole team. Gold tag = in the team's list.`;
+    ? T("App running in a container: harnesses are installed on the PC itself (MODE=local ./start.sh).")
+    : T`Installed without admin rights in ${d.prefix}. Same pinned version for the whole team. Gold tag = in the team's list.`;
   const o = segValue("h-origin"),
     ready = $("#h-ready").checked;
   const cards = d.harnesses
@@ -105,15 +105,15 @@ function renderHarnessCatalog() {
     .map(harnessCard)
     .join("");
   $("#h-grid").innerHTML =
-    cards || `<div class="empty icard-empty"><p>Nothing left to install for these filters.</p></div>`;
+    cards || `<div class="empty icard-empty"><p>${T("Nothing left to install for these filters.")}</p></div>`;
   $$("#h-grid [data-hinst]").forEach(
     b =>
       (b.onclick = async () => {
         if (
           !(await ask(
-            `Install ${b.dataset.name}?`,
-            "It will be installed on this PC, in your home folder (no admin rights needed).",
-            "Install"
+            T`Install ${b.dataset.name}?`,
+            T("It will be installed on this PC, in your home folder (no admin rights needed)."),
+            T("Install")
           ))
         )
           return;
@@ -122,7 +122,7 @@ function renderHarnessCatalog() {
         try {
           await api("/api/harness/install", JSON_POST({ id: b.dataset.hinst }));
         } catch (e) {
-          $("#h-msg").textContent = "Install failed: " + e.message;
+          $("#h-msg").textContent = T("Install failed: ") + e.message;
         }
         loadHarnesses();
       })
