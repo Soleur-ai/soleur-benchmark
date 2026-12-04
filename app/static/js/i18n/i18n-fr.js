@@ -5,6 +5,7 @@
 // html = fixed HTML of the page, text = server messages, config texts and other texts shown in the page).
 window.I18N_FR = {
   "js": {
+    "every PC of the team": "tous les PC de l'équipe",
     "Runs the AI judge again on the answers it has not graded; grades already given are kept (paid API: costs tokens)": "Relance le juge IA sur les réponses qu'il n'a pas notées ; les notes déjà données sont gardées (API payante : coûte des tokens)",
     "Grade the {0} answers left": "Noter les {0} réponses restantes",
     "Grade the answer left": "Noter la réponse restante",
