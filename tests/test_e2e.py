@@ -76,6 +76,8 @@ async def ollama_ps():
 async def chat(req: Request):
     body = await req.json()
     user = body["messages"][-1]["content"]
+    if (body.get("max_tokens") or 0) > 1000:  # like Scaleway: a longer reply than the model's limit is refused
+        return JSONResponse({"error": {"code": 400, "message": "max_completion_tokens is limited to 1000"}}, status_code=400)
     if "email subject" in user and body["model"] == "bad-model":
         return JSONResponse({"error": "boom"}, status_code=500)  # erreur simulée sur un seul modèle
     if "email subject" in user:
@@ -806,6 +808,29 @@ def test_proxy_reports_context_cut():
         assert r.status_code == 200
     st = col.get("k")
     assert st["cut"] == 1 and st["calls"] == 1 and st["active"] == 0 and st["chunks"] == 2
+
+
+def test_proxy_caps_max_tokens_and_passes_upstream_errors(client):
+    """OpenCode asks for 32,000 tokens: capped at the model's max_output. Without a cap, the upstream refusal
+    reaches the harness with its status and message (not an empty stream with status 200)."""
+    from app.runner import UsageCollector
+    from fastapi.testclient import TestClient as TC
+    from fastapi import FastAPI as FA
+    from app.proxy import make_router
+    from app.config import load_models
+    col = UsageCollector()
+    mini = FA()
+    mini.include_router(make_router(col, 10))
+    good = next(m for m in load_models() if m["id"] == "good-model")
+    col.start("capped", {**good, "max_output": 1000})
+    col.start("uncapped", dict(good))
+    req = {"model": "x", "stream": True, "max_tokens": 32000, "messages": [{"role": "user", "content": "hi"}]}
+    with TC(mini) as c:
+        r = c.post("/proxy/capped/v1/chat/completions", json=req)
+        assert r.status_code == 200 and "texte" in r.text and "[DONE]" in r.text
+        r = c.post("/proxy/uncapped/v1/chat/completions", json=req)
+        assert r.status_code == 400 and "limited to 1000" in r.json()["error"]["message"]
+    assert col.get("uncapped")["active"] == 0 and col.get("capped")["active"] == 0
 
 
 def test_criteria_and_reviews(client):
