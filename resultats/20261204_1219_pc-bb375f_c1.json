@@ -4099,7 +4099,7 @@
      "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
      "mode": "harness",
      "criteria_version": "f78a9bc2003c",
-     "created_at": "2026-12-04T13:36:10",
+     "created_at": "2026-12-04T13:36:21",
      "verdict": "pass",
      "scores": [
       {
@@ -4145,10 +4145,10 @@
      ],
      "issues": [],
      "answer_cut": false,
-     "tokens_in": 31931,
-     "tokens_out": 928,
-     "cost_usd": 0.023953,
-     "latency_s": 23.05
+     "tokens_in": 16167,
+     "tokens_out": 780,
+     "cost_usd": 0.01277,
+     "latency_s": 7.68
     }
    ]
   },
@@ -4328,7 +4328,77 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:36:19",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "variants_scoring",
+       "label": "3 variants scored",
+       "score": 4
+      },
+      {
+       "id": "regulatory_awareness",
+       "label": "Regulatory sense",
+       "score": 3
+      },
+      {
+       "id": "canvas_complete",
+       "label": "Complete canvas",
+       "score": 4
+      },
+      {
+       "id": "indicators_right",
+       "label": "Indicators right",
+       "score": 5
+      },
+      {
+       "id": "assumptions_clear",
+       "label": "Assumptions clear",
+       "score": 2
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "variants_scoring: The table scores all variants and totals them, but the answer never explicitly states that variant A is selected; it is only implied by the canvas.",
+      "regulatory_awareness: Variant C is scored low on acceptability and regulatory risk, but the answer does not explicitly explain the Order-of-Veterinarians risk or the contradiction with the 0% commission promise.",
+      "canvas_complete: The 9 blocks are present with at most 3 bullets, but insurers are omitted and the value proposition says '24/7 convenience', which is not supported by the context.",
+      "assumptions_clear: Only assumptions about variants B and C are stated; the numerical indicators do not state key assumptions such as constant consultations per clinic, constant expenses, or VAT treatment.",
+      "instruction_following: The requested sections are present, but the chosen variant is not explicitly named after scoring, which weakens compliance with 'keep the best one'.",
+      "factual_accuracy: '24/7 convenience' overstates the context, and the revenue stream omits 'excl. VAT' for the €59 subscription.",
+      "usability: The deliverable is close to usable, but the team would need to add the explicit chosen variant and the missing indicator assumptions before using it."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2272,
+     "tokens_out": 2613,
+     "cost_usd": 0.006977,
+     "latency_s": 16.64
+    }
+   ]
   },
   {
    "id": 42,
