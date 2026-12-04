@@ -870,7 +870,78 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:32:31",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "same_rendering",
+       "label": "Same rendering",
+       "score": 3
+      },
+      {
+       "id": "same_behavior",
+       "label": "Same behavior",
+       "score": 5
+      },
+      {
+       "id": "tailwind_config",
+       "label": "Tailwind config",
+       "score": 4
+      },
+      {
+       "id": "css_removed",
+       "label": "Old CSS removed",
+       "score": 3
+      },
+      {
+       "id": "utility_quality",
+       "label": "Clean utilities",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "same_rendering: the pricing card lost its 40px horizontal padding (py-10 instead of 40px all around), so the checkmark bullets and the Book Now button sit flush against the 2px border; the 40px margin-top of the pricing card and of the FAQ container is gone (mx-auto my-0 replaces margin: 40px auto 0)",
+      "same_rendering: the font stack changed from -apple-system/BlinkMacSystemFont/Segoe UI/Roboto to Tailwind's font-sans (ui-sans-serif/system-ui), headings render noticeably heavier and 'Why choose DoctoAnimo?' now wraps onto two lines at 390px; measured pixel difference is 8-9% at both widths",
+      "same_rendering: emergency banner keeps only py-[15px] instead of padding: 15px, so its inner spacing differs slightly from the source",
+      "tailwind_config: the two brand colours are correctly declared and used (text-primary, bg-secondary, border-secondary, fill-secondary, bg-primary), but the other palette values repeated throughout the page (#F4F7F9 ×6, #E0E0E0, #D32F2F, #FFF3F3, #444, #555, #EEE) stay as hard-coded arbitrary values instead of theme tokens",
+      "css_removed: three orphan 'reassurance-item' classes remain in the reassurance section while no CSS defines them, contradicting the 'no orphan class remains' step; the single kept style rule (summary::-webkit-details-marker) is justified in a comment, though the marker is already removed by display:flex + list-none",
+      "utility_quality: focus:outline-3 is not a Tailwind class (only outline-0/1/2/4/8 exist), so the focus ring renders 1px instead of the original 3px; arbitrary values are used where tokens exist (text-[1.25rem] = text-xl, text-[1.5rem] = text-2xl, mb-[10px] = mb-2.5, mb-[20px] = mb-5), and 'my-0' is a no-op",
+      "instruction_following: leftover orphan class shows the requested class audit was not completed; '</h2 >' has a stray space in the end tag, and the closing code fence is glued to the final HTML comment ('-->```')",
+      "usability: the team would still need to fix the pricing card padding/margins, the invalid focus outline width and remove the orphan class before shipping"
+     ],
+     "answer_cut": false,
+     "tokens_in": 610918,
+     "tokens_out": 14418,
+     "cost_usd": 0.451379,
+     "latency_s": 198.7
+    }
+   ]
   },
   {
    "id": 8,
@@ -1649,7 +1720,70 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:33:14",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "scoring_table",
+       "label": "Honest scoring",
+       "score": 4
+      },
+      {
+       "id": "content_complete",
+       "label": "Every section present",
+       "score": 5
+      },
+      {
+       "id": "palette_rules",
+       "label": "Palette rules",
+       "score": 2
+      },
+      {
+       "id": "brand_fit",
+       "label": "Fits DoctoAnimo",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 2
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "scoring_table: the hybrid choice is only stated in the final assumption, not clearly derived in the table itself.",
+      "palette_rules: the palette adds three colors, but several contrast ratios are incorrect, including #1F3F6E, #4A86C5, #FFB347, #2D5A27 and #F8F9FA.",
+      "brand_fit: the accent #FFB347 has insufficient contrast for text/accessibility, and the logo concept is somewhat generic for the category.",
+      "factual_accuracy: multiple technical contrast claims are wrong: #1F3F6E is about 10.5:1 vs white, not 12.5:1; #4A86C5 about 3.8:1, not 4.5:1; #FFB347 about 1.8:1, not 2.3:1; #2D5A27 about 8.1:1, not 5.8:1.",
+      "usability: the team would need to correct the palette contrast values and accessibility guidance before using the guidelines as-is."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2447,
+     "tokens_out": 3508,
+     "cost_usd": 0.00895,
+     "latency_s": 30.45
+    }
+   ]
   },
   {
    "id": 19,
