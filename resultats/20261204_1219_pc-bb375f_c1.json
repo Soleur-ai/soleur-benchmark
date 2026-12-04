@@ -5030,7 +5030,78 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:37:56",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "shellcheck_clean",
+       "label": "ShellCheck clean",
+       "score": 3
+      },
+      {
+       "id": "deploy_steps",
+       "label": "Every deploy step",
+       "score": 3
+      },
+      {
+       "id": "rollback",
+       "label": "Real rollback",
+       "score": 3
+      },
+      {
+       "id": "safety",
+       "label": "Safe for production",
+       "score": 3
+      },
+      {
+       "id": "smoke_tests",
+       "label": "Smoke tests",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 3
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "shellcheck_clean: shellcheck exits 1 on deploy.sh with 5 findings (SC2162 read without -r at line 31; SC2029 unescaped client-side expansion at lines 38, 46, 53, 61); syntax (bash -n) and set -euo pipefail are correct, smoke_test.sh is clean.",
+      "deploy_steps: 'variables' are only defaulted, never validated; backup assumes /backups exists and pg_dump needs no password; pull of the tagged image relies on sed of APP_TAG rather than pulling $TAG explicitly; no zero-downtime restart (docker compose up -d recreates containers); fixed 'sleep 10' before migrations.",
+      "rollback: rollback only rewrites APP_TAG and runs up -d; it does not restore the pre-migration PostgreSQL backup, does not verify that the rollback itself succeeded, and a failed 'docker compose pull' happens after .env is rewritten and outside the rollback path, leaving .env on the bad tag.",
+      "safety: production confirmation exists and no secret is written, but the abort path returns exit 0 (misleading for CI); ENV is interpolated into LOG_FILE and the log is opened before the argument is validated (path traversal via ENV); only a single exit code 1 is used for every failure.",
+      "smoke_tests: All three checks present and 25 lines (< 40), but the video-room test only asserts a 200/201 status without confirming a room was created, and pg_isready only proves the server accepts connections, not application DB connectivity/auth.",
+      "instruction_following: Output is exactly two code blocks with the assumption as the final comment of deploy.sh, English comments respected, but deploy.sh silently makes the tag a mandatory second positional argument (usage '$0 <staging|production> <tag>') although the task only specifies the environment argument.",
+      "factual_accuracy: The comment 'Restarting with up -d performs a rolling update for changed services' is false: docker compose up -d stops and recreates containers, causing downtime; invented placenames (db_container, /api/video/test-room, port 8080, npm run migrate) are asserted without being stated as assumptions.",
+      "usability: Would need edits before use: ShellCheck gate fails, forgot to sanitize env in log path, backup path/permissions unverified, smoke endpoints/container names guessed, and the demonstrated missing usage output on the no-argument run (tee race) can hide the error message."
+     ],
+     "answer_cut": false,
+     "tokens_in": 97453,
+     "tokens_out": 5853,
+     "cost_usd": 0.079358,
+     "latency_s": 68.3
+    }
+   ]
   },
   {
    "id": 49,
@@ -5177,7 +5248,88 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:37:55",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "triggers",
+       "label": "Right triggers",
+       "score": 4
+      },
+      {
+       "id": "jobs_complete",
+       "label": "Every job",
+       "score": 3
+      },
+      {
+       "id": "security",
+       "label": "Secure",
+       "score": 2
+      },
+      {
+       "id": "reliability",
+       "label": "Reliable",
+       "score": 3
+      },
+      {
+       "id": "uses_scripts",
+       "label": "Uses the previous scripts",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 2
+      }
+     ],
+     "issues": [
+      "triggers: pull_request also runs build-and-push with push: true and production registry credentials, so CI is not 'CI only' (and the pointless `if: event_name == 'push' || 'pull_request'` is always true)",
+      "triggers: `environment: production` is declared but nothing states that required reviewers/protection rules must be configured; approval is only implied",
+      "jobs_complete: the 'secret scan' step is a placeholder echoing 'Scanning for secrets...' — no dependency/secret scanner actually runs (npm audit alone does not scan for secrets)",
+      "jobs_complete: production job starts from build-and-push only and never waits for the smoke-test job, so the ordering 'smoke tests -> production deploy' is not enforced for the red/green gate",
+      "jobs_complete: deploy-staging uses TAG=github.sha (image exists) but deploy-production uses TAG=github.ref_name (vX.Y.Z); the image is only pushed as :${github.sha}, so `docker compose pull` of vX.Y.Z will fail",
+      "security: all 15 `uses:` are mutable major tags (checkout@v4, build-push-action@v5, shimataro/ssh-key-action@v2, etc.), 0 pinned by full commit SHA",
+      "security: `packages: write` and the Docker Hub credentials are granted workflow-wide to lint/test/scan jobs that never push; least privilege is not applied per job",
+      "security: PR events build and push the image to the shared registry with static DOCKER_USERNAME/DOCKER_PASSWORD instead of OIDC, and forked PRs will fail for lack of secrets",
+      "reliability: concurrency group is per `github.ref`, so a staging deploy (refs/heads/main) and a production deploy (refs/tags/vX) can run simultaneously — it does not prevent two simultaneous deployments",
+      "reliability: `cancel-in-progress: true` applies to production too, so a new tag push can kill a production deploy mid-way, after .env was rewritten but before containers restart, defeating the rollback logic",
+      "reliability: no Docker build cache (cache-from/cache-to: gha) despite an explicit cache requirement focus",
+      "uses_scripts: deploy.sh and smoke_test.sh are called, but the required 'Node.js stack assumed' statement is missing from the final Assumption comment (only the deploy.sh/known_hosts assumptions are stated)",
+      "uses_scripts: the Assumption line silently assumes deploy.sh is modified to drop the interactive `read` — with the script as provided, `read` hits EOF under `set -e` and the production path aborts, so the call does not work against the previous answer",
+      "reliability/usability: production deploy passes a version tag while only SHA tags exist; the pipeline is red on first vX.Y.Z",
+      "instruction_following: 'pinned actions' and 'Node.js stack assumed and stated' are both partially unmet",
+      "Actionlint 1.7.7 reports 4 shellcheck findings (SC2086, info) at lines 92, 110, 129: unquoted `$TAG`/`$REMOTE_USER@$REMOTE_HOST` in run blocks",
+      "yamllint reports an error at line 133 (line too long, 190 > 80) on the Assumption comment, plus standard warnings (missing '---', 'on' parsed as truthy)",
+      "factual_accuracy: nothing invented about DoctoAnimo; the Gitleaks mention is honest as a placeholder, but the assumption that deploy.sh is rewritten is an unrequested change to the given script"
+     ],
+     "answer_cut": false,
+     "tokens_in": 91210,
+     "tokens_out": 6150,
+     "cost_usd": 0.075665,
+     "latency_s": 40.88
+    }
+   ]
   },
   {
    "id": 52,
@@ -5360,7 +5512,83 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:38:01",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "root_cause",
+       "label": "Sound root cause",
+       "score": 3
+      },
+      {
+       "id": "hypotheses",
+       "label": "Hypotheses weighed",
+       "score": 1
+      },
+      {
+       "id": "immediate_fix",
+       "label": "Immediate fix",
+       "score": 4
+      },
+      {
+       "id": "lasting_fix",
+       "label": "Lasting fix",
+       "score": 3
+      },
+      {
+       "id": "alerts",
+       "label": "Useful alerts",
+       "score": 5
+      },
+      {
+       "id": "load_test",
+       "label": "Load test plan",
+       "score": 2
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "root_cause: Compound cause is not clearly tied to all symptoms (slow messaging, API p95 latency, no alert) and the DB issue is not clearly caused by the deployment; 95% confidence is unsupported.",
+      "hypotheses: The four hypotheses are not presented, weighed with clues for/against, or eliminated with reasons.",
+      "immediate_fix: Actions are present, but raising max_connections without immediate pooling/protection is risky.",
+      "lasting_fix: Lacks capacity planning, media scaling/bandwidth controls, and monitoring/alerting changes needed to prevent recurrence.",
+      "load_test: No tools, no test steps, and no 35-to-100 ramp; only 100 concurrent consultations and pass criteria are given.",
+      "instruction_following: The load test does not cover the requested 35 → 100 progression, and the root cause is presented as a compound rather than a clear single cause.",
+      "factual_accuracy: The 95% confidence and the compound causal claim are presented as fact without enough evidence from the incident data.",
+      "usability: Needs edits to add hypotheses, load-test procedure, and a clearer root-cause explanation before the team can use it directly."
+     ],
+     "answer_cut": false,
+     "tokens_in": 1990,
+     "tokens_out": 3021,
+     "cost_usd": 0.007627,
+     "latency_s": 18.25
+    }
+   ]
   },
   {
    "id": 54,
