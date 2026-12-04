@@ -3665,7 +3665,88 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T14:08:56",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "triggers",
+       "label": "Right triggers",
+       "score": 2
+      },
+      {
+       "id": "jobs_complete",
+       "label": "Every job",
+       "score": 3
+      },
+      {
+       "id": "security",
+       "label": "Secure",
+       "score": 2
+      },
+      {
+       "id": "reliability",
+       "label": "Reliable",
+       "score": 3
+      },
+      {
+       "id": "uses_scripts",
+       "label": "Uses the previous scripts",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 2
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 2
+      }
+     ],
+     "issues": [
+      "triggers: `push` declares only `branches: [main]`, so per GitHub semantics tag pushes never trigger the workflow at all: the vX.Y.Z -> production path is unreachable, while `deploy-production`'s `if: startsWith(github.ref, 'refs/tags/v')` becomes dead code.",
+      "triggers: `pull_request` runs the whole pipeline, including `build-push` (pushes an image) and `deploy-staging` (no `if:` guard on either job), so every PR deploys to staging instead of running CI only.",
+      "triggers: `workflow_dispatch` was added although not requested, and it would run the same unguarded path.",
+      "jobs_complete: all requested jobs exist in a plausible order, but the secret-scan step fails on every push to main (trufflehog with base: main and head: HEAD aborts with 'BASE and HEAD commits are the same'), and `filter: files` is not a valid trufflehog action input (ignored).",
+      "jobs_complete: the dependency scan is not a real scan: `actions/github-script@v7` does `require('npm-audit-resolver')`, which is not installed on the runner and is not a callable function API, so the job throws MODULE_NOT_FOUND; no `npm audit` is ever run.",
+      "jobs_complete: `deploy-production` needs only `build-push`, so production can ship without the staging deploy or its smoke tests; and there is no smoke-test step in the production job (only implicitly inside deploy.sh).",
+      "jobs_complete: the staging job runs smoke_test.sh although deploy.sh already calls it internally (duplicated), and neither staging nor production smoke tests get the POSTGRES_* env vars that smoke_test.sh's DB test needs.",
+      "security: no action is pinned: `actions/checkout@v4`, `setup-node@v4`, `github-script@v7`, `docker/*@v3/v5`, `build-push-action@v5` are floating major tags, and `trufflesecurity/trufflehog@main` is a floating branch - the explicit pinning requirement is violated (actionlint and yamllint report no error for this, only a style error).",
+      "security: no workflow-level `permissions:` block; lint, unit-tests, deploy-staging and deploy-production inherit the repository default token permissions, which is not minimal (only 3 of 7 jobs restrict permissions).",
+      "security: no OIDC (`id-token: write`) usage; registry auth relies on long-lived REGISTRY_USERNAME/REGISTRY_PASSWORD secrets, and deploy.sh sources a .env file fetched from nowhere, so credentials handling stays manual.",
+      "reliability: dependency cache is present (setup-node `cache: 'npm'` plus gha layer cache), and per-environment concurrency groups exist, but `cancel-in-progress: true` on `production-deploy` can kill deploy.sh in the middle of a pg_dump/migration, and concurrency is not set at workflow level, so two pushes to main still run build-push in parallel.",
+      "uses_scripts: `./deploy.sh staging|production` and `./smoke_test.sh` are called with the right arguments, but deploy.sh aborts immediately in CI because `.env.staging` / `.env.production` is never created (env vars passed via `env:` do not satisfy the `[[ -f .env.$ENVIRONMENT ]]` check); deploy.sh's interactive `read -rp` also makes the production call impossible non-interactively.",
+      "uses_scripts: the required statement that the Node.js stack is assumed is missing - Node 20 appears only as an env value, and the final Assumption line talks only about secrets and the protected environment.",
+      "instruction_following: the answer adds an unrequested `workflow_dispatch` trigger and the required explicit Node.js assumption is absent, though the output is otherwise only YAML with an English-commented final assumption line.",
+      "factual_accuracy: `outputs.image_tag: ${{ steps.meta.outputs.tags }}` returns the fully qualified image list (registry/name:sha-...), not a bare tag; fed to deploy.sh as TAG it produces a double-prefixed image reference.",
+      "factual_accuracy: the image path is inconsistent with the previous script - CI pushes to registry.hds-host.fr/doctoanimo/doctoanimo-app while deploy.sh uses IMAGE_REPO=registry.hds-host.fr/doctoanimo, so the pull in deploy.sh targets a different repository.",
+      "factual_accuracy: `npm-audit-resolver` is presented as a function taking `{severity: 'high'}` inside github-script, which is a fabricated API; and `https://staging.doctoanimo.fr` / `https://doctoanimo.fr` environment URLs are invented (no domain is given in the context).",
+      "usability: production cannot succeed end to end without edits (tag trigger missing, deploy.sh interactive prompt, missing .env files, wrong TAG output), and the scans must be rewritten, so several non-trivial changes are needed before the team can use it."
+     ],
+     "answer_cut": false,
+     "tokens_in": 166473,
+     "tokens_out": 6542,
+     "cost_usd": 0.128408,
+     "latency_s": 104.37
+    }
+   ]
   },
   {
    "id": 50,
