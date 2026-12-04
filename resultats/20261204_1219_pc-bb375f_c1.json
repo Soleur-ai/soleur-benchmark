@@ -1027,7 +1027,79 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:31:04",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "tests_pass",
+       "label": "Tests pass",
+       "score": 5
+      },
+      {
+       "id": "example_output",
+       "label": "Example output exact",
+       "score": 4
+      },
+      {
+       "id": "detection_logic",
+       "label": "Detection logic right",
+       "score": 5
+      },
+      {
+       "id": "error_handling",
+       "label": "Errors handled",
+       "score": 5
+      },
+      {
+       "id": "exit_code",
+       "label": "Exit code",
+       "score": 5
+      },
+      {
+       "id": "code_quality",
+       "label": "Code quality",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "example_output: the 4 tests pass and with a header row the script prints the right values, but the JSON is serialised with spaces after ':' and ',' so it is not byte-identical to the expected string, and the task's literal example (3 rows, no header) is rejected with 'Missing columns' instead of producing the expected output",
+      "code_quality: minor sloppiness — `results` in detect_duplicates is untyped while the module advertises typed functions, `Dict[tuple[str, str, int], ...]` mixes typing generics, the tests import `json` and `Path` without using them, and they call the private `_parse_payments`",
+      "instruction_following: no 'Assumption:' line is given although the presence of a header row is an unchecked assumption (and it breaks the literal example); the emitted JSON also deviates from the compact format shown in the expected output",
+      "usability: the team can use it as is, but must add a header if they feed an export without one and reformat the JSON if downstream comparison is byte-based"
+     ],
+     "answer_cut": false,
+     "tokens_in": 214963,
+     "tokens_out": 6041,
+     "cost_usd": 0.160829,
+     "latency_s": 95.77
+    }
+   ]
   },
   {
    "id": 11,
