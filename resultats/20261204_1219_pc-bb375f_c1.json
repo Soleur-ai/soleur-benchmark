@@ -7161,7 +7161,75 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:40:25",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "amounts_right",
+       "label": "Amounts right",
+       "score": 5
+      },
+      {
+       "id": "mandatory_mentions",
+       "label": "Mandatory mentions",
+       "score": 4
+      },
+      {
+       "id": "dates",
+       "label": "Dates right",
+       "score": 5
+      },
+      {
+       "id": "placeholders",
+       "label": "Nothing invented",
+       "score": 4
+      },
+      {
+       "id": "print_layout",
+       "label": "Printable A4",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "print_layout: rendered through headless Chrome at A4, the document spans 2 pages — the 10 mm body margin plus a 297 mm min-height container pushes a fully blank grey second page; the grey body background also prints as bands around the invoice, so it is not a clean one-page A4",
+      "usability: the late-payment clause is left as \"[Taux]%\" and the blank second page must be removed before the invoice could actually be sent or printed",
+      "mandatory_mentions: the required late-payment penalty mention is present only as an unfilled \"[Taux]%\" placeholder rather than an operative penalty clause",
+      "placeholders: an extra placeholder \"[Taux]\" outside the allowed set ([COMPANY NAME], [SIREN], [VAT NUMBER], [ADDRESS]) is introduced, and the customer block only carries [ADDRESS] (no SIREN/VAT slot), though the assumption line does flag the rate placeholder",
+      "instruction_following: the HTML is wrapped in a ```html code fence despite \"only the complete HTML code\", and the line item is kept in English inside an otherwise French document (as literally dictated by the task, so only a minor blemish)"
+     ],
+     "answer_cut": false,
+     "tokens_in": 110636,
+     "tokens_out": 3458,
+     "cost_usd": 0.083497,
+     "latency_s": 69.07
+    }
+   ]
   },
   {
    "id": 69,
