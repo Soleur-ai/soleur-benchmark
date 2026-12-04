@@ -8,6 +8,7 @@ import { loadHarnesses } from "../pages/harnesses.js";
 import { loadResults } from "../pages/history.js";
 import { loadModels } from "../pages/models.js";
 import { loadOverview } from "../pages/overview.js";
+import { loadUsage } from "../pages/usage.js";
 
 const ROUTES = {
   overview: "overview",
@@ -18,6 +19,7 @@ const ROUTES = {
   models: "models",
   harnesses: "harnesses",
   benchmark: "bench",
+  usage: "usage",
 };
 const ROUTE_OF = Object.fromEntries(Object.entries(ROUTES).map(([slug, tab]) => [tab, slug]));
 const tabFromHash = () => ROUTES[(location.hash.match(/^#\/([\w-]+)/) || [])[1]] || null;
@@ -29,7 +31,7 @@ export const navLabel = t => {
 // Shows one tab and loads its data. Called by show() below, which also updates the address.
 export function showTab(t) {
   $$("nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
-  ["overview", "new", "campaigns", "results", "compare", "bench", "models", "harnesses"].forEach(x =>
+  ["overview", "new", "campaigns", "results", "compare", "bench", "models", "harnesses", "usage"].forEach(x =>
     $("#tab-" + x).classList.toggle("hide", x !== t)
   );
   state.curTab = t;
@@ -55,6 +57,9 @@ export function showTab(t) {
   }
   if (t === "harnesses") {
     loadHarnesses();
+  }
+  if (t === "usage") {
+    loadUsage();
   }
 }
 

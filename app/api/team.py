@@ -44,7 +44,9 @@ def _share_payload(cid: int) -> dict:
         commit = None
     # Essais en échec : partagés à part (clé « failures », ignorée par les anciennes versions de l'app), sans réponse,
     # pour que le taux d'échec et ses causes soient visibles par toute l'équipe.
-    failures = [{k: f[k] for k in ("model", "harness", "prompt_id", "domain", "repetition", "num_ctx", "attempts")}
+    # Their tokens and cost too (Usage tab): a failed run also burns tokens, and money with a paid model.
+    failures = [{k: f[k] for k in ("model", "harness", "prompt_id", "domain", "repetition", "num_ctx", "attempts",
+                                   "tokens_in", "tokens_out", "cost_usd")}
                 | {"error": (f["error"] or "")[-1500:]}
                 for f in db.query("SELECT * FROM runs WHERE campaign_id=? AND status='error' ORDER BY id", (cid,))]
     return scrub_home({"format": 1, "pc": pc_name(), "author": author(), "app_commit": commit, "machine": mach,

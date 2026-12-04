@@ -148,6 +148,25 @@ function parseJSON(t) {
     return undefined;
   }
 }
+// A preview's links resolve against the app's address (srcdoc frame): clicking "#pricing", "contact.html" or a form
+// button would load the app inside the preview. This guard, put first in the page, scrolls to "#anchor" links and
+// ignores the other links and form submits. Capture phase: it runs before the page's own scripts.
+const PREVIEW_GUARD =
+  "<script>(function(){" +
+  'document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a[href]");if(!a)return;' +
+  'var h=a.getAttribute("href")||"";if(/^javascript:/i.test(h))return;e.preventDefault();' +
+  'if(h==="#"){window.scrollTo({top:0,behavior:"smooth"});return;}' +
+  'if(h.charAt(0)==="#"){var id=decodeURIComponent(h.slice(1));' +
+  'var t=document.getElementById(id)||document.getElementsByName(id)[0];if(t)t.scrollIntoView({behavior:"smooth"});}},true);' +
+  'document.addEventListener("submit",function(e){e.preventDefault();},true);' +
+  "})();</script>";
+// The guard goes right after <head> (or <html>, or the doctype): never before the doctype, which would change how
+// the page is drawn (quirks mode).
+function previewDoc(html) {
+  const s = String(html || "");
+  const m = s.match(/<head\b[^>]*>/i) || s.match(/<html\b[^>]*>/i) || s.match(/<!doctype[^>]*>/i);
+  return m ? s.slice(0, m.index + m[0].length) + PREVIEW_GUARD + s.slice(m.index + m[0].length) : PREVIEW_GUARD + s;
+}
 // Formatted answer + "Raw" button to see the exact text sent back by the model.
 // Files written by the harness in its work folder (the deliverable is sometimes written instead of printed).
 export function filesView(fs) {
@@ -161,7 +180,7 @@ export function filesView(fs) {
         ([p, t]) =>
           T`<details class="resp"><summary><code>${esc(p)}</code><span class="meta">${esc(t.length)} caractères</span></summary>` +
           (/\.html?$/i.test(p)
-            ? T`<div class="prevwrap"><button class="sec prevopen" data-preview>Ouvrir l'aperçu en grand ↗</button><iframe class="ans-html" sandbox="allow-scripts" loading="lazy" srcdoc="${esc(t)}" title="Aperçu de ${esc(p)}"></iframe></div>`
+            ? T`<div class="prevwrap"><button class="sec prevopen" data-preview>Ouvrir l'aperçu en grand ↗</button><iframe class="ans-html" sandbox="allow-scripts" loading="lazy" srcdoc="${esc(previewDoc(t))}" title="Aperçu de ${esc(p)}"></iframe></div>`
             : "") +
           `<pre>${esc(t)}</pre></details>`
       )
@@ -186,7 +205,7 @@ export function answer(text) {
   else if (html)
     view =
       T`<div class="prevwrap"><button class="sec prevopen" data-preview title="Ouvre la page générée en plein écran dans un nouvel onglet">Ouvrir l'aperçu en grand ↗</button>` +
-      `<iframe class="ans-html" sandbox="allow-scripts" loading="lazy" srcdoc="${esc(html)}" title="Aperçu de la page">` +
+      `<iframe class="ans-html" sandbox="allow-scripts" loading="lazy" srcdoc="${esc(previewDoc(html))}" title="Aperçu de la page">` +
       `</iframe></div>`;
   else view = md(t);
   return (
