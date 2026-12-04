@@ -2563,13 +2563,13 @@
      "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
      "mode": "harness",
      "criteria_version": "f78a9bc2003c",
-     "created_at": "2026-12-04T14:32:48",
+     "created_at": "2026-12-04T14:36:00",
      "verdict": "fail",
      "scores": [
       {
        "id": "guide_followed",
        "label": "Follows the brand guidelines",
-       "score": 3
+       "score": 4
       },
       {
        "id": "content_complete",
@@ -2594,7 +2594,7 @@
       {
        "id": "instruction_following",
        "label": "Follows every instruction",
-       "score": 2
+       "score": 4
       },
       {
        "id": "factual_accuracy",
@@ -2604,7 +2604,7 @@
       {
        "id": "language_quality",
        "label": "Spelling, grammar and style",
-       "score": 5
+       "score": 4
       },
       {
        "id": "usability",
@@ -2613,19 +2613,19 @@
       }
      ],
      "issues": [
-      "guide_followed: palette and Inter/Open Sans are correctly used, but the guidelines' outline icons (2px stroke, rounded caps) are replaced by flat filled SVG paths at 12pt, and the brand wordmark/logo is absent",
-      "content_complete: title (4 words), fee, emergency line and URL are there, but the \"QR code placeholder\" is a bare empty white square with no QR pattern or placeholder marking, and the paw pictogram renders as an unrecognisable teardrop blob",
-      "print_ready: PDF is 1 page A5 portrait with margins well over 5 mm, but the URL line is 8pt and the emergency line 9pt, below the 10pt minimum; fonts are also pulled from an external Google Fonts @import, which is not print-safe offline",
-      "visual_hierarchy: emergency line #FF6B35 on #F5F7FA measures 2.64:1, far below AA (4.5:1); URL at 8pt and icons at 12pt are unreadable at a distance, and roughly 6 cm of the page bottom is left empty because margin-top:auto has no flex parent",
-      "instruction_following: the >=10pt text rule and the AA contrast rule are broken, and the code is wrapped in a ```html markdown fence instead of being output as the raw HTML code only",
-      "usability: needs rework before printing: resize 8/9pt text, darken the orange emergency text or move it onto #1F3F6E, replace the blank QR box with a real placeholder, redraw the pictograms and rebalance the empty lower third",
-      "factual_accuracy: no problem found; the €2.90 fee, the evening/night availability and the health-record claim match the DoctoAnimo context, and the fictitious URL was explicitly requested"
+      "guide_followed: palette (#1F3F6E, #4A86C5, #F5F7FA, #FF6B35), Inter for the heading and Open Sans for body text are correctly applied, but the guidelines' iconography rule (outline, 2px stroke, rounded caps) is ignored: the SVGs are filled (fill:#4A86C5), and one of them is malformed (the clock's hands path 'M12 6v6l4 2' has no stroke, so only a stray filled wedge renders).",
+      "content_complete: title (5 words), 3 benefits, the exact '€2.90 service fee per booking' statement, the QR placeholder with fictitious URL and the exact emergency sentence are all present, but the 'QR code' is merely an empty 40mm white square with no QR-looking pattern or label, so it does not clearly read as a scannable placeholder, and the paw pictogram renders as an unrecognisable blob.",
+      "print_ready: rendered in headless Chrome to PDF: exactly 1 page, A5 portrait (420 x 594.96 pt), everything fits with no overflow and 10mm effective margins (5mm @page + 5mm .container padding, i.e. the 5mm was applied twice, wasting usable area). Hard failure: two text blocks are below the mandatory 10pt floor — .qr-text at 8pt (10.67px) and .emergency at 9pt (12px). Fonts are also pulled from an external Google Fonts @import, so the 'single file' degrades to fallback fonts when printed offline.",
+      "visual_hierarchy: order (title, benefits, fee, QR, emergency) is clear, but the emergency safety line — the most critical message — is 9pt italic orange #FF6B35 on #F5F7FA at 2.64:1, failing AA (needs 4.5:1) and hard to read; the brand name/logo appears nowhere as a mark (only inside the URL); margin-top:auto on .emergency is inert because .container is not a flex column, leaving the bottom ~25% of the page empty and the benefits hugging the left edge with a large dead right column.",
+      "instruction_following: the code is wrapped in ```html fences although the task asked for 'only the complete HTML code'; otherwise the counts and wording are respected. Recommendation to verify margins led to a 10mm double margin rather than the 5mm requested.",
+      "language_quality: English, correct spelling and punctuation, but the benefit labels are clipped fragments ('Health record stored', 'Evenings and nights') that read awkwardly on a public-facing flyer.",
+      "usability: not usable without edits: raise the 8pt and 9pt lines to >=10pt, recompute the orange emergency line to an AA-compliant colour, redraw the pictograms as proper outline icons and fix the broken clock, add the DoctoAnimo wordmark, and rebalance the page to remove the empty bottom third."
      ],
      "answer_cut": false,
-     "tokens_in": 101576,
-     "tokens_out": 4862,
-     "cost_usd": 0.080152,
-     "latency_s": 110.57
+     "tokens_in": 231043,
+     "tokens_out": 9075,
+     "cost_usd": 0.178205,
+     "latency_s": 189.65
     }
    ]
   },
@@ -4750,7 +4750,70 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T14:35:06",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "monthly_revenue",
+       "label": "Revenue right",
+       "score": 1
+      },
+      {
+       "id": "monthly_expenses",
+       "label": "Expenses right",
+       "score": 5
+      },
+      {
+       "id": "monthly_net_flow",
+       "label": "Net flow right",
+       "score": 1
+      },
+      {
+       "id": "table_format",
+       "label": "Table as asked",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 2
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 2
+      }
+     ],
+     "issues": [
+      "monthly_revenue: all six months are wrong (recomputed: 4862, 5624, 6386, 7148, 7910, 8672; answer gives 4722, 5504, 6286, 7068, 7850, 8632, i.e. low by 140/120/100/80/60/40); the implied per-consultation price of the marginal month is ~3.10 EUR instead of 2.90 EUR and the base month is not reproducible from 48x59 + 700x2.90",
+      "monthly_net_flow: every net flow is wrong (-2638, -1876, -4114, -352, +410, +1172 expected vs -2778, -1996, -4214, -432, +350, +1132); every end-of-month cash is consequently wrong (57362, 55486, 51372, 51020, 51430, 52602 expected vs 57222, 55226, 51012, 50580, 50930, 52062), and the Total row is internally inconsistent: 39962 is not the sum of the revenue row (40062) nor -8038 the sum of the flows (-7938), while cash 52062 does match the March cell",
+      "instruction_following: format and absence of surrounding text are respected, but the Total row does not actually contain the sum of the revenue and net-flow rows as instructed, and the explicit parameters (+8 clinics/month at 59 EUR, +100 consultations/month at 2.90 EUR) are not applied",
+      "factual_accuracy: the revenue figures are inconsistent with the prices given in the task (59 EUR/clinic, 2.90 EUR/consultation) and with the 600-consultation/40-clinic starting point; no external facts are invented, but the stated prices are effectively misused",
+      "usability: every revenue, flow and cash value would have to be recomputed and the Total row corrected before the table could be used, although the table structure itself is reusable"
+     ],
+     "answer_cut": false,
+     "tokens_in": 34782,
+     "tokens_out": 5369,
+     "cost_usd": 0.035113,
+     "latency_s": 85.08
+    }
+   ]
   },
   {
    "id": 40,
