@@ -327,7 +327,7 @@ window.I18N_FR = {
     "Automatic format checks of the benchmark: ✔ all pass, ✘ at least one fails, – no automatic check. Does not judge quality.": "Contrôles automatiques de format du benchmark : ✔ tous réussis, ✘ au moins un échoue, – pas de contrôle automatique. Ne juge pas la qualité.",
     "Answer cut off by the context window": "Réponse coupée par la fenêtre de contexte",
     "cut off": "coupée",
-    "AI judge verdict (open the answer for the scores)": "Verdict du juge IA (ouvrir la réponse pour les notes)",
+    "AI judge verdict ({0}): open the answer for the scores": "Verdict du juge IA ({0}) : ouvrir la réponse pour les notes",
     "No judge configured (config/judge.yaml).": "Aucun juge configuré (config/judge.yaml).",
     "Judge": "Juge",
     "Sends this answer to the judge (paid API: costs tokens)": "Envoie cette réponse au juge (API payante : consomme des tokens)",

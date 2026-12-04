@@ -122,12 +122,11 @@ export async function openDetail(id, quiet) {
         b.textContent = e.message;
       }
     };
+  // Fetched even without a campaign judge: an answer can be graded by hand from its window (any judge).
   let jd = null;
-  if (c.config.judge) {
-    try {
-      jd = await api(`/api/campaigns/${id}/judgments`);
-    } catch {}
-  }
+  try {
+    jd = await api(`/api/campaigns/${id}/judgments`);
+  } catch {}
   $("#dbar").innerHTML =
     bar(c.counts, c.total, c.judge) +
     `<p class="mut">${Object.entries(c.counts)
@@ -141,7 +140,7 @@ export async function openDetail(id, quiet) {
             .join(" · ") || T("nothing graded yet")
         }</p>`
       : "");
-  $("#druns").innerHTML = runsTable(runs, jd && jd.verdicts);
+  $("#druns").innerHTML = runsTable(runs, jd);
   bindRuns("#druns");
   if (c.status === "running") {
     try {
@@ -400,7 +399,9 @@ const RUN_COLS = [
     hide: rs => rs.every(r => nil(r.cost_usd) || r.cost_usd === 0),
   },
 ];
-function runsTable(runs, verdicts) {
+function runsTable(runs, jd) {
+  const verdicts = jd && jd.verdicts,
+    judges = (jd && jd.judges) || {};
   const cols = RUN_COLS.filter(c => !(c.hide && runs.length && c.hide(runs)));
   const th = c => `<th${c.n ? ' class="n"' : ""}${c.tip ? ` title="${esc(c.tip)}"` : ""}>${c.h}</th>`;
   const passTip = T(
@@ -420,7 +421,7 @@ function runsTable(runs, verdicts) {
           `<td>` +
           `${r.passed == null ? "–" : r.passed ? "✔" : "✘"}${r.finish_reason === "length" ? ` <span class="warn" title="${T("Answer cut off by the context window")}">${T("cut off")}</span>` : ""}` +
           (verdicts && verdicts[r.id]
-            ? ` <span class="pill ${JUDGE_VERDICT[verdicts[r.id]] || ""}" title="${T("AI judge verdict (open the answer for the scores)")}">` +
+            ? ` <span class="pill ${JUDGE_VERDICT[verdicts[r.id]] || ""}" title="${T`AI judge verdict (${esc(judges[r.id] || "")}): open the answer for the scores`}">` +
               T`judge: ${esc(T(verdicts[r.id]))}` +
               `</span>`
             : "") +

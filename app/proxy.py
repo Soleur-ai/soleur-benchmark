@@ -33,6 +33,13 @@ def make_router(collector: UsageCollector, timeout: float) -> APIRouter:
             body["model"] = up["id"]  # le harnais est forcé sur le modèle testé
             if streaming and not is_responses:
                 body["stream_options"] = {**body.get("stream_options", {}), "include_usage": True}
+            # The harness asks for its own default output length (OpenCode: 32,000 tokens), above what some
+            # online models accept (Scaleway glm-5.3: 24,576, HTTP 400 on every call). Capped at the model's limit.
+            cap = up.get("max_output") or up.get("max_tokens")
+            if cap:
+                for k in ("max_tokens", "max_completion_tokens", "max_output_tokens"):
+                    if isinstance(body.get(k), int) and body[k] > int(cap):
+                        body[k] = int(cap)
         client = httpx.AsyncClient(timeout=httpx.Timeout(timeout, connect=10))
 
         def watch(data: dict):
@@ -80,23 +87,45 @@ def make_router(collector: UsageCollector, timeout: float) -> APIRouter:
                 out = {"error": r.text[:500]}
             return JSONResponse(out, status_code=r.status_code)
 
-        async def stream():
-            st["calls"] += 1
-            st["active"] += 1
+        # The upstream status is only known once the request is sent: an error (HTTP 400, 502...) is passed on
+        # with its status and message. Streamed with status 200, the harness only saw a stream with no
+        # finish_reason ("OpenAI Chat stream ended without finish_reason") and the real cause was lost.
+        st["calls"] += 1
+        st["active"] += 1
+        try:
+            r = await client.send(client.build_request("POST", url, json=body, headers=headers), stream=True)
+        except BaseException:
+            st["active"] -= 1
+            await client.aclose()
+            raise
+        if r.status_code >= 400:
             try:
-                async with client.stream("POST", url, json=body, headers=headers) as r:
-                    async for line in r.aiter_lines():
-                        if line.startswith("data:") and line[5:].strip() not in ("", "[DONE]"):
-                            st["first_byte"] = st["first_byte"] or time.perf_counter()
-                            try:
-                                data = json.loads(line[5:])
-                                add_usage(usage_of(data))
-                                watch(data)
-                            except (ValueError, AttributeError):
-                                pass
-                        yield line + "\n"
+                raw_err = await r.aread()
             finally:
                 st["active"] -= 1
+                await r.aclose()
+                await client.aclose()
+            try:
+                out = json.loads(raw_err) if raw_err else {}
+            except ValueError:
+                out = {"error": raw_err.decode(errors="replace")[:500]}
+            return JSONResponse(out, status_code=r.status_code)
+
+        async def stream():
+            try:
+                async for line in r.aiter_lines():
+                    if line.startswith("data:") and line[5:].strip() not in ("", "[DONE]"):
+                        st["first_byte"] = st["first_byte"] or time.perf_counter()
+                        try:
+                            data = json.loads(line[5:])
+                            add_usage(usage_of(data))
+                            watch(data)
+                        except (ValueError, AttributeError):
+                            pass
+                    yield line + "\n"
+            finally:
+                st["active"] -= 1
+                await r.aclose()
                 await client.aclose()
 
         return StreamingResponse(stream(), media_type="text/event-stream")

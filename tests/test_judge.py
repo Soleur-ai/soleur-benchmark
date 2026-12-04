@@ -148,7 +148,8 @@ def test_required_prompt_runs_the_judge_inside_opencode(env, monkeypatch):
     assert seen["harness"] == "opencode" and seen["prompt"] == J.HARNESS_TASK
     assert seen["model"]["id"] == "deepseek-v4.1-flash-1017" and seen["model"]["api"] == "openai"
     assert "You run inside the opencode harness. You MUST run these tools" in seen["context"]  # AGENTS.md
-    assert "| Month | Cash |" in seen["context"]
+    # AGENTS.md goes with every harness step: the answer is only in answer/, read once by the judge
+    assert "| Month | Cash |" not in seen["context"] and J.HARNESS_ANSWER in seen["context"]
     assert seen["files"] == {"answer/response.txt": "| Month | Cash |", "answer/files/projection.py": "print(1)"}
     assert not CALLS  # no direct API call in harness mode
 
@@ -218,6 +219,34 @@ def test_campaign_answers_judged_after_the_runs(env):
     assert len(CALLS) == 4
 
 
+def test_campaign_pill_shows_a_grade_from_any_judge(env):
+    """A grade given by hand with another judge, or in a campaign launched without a judge, still shows in the
+    campaign table; the campaign's own judge wins when both graded the answer."""
+    s, db, c = env["s"], env["db"], env["c"]
+    m = CampaignManager(db, s, UsageCollector())
+    cid = m.create("plain", ["good-model"], ["direct"], ["support-ticket"], 2)
+    asyncio.run(m._run_campaign(cid))
+    r1, r2 = [r["id"] for r in db.query("SELECT id FROM runs WHERE campaign_id=? ORDER BY id", (cid,))]
+    assert c.get(f"/api/campaigns/{cid}/judgments").json()["verdicts"] == {}
+    REPLY["text"] = json.dumps({"scores": TICKET_SCORES})
+    assert c.post(f"/api/runs/{r1}/judge", json={"judge": "deepseek-v4.1-flash-1017"}).status_code == 200
+    d = c.get(f"/api/campaigns/{cid}/judgments").json()
+    assert d["judge"] is None and d["counts"] == {} and d["verdicts"] == {str(r1): "fail"}
+    assert "DeepSeek" in d["judges"][str(r1)]
+    REPLY["text"] = "not JSON"  # a failed grade of another judge never hides nor replaces a good one
+    c.post(f"/api/runs/{r2}/judge", json={"judge": "deepseek-v4.1-flash-1017"})
+    assert str(r2) not in c.get(f"/api/campaigns/{cid}/judgments").json()["verdicts"]
+    # campaign judge = GLM: its grade wins over DeepSeek's, the DeepSeek-only answer keeps its pill
+    db.execute("UPDATE campaigns SET config_json=json_set(config_json, '$.judge', 'glm-5.3') WHERE id=?", (cid,))
+    REPLY["text"] = json.dumps({"scores": TICKET_SCORES})
+    db.execute("DELETE FROM judgments WHERE run_id=?", (r2,))
+    assert c.post(f"/api/runs/{r2}/judge", json={"judge": "glm-5.3"}).status_code == 200
+    assert c.post(f"/api/runs/{r1}/judge", json={"judge": "glm-5.3"}).status_code == 200
+    d = c.get(f"/api/campaigns/{cid}/judgments").json()
+    assert d["judge"] == "glm-5.3" and sum(d["counts"].values()) == 2
+    assert all("GLM" in d["judges"][str(r)] for r in (r1, r2))
+
+
 def test_campaign_refuses_a_judge_it_cannot_use(env, monkeypatch):
     m = CampaignManager(env["db"], env["s"], UsageCollector())
     with pytest.raises(ValueError, match="own family"):
@@ -282,7 +311,7 @@ def test_chained_prompt_judged_with_the_task_sent_and_the_previous_step(env, mon
     db.execute("UPDATE runs SET prompt_text=? WHERE id=?", ("Here is the landing page: <html>landing v1</html>", rid))
     assert env["c"].post(f"/api/runs/{rid}/judge", json={"judge": "glm-5.3"}).status_code == 200
     assert "Here is the landing page: <html>landing v1</html>" in seen["context"]
-    assert "hidden reasoning" not in seen["context"] and "<html>tailwind</html>" in seen["context"]
+    assert "hidden reasoning" not in seen["context"] and "<html>tailwind</html>" not in seen["context"]
     assert "previous step" in seen["context"] and "Assumption:" in seen["context"]  # template rules
     assert seen["prompt"] == J.HARNESS_TASK + J.HARNESS_PREVIOUS
     assert seen["files"] == {"answer/response.txt": "<html>tailwind</html>",
