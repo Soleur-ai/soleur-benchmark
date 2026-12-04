@@ -5713,7 +5713,84 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T14:38:15",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "shellcheck_clean",
+       "label": "ShellCheck clean",
+       "score": 2
+      },
+      {
+       "id": "deploy_steps",
+       "label": "Every deploy step",
+       "score": 2
+      },
+      {
+       "id": "rollback",
+       "label": "Real rollback",
+       "score": 2
+      },
+      {
+       "id": "safety",
+       "label": "Safe for production",
+       "score": 3
+      },
+      {
+       "id": "smoke_tests",
+       "label": "Smoke tests",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 2
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 4
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 2
+      }
+     ],
+     "issues": [
+      "shellcheck_clean: shellcheck exits 1 with SC2154 warning (image_repo referenced but not assigned) plus two SC2086 infos at line 39; bash -n passes and set -euo pipefail is present.",
+      "shellcheck_clean: the SC2154 is not cosmetic: with set -u the run aborts with 'image_repo: variable sans liaison' (exit 1) at the image pull step.",
+      "deploy_steps: disk-space check runs df on a path built from the remote host's 'df /' output, on the local machine, and crashes (df: '/dev/sda1 ...': No such file or directory) before any deployment.",
+      "deploy_steps: TAG is only echoed; it is never exported to the remote host nor applied to docker-compose pull/up, so the tagged image is never actually pulled.",
+      "deploy_steps: migrations run via 'docker-compose exec app' against the still-running old container, before the new image is up, so migrations execute old code; COMPOSE_FILE and cwd are relative, so ssh commands depend on the login directory.",
+      "deploy_steps: PostgreSQL backup uses 'docker-compose exec postgres pg_dump' without -T (TTY can corrupt the stream) and without any password mechanism, so it would most likely fail or produce a corrupt file; the backup is only written locally and never verified.",
+      "rollback: rollback is triggered but unsound: pulling PREV_TAG does not change what compose runs (image tag not overridden), so 'up -d --no-deps' restarts the new image; '|| true' hides failures and the backup is never restored or referenced.",
+      "rollback: 'git describe --abbrev=0 --tags \"$TAG\"^' guesses the previous tag from the local repo (the deploy host has no repo) and falls back to 'latest', which is not the previous image.",
+      "safety: production confirmation only accepts lowercase 'y' and, without a TTY, read fails silently with an undocumented exit 1.",
+      "safety: no secret is hard-coded or printed, but pg_dump/psql run without any credential handling, so the lack of secrets also means the steps cannot authenticate.",
+      "smoke_tests: all three checks are present in 33 lines (<= 40), but the HTTP test greps for the substring '200' instead of matching the status code, the DB check runs psql from the app container without credentials, and the video-room test invents an endpoint and contract ('/api/video-rooms' returning status 'created'), never deletes the room and requires jq.",
+      "instruction_following: two bash blocks only, nothing else, English comments, assumption as a final comment, 40-line limit respected.",
+      "factual_accuracy: the video-room endpoint, its JSON payload and its 'created' status are made up, and the comment claims 'zero downtime' while 'up -d --no-deps' recreates containers with no health gating.",
+      "usability: the script aborts before deploying (unbound image_repo, broken disk check), and the tag propagation, migration ordering, backup and rollback all need reworking before the team could use it."
+     ],
+     "answer_cut": false,
+     "tokens_in": 123254,
+     "tokens_out": 5777,
+     "cost_usd": 0.097004,
+     "latency_s": 145.64
+    }
+   ]
   },
   {
    "id": 48,
