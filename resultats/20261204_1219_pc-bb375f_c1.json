@@ -5160,7 +5160,82 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:37:47",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "root_cause",
+       "label": "Sound root cause",
+       "score": 3
+      },
+      {
+       "id": "hypotheses",
+       "label": "Hypotheses weighed",
+       "score": 1
+      },
+      {
+       "id": "immediate_fix",
+       "label": "Immediate fix",
+       "score": 4
+      },
+      {
+       "id": "lasting_fix",
+       "label": "Lasting fix",
+       "score": 3
+      },
+      {
+       "id": "alerts",
+       "label": "Useful alerts",
+       "score": 5
+      },
+      {
+       "id": "load_test",
+       "label": "Load test plan",
+       "score": 2
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "root_cause: The compound cause does not clearly explain the outbound bandwidth near saturation or the absence of alerts, and 90% confidence is high for an unsupported deployment-regression claim.",
+      "hypotheses: No hypotheses are weighed with clues for/against, and no unlikely branches are eliminated with a stated reason.",
+      "immediate_fix: Restarting the media service is not clearly tied to flushing database connections and may disrupt active calls; raising max_connections without protecting the database is only a partial immediate mitigation.",
+      "lasting_fix: It lacks bandwidth capacity/scaling measures and monitoring/alerting improvements needed to prevent a repeat of the near-saturated link and missed alert.",
+      "load_test: The load test is only one sentence; it lacks tools, detailed steps, and complete pass/fail criteria for dropped calls, messaging latency, and database behavior.",
+      "factual_accuracy: Claims such as inefficient media encoding and media-service restart flushing leaked connections are unsupported and potentially inaccurate.",
+      "usability: The team would need edits to make the root cause evidence-based, add hypothesis elimination, and flesh out the load test and lasting bandwidth/monitoring fixes."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2004,
+     "tokens_out": 2681,
+     "cost_usd": 0.006932,
+     "latency_s": 13.45
+    }
+   ]
   },
   {
    "id": 53,
