@@ -5364,7 +5364,67 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T14:36:42",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "tool_coverage",
+       "label": "The 10 tools",
+       "score": 5
+      },
+      {
+       "id": "least_privilege",
+       "label": "Least privilege",
+       "score": 4
+      },
+      {
+       "id": "boolean_logic",
+       "label": "Access flag consistent",
+       "score": 5
+      },
+      {
+       "id": "format_example",
+       "label": "Example not reused",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "least_privilege: Some rights levels are broad or non-standard (GitHub non-prod repos, video staging server, password-manager shared entries); scope should be narrowed to specific repos/vaults/servers.",
+      "usability: Minor clarification edits would help make the non-standard rights levels directly actionable for the team."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2048,
+     "tokens_out": 3637,
+     "cost_usd": 0.008942,
+     "latency_s": 59.99
+    }
+   ]
   },
   {
    "id": 45,
@@ -6243,7 +6303,84 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T14:36:55",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "root_cause",
+       "label": "Sound root cause",
+       "score": 2
+      },
+      {
+       "id": "hypotheses",
+       "label": "Hypotheses weighed",
+       "score": 1
+      },
+      {
+       "id": "immediate_fix",
+       "label": "Immediate fix",
+       "score": 3
+      },
+      {
+       "id": "lasting_fix",
+       "label": "Lasting fix",
+       "score": 3
+      },
+      {
+       "id": "alerts",
+       "label": "Useful alerts",
+       "score": 4
+      },
+      {
+       "id": "load_test",
+       "label": "Load test plan",
+       "score": 1
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 3
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 2
+      }
+     ],
+     "issues": [
+      "root_cause: Database saturation alone does not explain media server CPU at 100%, dropped video calls, or bandwidth near saturation; the prior-day deployment is not considered.",
+      "hypotheses: The four required hypotheses are not presented, weighed with clues for/against, or eliminated with reasons.",
+      "immediate_fix: Three actions are given, but restarting PostgreSQL is risky and scaling the media server is not tied to the stated root cause; no rollback or connection protection is included.",
+      "lasting_fix: Pooling and query optimization are relevant, but media scaling, bandwidth capacity, and monitoring improvements are missing.",
+      "alerts: The three alerts have thresholds and would likely fire, but bandwidth and dropped-call coverage are missing and the DB threshold is relative rather than absolute.",
+      "load_test: No tools, test steps, or pass/fail criteria are provided; the 1 Mbps per 1080p video assumption is unrealistic and inconsistent with the incident bandwidth.",
+      "instruction_following: The a-e sections and counts are respected, but the required hypothesis analysis is absent and the final assumption merely restates given data.",
+      "factual_accuracy: The 1080p at 1 Mbps claim is technically dubious, and 'horizontally scale the database' is too vague for PostgreSQL connection saturation.",
+      "usability: The team would need substantial edits because the root cause is incomplete, hypotheses are missing, and the load test is not executable."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2056,
+     "tokens_out": 3376,
+     "cost_usd": 0.008407,
+     "latency_s": 43.29
+    }
+   ]
   },
   {
    "id": 55,
