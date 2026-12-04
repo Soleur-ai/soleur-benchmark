@@ -277,9 +277,7 @@ export async function loadVerdicts() {
 }
 function reviewShare() {
   const s = state.vRev.share || {},
-    me =
-      `You are grading as <b class="c-strong">${esc(state.vRev.me)}` +
-      `</b> (your GitHub account, else the git name of this PC).`;
+    me = T`You are grading as <b class="c-strong">${esc(state.vRev.me)}</b> (your GitHub account, else the git name of this PC).`;
   const st = s.available
     ? T`<span class="warn">Avis gardés sur ce PC seulement : ${esc(s.available)}.</span>`
     : s.status === "ok"

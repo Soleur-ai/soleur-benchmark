@@ -270,7 +270,7 @@ app/static/
     render.js             ← rendering of model answers (JSON, Markdown, HTML preview, files)
     main.js               ← entry point (the only <script>): wires every tab, then router, status dots, refresh loop
     theme.js              ← light / dark button
-    i18n/                 ← i18n.js and i18n-en.js (French → English translations)
+    i18n/                 ← i18n.js, i18n-en.js (French → English) and i18n-fr.js (English → French)
 ```
 
 Rules:
@@ -280,7 +280,7 @@ Rules:
   The translation files (`i18n/`) stay classic scripts: they must run before the modules to translate the page.
 - **One page = one JS file** (`js/pages/…`) and, when needed, one CSS file (`css/pages/…`).
 - **Long HTML built in JS**: cut it between two tags and join the pieces with `+` (Prettier then puts one piece per
-  line). **Never cut a `T`…`` or `T("…")` text**: the exact French text is the key of its English translation.
+  line). **Never cut a `T`…`` or `T("…")` text**: the exact text is the key of its translation.
 - **No `style="…"`** in new HTML: use a CSS class. **No raw color**: use a `tokens.css` variable.
 - Buttons with `data-go="<tab>"` open that tab without extra JavaScript.
 - Before inventing a component, check whether it already exists in `components.css` / `js/ui/`.
