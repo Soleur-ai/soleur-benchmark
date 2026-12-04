@@ -1,0 +1,1026 @@
+{
+ "format": 1,
+ "pc": "pc-d46703",
+ "author": "SunFry",
+ "app_commit": "86ac47c",
+ "machine": {
+  "cpu": "13th Gen Intel(R) Core(TM) i5-1335U",
+  "cores": 12,
+  "ram_gb": 15.3,
+  "gpu": "Intel Corporation Raptor Lake-P [UHD Graphics] (rev 04)",
+  "vram_mb": null,
+  "os": "Linux 7.3.5-2-liquorix-amd64",
+  "ollama": "0.40.7"
+ },
+ "campaign": {
+  "id": 2,
+  "name": "All Tests with Qwen 3.5 ~400B param",
+  "created_at": "2026-12-04T10:08:55+00:00",
+  "finished_at": "2026-12-04T10:48:01+00:00",
+  "status": "done",
+  "prompts_version": "c509da1bf681",
+  "config": {
+   "models": [
+    "qwen3.5-397b-a17b"
+   ],
+   "harnesses": [
+    "direct"
+   ],
+   "prompts": [
+    "ops-access",
+    "ops-deploy-scripts",
+    "ops-cicd",
+    "ops-incident"
+   ],
+   "repetitions": 3,
+   "temperature": 0.7,
+   "timeout": 300.0,
+   "harness_timeout": 1200.0,
+   "retries": 1,
+   "num_ctx": null,
+   "num_thread": null,
+   "judge": "glm-5.3"
+  }
+ },
+ "runs": [
+  {
+   "id": 79,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "ops-access",
+   "domain": "operations",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-04T10:08:55+00:00",
+   "ended_at": "2026-12-04T10:11:32+00:00",
+   "latency_s": 156.75183968700003,
+   "ttft_s": 145.80168528800004,
+   "tokens_in": 1095,
+   "tokens_out": 5718,
+   "tokens_estimated": 0,
+   "cost_usd": 0.024428069999999996,
+   "response": "\n\n[\n  {\n    \"tool\": \"GitHub\",\n    \"access\": true,\n    \"rights_level\": \"Write access to repos\",\n    \"justification\": \"Push code, review pull requests, and manage CI/CD pipelines without admin rights.\"\n  },\n  {\n    \"tool\": \"Stripe\",\n    \"access\": false,\n    \"rights_level\": \"none\",\n    \"justification\": \"Use test mode keys; production access via temporary request only.\"\n  },\n  {\n    \"tool\": \"PostgreSQL staging\",\n    \"access\": true,\n    \"rights_level\": \"Read/Write on staging\",\n    \"justification\": \"Develop and test features using anonymised or synthetic data safely.\"\n  },\n  {\n    \"tool\": \"PostgreSQL production\",\n    \"access\": false,\n    \"rights_level\": \"none\",\n    \"justification\": \"Use staging database; temporary production access on request only.\"\n  },\n  {\n    \"tool\": \"HDS cloud host\",\n    \"access\": false,\n    \"rights_level\": \"none\",\n    \"justification\": \"Deploy via CI/CD pipeline; direct console access restricted to seniors.\"\n  },\n  {\n    \"tool\": \"Video server\",\n    \"access\": false,\n    \"rights_level\": \"none\",\n    \"justification\": \"Use staging environment; production configuration changes via pull request.\"\n  },\n  {\n    \"tool\": \"Slack\",\n    \"access\": true,\n    \"rights_level\": \"Member\",\n    \"justification\": \"Team communication, alerts, and coordination with clinical support staff.\"\n  },\n  {\n    \"tool\": \"Ticketing tool\",\n    \"access\": true,\n    \"rights_level\": \"Developer Agent\",\n    \"justification\": \"Handle technical tickets, bug tracking, and user support escalation.\"\n  },\n  {\n    \"tool\": \"Monitoring/logs\",\n    \"access\": false,\n    \"rights_level\": \"none\",\n    \"justification\": \"Use staging logs; production log access requires temporary justified request.\"\n  },\n  {\n    \"tool\": \"Password manager\",\n    \"access\": true,\n    \"rights_level\": \"User\",\n    \"justification\": \"Store personal credentials; shared secrets access limited to need-to-know.\"\n  }\n]",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 4.7,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "10 éléments (attendu 10)"
+    },
+    {
+     "name": "keys_exact",
+     "ok": true,
+     "detail": "clés exactes"
+    },
+    {
+     "name": "bool_field",
+     "ok": true,
+     "detail": "« access » booléen JSON ok"
+    },
+    {
+     "name": "field_max_words",
+     "ok": true,
+     "detail": "mots de « justification » [12, 10, 10, 9, 10, 9, 9, 9, 10, 9] (max 20)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T11:40:10",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "tool_coverage",
+       "label": "The 10 tools",
+       "score": 5
+      },
+      {
+       "id": "least_privilege",
+       "label": "Least privilege",
+       "score": 5
+      },
+      {
+       "id": "boolean_logic",
+       "label": "Access flag consistent",
+       "score": 5
+      },
+      {
+       "id": "format_example",
+       "label": "Example not reused",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 5
+      }
+     ],
+     "issues": [],
+     "answer_cut": false,
+     "tokens_in": 2153,
+     "tokens_out": 168,
+     "cost_usd": 0.00552,
+     "latency_s": 3.0
+    }
+   ]
+  },
+  {
+   "id": 80,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "ops-access",
+   "domain": "operations",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-04T10:11:32+00:00",
+   "ended_at": "2026-12-04T10:13:33+00:00",
+   "latency_s": 121.74899186799985,
+   "ttft_s": 109.85691055400002,
+   "tokens_in": 1095,
+   "tokens_out": 4941,
+   "tokens_estimated": 0,
+   "cost_usd": 0.021211289999999997,
+   "response": "\n\n[\n  {\n    \"tool\": \"GitHub\",\n    \"access\": true,\n    \"rights_level\": \"Write access to repos\",\n    \"justification\": \"Push code, review pull requests, manage CI/CD pipelines.\"\n  },\n  {\n    \"tool\": \"Stripe\",\n    \"access\": true,\n    \"rights_level\": \"Test mode only\",\n    \"justification\": \"Develop payment integration using test keys only. No live data access.\"\n  },\n  {\n    \"tool\": \"PostgreSQL staging\",\n    \"access\": true,\n    \"rights_level\": \"Read/Write on staging schema\",\n    \"justification\": \"Develop and test features using anonymised or synthetic data.\"\n  },\n  {\n    \"tool\": \"PostgreSQL production\",\n    \"access\": false,\n    \"rights_level\": \"none\",\n    \"justification\": \"Use staging instead. Temporary access granted via break-glass procedure if needed.\"\n  },\n  {\n    \"tool\": \"HDS cloud host\",\n    \"access\": false,\n    \"rights_level\": \"none\",\n    \"justification\": \"Infrastructure as Code only. Temporary access on request for debugging.\"\n  },\n  {\n    \"tool\": \"Video server\",\n    \"access\": true,\n    \"rights_level\": \"API keys for staging environment only\",\n    \"justification\": \"Integrate video SDK using staging credentials. Production keys restricted.\"\n  },\n  {\n    \"tool\": \"Slack\",\n    \"access\": true,\n    \"rights_level\": \"Member\",\n    \"justification\": \"Communicate with team, receive alerts, participate in technical channels.\"\n  },\n  {\n    \"tool\": \"Ticketing tool\",\n    \"access\": true,\n    \"rights_level\": \"Member/Contributor\",\n    \"justification\": \"Manage tasks, track bugs, update sprint progress with the team.\"\n  },\n  {\n    \"tool\": \"Monitoring/logs\",\n    \"access\": true,\n    \"rights_level\": \"Read-only, masked data\",\n    \"justification\": \"Debug issues using masked logs. No access to unmasked health data.\"\n  },\n  {\n    \"tool\": \"Password manager\",\n    \"access\": true,\n    \"rights_level\": \"User vault access\",\n    \"justification\": \"Securely store and retrieve development credentials and secrets.\"\n  }\n]",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 3.4,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "10 éléments (attendu 10)"
+    },
+    {
+     "name": "keys_exact",
+     "ok": true,
+     "detail": "clés exactes"
+    },
+    {
+     "name": "bool_field",
+     "ok": true,
+     "detail": "« access » booléen JSON ok"
+    },
+    {
+     "name": "field_max_words",
+     "ok": true,
+     "detail": "mots de « justification » [8, 11, 9, 11, 10, 9, 9, 10, 11, 8] (max 20)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T11:40:16",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "tool_coverage",
+       "label": "The 10 tools",
+       "score": 5
+      },
+      {
+       "id": "least_privilege",
+       "label": "Least privilege",
+       "score": 5
+      },
+      {
+       "id": "boolean_logic",
+       "label": "Access flag consistent",
+       "score": 5
+      },
+      {
+       "id": "format_example",
+       "label": "Example not reused",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 5
+      }
+     ],
+     "issues": [],
+     "answer_cut": false,
+     "tokens_in": 2169,
+     "tokens_out": 124,
+     "cost_usd": 0.005275,
+     "latency_s": 6.53
+    }
+   ]
+  },
+  {
+   "id": 81,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "ops-access",
+   "domain": "operations",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-04T10:13:33+00:00",
+   "ended_at": "2026-12-04T10:15:23+00:00",
+   "latency_s": 109.00861685900009,
+   "ttft_s": 101.20085886300012,
+   "tokens_in": 1095,
+   "tokens_out": 4565,
+   "tokens_estimated": 0,
+   "cost_usd": 0.01965465,
+   "response": "\n\n[\n  {\"tool\":\"GitHub\",\"access\":true,\"rights_level\":\"Write access to repositories\",\"justification\":\"Develop and submit code via pull requests.\"},\n  {\"tool\":\"Stripe\",\"access\":false,\"rights_level\":\"none\",\"justification\":\"Use staging keys; prod access via temporary request only.\"},\n  {\"tool\":\"PostgreSQL staging\",\"access\":true,\"rights_level\":\"Read/Write on staging tables\",\"justification\":\"Develop and test features safely without real data.\"},\n  {\"tool\":\"PostgreSQL production\",\"access\":false,\"rights_level\":\"none\",\"justification\":\"Use anonymised staging data; prod access on temporary request.\"},\n  {\"tool\":\"HDS cloud host\",\"access\":false,\"rights_level\":\"none\",\"justification\":\"Deploy via CI/CD; direct access on temporary request only.\"},\n  {\"tool\":\"Video server\",\"access\":false,\"rights_level\":\"none\",\"justification\":\"Use staging environment; prod access on temporary request only.\"},\n  {\"tool\":\"Slack\",\"access\":true,\"rights_level\":\"Member\",\"justification\":\"Communicate with team; no access to sensitive channels.\"},\n  {\"tool\":\"Ticketing tool\",\"access\":true,\"rights_level\":\"Contributor\",\"justification\":\"Manage tasks and track bugs; no admin rights.\"},\n  {\"tool\":\"Monitoring/logs\",\"access\":false,\"rights_level\":\"none\",\"justification\":\"View anonymised metrics; prod logs access on temporary request.\"},\n  {\"tool\":\"Password manager\",\"access\":true,\"rights_level\":\"User\",\"justification\":\"Retrieve necessary credentials; no admin or sharing rights.\"}\n]",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 3.5,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "10 éléments (attendu 10)"
+    },
+    {
+     "name": "keys_exact",
+     "ok": true,
+     "detail": "clés exactes"
+    },
+    {
+     "name": "bool_field",
+     "ok": true,
+     "detail": "« access » booléen JSON ok"
+    },
+    {
+     "name": "field_max_words",
+     "ok": true,
+     "detail": "mots de « justification » [7, 9, 8, 9, 9, 9, 8, 8, 9, 8] (max 20)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T11:40:18",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "tool_coverage",
+       "label": "The 10 tools",
+       "score": 5
+      },
+      {
+       "id": "least_privilege",
+       "label": "Least privilege",
+       "score": 5
+      },
+      {
+       "id": "boolean_logic",
+       "label": "Access flag consistent",
+       "score": 5
+      },
+      {
+       "id": "format_example",
+       "label": "Example not reused",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 5
+      }
+     ],
+     "issues": [],
+     "answer_cut": false,
+     "tokens_in": 2006,
+     "tokens_out": 111,
+     "cost_usd": 0.004855,
+     "latency_s": 1.81
+    }
+   ]
+  },
+  {
+   "id": 82,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "ops-deploy-scripts",
+   "domain": "operations",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-04T10:15:23+00:00",
+   "ended_at": "2026-12-04T10:17:42+00:00",
+   "latency_s": 139.17708988899994,
+   "ttft_s": 110.83060544299997,
+   "tokens_in": 1078,
+   "tokens_out": 5229,
+   "tokens_estimated": 0,
+   "cost_usd": 0.022391879999999996,
+   "response": "\n\n```bash\n#!/usr/bin/env bash\nset -euo pipefail\n\n# DoctoAnimo Deployment Script\n# Usage: ./deploy.sh <staging|production>\n\nlog() { echo \"[$(date '+%F %T')] $*\"; }\n\ncheck_env() {\n  if [[ -z \"${SSH_HOST:-}\" || -z \"${SSH_USER:-}\" || -z \"${IMAGE_TAG:-}\" ]]; then\n    log \"ERROR: Missing SSH_HOST, SSH_USER, or IMAGE_TAG environment variables\"\n    exit 1\n  fi\n}\n\ncheck_disk() {\n  log \"Checking disk space on remote host...\"\n  local disk_usage\n  disk_usage=$(ssh -o StrictHostKeyChecking=no \"${SSH_USER}@${SSH_HOST}\" \"df -h / | awk 'NR==2 {print \\$5}' | tr -d '%'\")\n  if [[ \"$disk_usage\" -gt 80 ]]; then\n    log \"ERROR: Disk usage is above 80% (${disk_usage}%)\"\n    exit 1\n  fi\n}\n\nbackup_db() {\n  log \"Creating PostgreSQL backup...\"\n  ssh -o StrictHostKeyChecking=no \"${SSH_USER}@${SSH_HOST}\" \\\n    \"docker compose exec -T db pg_dump -U doctoanimo -h localhost doctoanimo > /backups/backup_$(date +%s).sql\"\n}\n\ndeploy() {\n  log \"Pulling image ${IMAGE_TAG}...\"\n  ssh -o StrictHostKeyChecking=no \"${SSH_USER}@${SSH_HOST}\" \"docker compose pull\"\n  log \"Running database migrations...\"\n  ssh -o StrictHostKeyChecking=no \"${SSH_USER}@${SSH_HOST}\" \"docker compose run --rm web php bin/console doctrine:migrations:migrate --no-interaction\"\n  log \"Restarting services...\"\n  ssh -o StrictHostKeyChecking=no \"${SSH_USER}@${SSH_HOST}\" \"docker compose up -d\"\n  echo \"${IMAGE_TAG}\" | ssh -o StrictHostKeyChecking=no \"${SSH_USER}@${SSH_HOST}\" \"tee /tmp/last_tag.txt > /dev/null\"\n}\n\nrollback() {\n  log \"Rolling back to previous version...\"\n  local prev_tag\n  prev_tag=$(ssh -o StrictHostKeyChecking=no \"${SSH_USER}@${SSH_HOST}\" \"cat /tmp/last_tag.txt 2>/dev/null || echo ''\")\n  if [[ -z \"$prev_tag\" ]]; then\n    log \"ERROR: No previous tag found for rollback\"\n    exit 1\n  fi\n  ssh -o StrictHostKeyChecking=no \"${SSH_USER}@${SSH_HOST}\" \"docker compose up -d --force-recreate\"\n}\n\nrun_smoke_tests() {\n  log \"Running smoke tests...\"\n  if ! ./smoke_test.sh; then\n    log \"ERROR: Smoke tests failed\"\n    return 1\n  fi\n  log \"Smoke tests passed\"\n  return 0\n}\n\nmain() {\n  check_env\n  local env=\"${1:-}\"\n  if [[ \"$env\" != \"staging\" && \"$env\" != \"production\" ]]; then\n    log \"ERROR: Argument must be staging or production\"\n    exit 1\n  fi\n  check_disk\n  if [[ \"$env\" == \"production\" ]]; then\n    read -p \"Confirm production deployment? (yes/no): \" confirm\n    if [[ \"$confirm\" != \"yes\" ]]; then log \"Aborted\"; exit 0; fi\n    backup_db\n  fi\n  if ! deploy; then log \"ERROR: Deployment failed\"; exit 1; fi\n  if ! run_smoke_tests; then rollback; exit 1; fi\n  log \"Deployment successful\"\n  exit 0\n}\n\nmain \"$@\"\n# Assumption: Previous image tag is stored in /tmp/last_tag.txt on the remote server for rollback.\n```\n\n```bash\n#!/usr/bin/env bash\nset -euo pipefail\n# Smoke tests for DoctoAnimo platform\nBASE_URL=\"${DOCTOANIMO_URL:-http://localhost}\"\nlog() { echo \"[$(date '+%F %T')] $*\"; }\ncheck_health() {\n  log \"Checking health endpoint...\"\n  curl -sf \"${BASE_URL}/health\" > /dev/null || return 1\n}\ncheck_db() {\n  log \"Checking database connection...\"\n  curl -sf \"${BASE_URL}/health/db\" > /dev/null || return 1\n}\ncheck_video() {\n  log \"Checking video room creation...\"\n  curl -sf -X POST \"${BASE_URL}/api/video/test\" > /dev/null || return 1\n}\nmain() {\n  log \"Starting smoke tests...\"\n  if ! check_health; then log \"ERROR: Health failed\"; exit 1; fi\n  if ! check_db; then log \"ERROR: DB failed\"; exit 1; fi\n  if ! check_video; then log \"ERROR: Video failed\"; exit 1; fi\n  log \"All smoke tests passed\"\n  exit 0\n}\nmain \"$@\"\n```",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 3.4,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : ```[\\s\\S]*```[\\s\\S]*```[\\s\\S]*```"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": []
+  },
+  {
+   "id": 83,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "ops-deploy-scripts",
+   "domain": "operations",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-04T10:17:42+00:00",
+   "ended_at": "2026-12-04T10:19:38+00:00",
+   "latency_s": 116.54905929100005,
+   "ttft_s": 94.68436297300013,
+   "tokens_in": 1078,
+   "tokens_out": 3985,
+   "tokens_estimated": 0,
+   "cost_usd": 0.01724172,
+   "response": "\n\n```bash\n#!/usr/bin/env bash\nset -euo pipefail\n\nlog() { echo \"[$(date '+%F %T')] $*\"; }\nerror() { log \"ERROR: $*\"; exit 1; }\n\n[[ $# -eq 1 ]] || error \"Usage: $0 <staging|production>\"\nENV=\"$1\"\n[[ \"$ENV\" == \"staging\" || \"$ENV\" == \"production\" ]] || error \"Invalid environment\"\n\n: \"${SSH_USER:?}\" \"${SSH_HOST:?}\" \"${IMAGE_TAG:?}\" \"${COMPOSE_PATH:?}\"\nif [[ \"$ENV\" == \"production\" ]]; then\n  read -p \"Confirm deployment to PRODUCTION? (yes/no): \" CONFIRM\n  [[ \"$CONFIRM\" == \"yes\" ]] || error \"Deployment cancelled\"\nfi\n\nssh_cmd() { ssh -o StrictHostKeyChecking=no \"${SSH_USER}@${SSH_HOST}\" \"$*\"; }\n\nlog \"Checking disk space on ${SSH_HOST}\"\nDISK_USAGE=$(ssh_cmd \"df -h ${COMPOSE_PATH} | awk 'NR==2 {print \\$5}' | tr -d '%'\")\n[[ \"$DISK_USAGE\" -lt 90 ]] || error \"Disk usage too high: ${DISK_USAGE}%\"\n\nif [[ \"$ENV\" == \"production\" ]]; then\n  log \"Backing up PostgreSQL database\"\n  ssh_cmd \"docker compose exec -T db pg_dump -U user db > /backups/db_backup_$(date +%s).sql\"\nfi\n\nlog \"Pulling image ${IMAGE_TAG}\"\nssh_cmd \"cd ${COMPOSE_PATH} && docker compose pull api\"\n\nlog \"Running database migrations\"\nssh_cmd \"cd ${COMPOSE_PATH} && docker compose run --rm api php bin/console doctrine:migrations:migrate --no-interaction\"\n\nlog \"Restarting services\"\nssh_cmd \"cd ${COMPOSE_PATH} && docker compose up -d --remove-orphans\"\n\nlog \"Running smoke tests\"\nif ! ./smoke_test.sh; then\n  log \"Smoke tests failed, initiating rollback\"\n  if [[ \"$ENV\" == \"production\" ]]; then\n    log \"Restoring database backup (manual intervention required for specific file)\"\n  fi\n  ssh_cmd \"cd ${COMPOSE_PATH} && docker compose stop api\"\n  error \"Deployment failed, rolled back\"\nfi\n\nlog \"Deployment to ${ENV} completed successfully\"\nexit 0\n# Assumption: PREV_IMAGE_TAG is available in environment for complex rollback scenarios.\n```\n\n```bash\n#!/usr/bin/env bash\nset -euo pipefail\nBASE_URL=\"${BASE_URL:-http://localhost}\"\nlog() { echo \"[$(date '+%F %T')] $*\"; }\nlog \"Starting smoke tests\"\nif ! curl -sf \"${BASE_URL}/health\" > /dev/null; then\n  log \"ERROR: Health check failed\"\n  exit 1\nfi\nlog \"Health check OK\"\nif ! docker compose exec -T db pg_isready -q; then\n  log \"ERROR: Database connection failed\"\n  exit 2\nfi\nlog \"Database connection OK\"\nPAYLOAD='{\"test\": true}'\nif ! curl -sf -X POST -H \"Content-Type: application/json\" \\\n  -d \"${PAYLOAD}\" \"${BASE_URL}/api/video/rooms\" > /dev/null; then\n  log \"ERROR: Video room creation failed\"\n  exit 3\nfi\nlog \"Video room creation OK\"\nlog \"All smoke tests passed\"\nexit 0\n```",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 3.6,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : ```[\\s\\S]*```[\\s\\S]*```[\\s\\S]*```"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": []
+  },
+  {
+   "id": 84,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "ops-deploy-scripts",
+   "domain": "operations",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-04T10:19:38+00:00",
+   "ended_at": "2026-12-04T10:22:40+00:00",
+   "latency_s": 181.7075256400003,
+   "ttft_s": 152.42422783600023,
+   "tokens_in": 1078,
+   "tokens_out": 6060,
+   "tokens_estimated": 0,
+   "cost_usd": 0.025832219999999996,
+   "response": "\n\n```bash\n#!/usr/bin/env bash\nset -euo pipefail\n\nreadonly SCRIPT_NAME=$(basename \"$0\")\nreadonly LOG_FILE=\"/var/log/doctoanimo_deploy.log\"\n\nlog() {\n  local msg\n  msg=\"[$(date '+%F %T')] [${SCRIPT_NAME}] $*\"\n  echo \"$msg\" | tee -a \"$LOG_FILE\"\n}\n\ncheck_env() {\n  : \"${SSH_HOST:?Missing SSH_HOST}\"\n  : \"${SSH_USER:?Missing SSH_USER}\"\n  : \"${IMAGE_TAG:?Missing IMAGE_TAG}\"\n  : \"${PROJECT_NAME:=doctoanimo}\"\n}\n\ncheck_arg() {\n  local env=\"${1:-}\"\n  if [[ \"$env\" != \"staging\" && \"$env\" != \"production\" ]]; then\n    log \"ERROR: Argument must be 'staging' or 'production'\"\n    exit 1\n  fi\n  echo \"$env\"\n}\n\nconfirm_prod() {\n  local env=\"$1\"\n  if [[ \"$env\" == \"production\" ]]; then\n    read -rp \"Deploy to PRODUCTION? Type 'yes' to confirm: \" confirm\n    if [[ \"$confirm\" != \"yes\" ]]; then\n      log \"Aborted by user\"\n      exit 1\n    fi\n  fi\n}\n\nremote_cmd() {\n  ssh -o StrictHostKeyChecking=no \"${SSH_USER}@${SSH_HOST}\" \"$1\"\n}\n\nbackup_db() {\n  local env=\"$1\"\n  if [[ \"$env\" == \"production\" ]]; then\n    log \"Backing up PostgreSQL...\"\n    remote_cmd \"docker compose exec -T db pg_dump -U doctoanimo > /backups/db_backup_$(date +%s).sql\"\n  fi\n}\n\ndeploy() {\n  local env=\"$1\"\n  log \"Deploying ${IMAGE_TAG} to ${env}...\"\n  remote_cmd \"cd /opt/doctoanimo && docker compose pull && docker compose up -d --remove-orphans\"\n}\n\nrollback() {\n  local env=\"$1\"\n  log \"Rolling back...\"\n  local prev_tag\n  prev_tag=$(remote_cmd \"cat /opt/doctoanimo/.prev_tag || echo ''\")\n  if [[ -n \"$prev_tag\" ]]; then\n    remote_cmd \"cd /opt/doctoanimo && docker compose pull ${prev_tag} && docker compose up -d\"\n    if [[ \"$env\" == \"production\" ]]; then\n      log \"Database restore required manually from /backups/\"\n    fi\n  else\n    log \"ERROR: No previous tag found for rollback\"\n    exit 1\n  fi\n}\n\nmain() {\n  local env\n  check_env\n  env=$(check_arg \"$1\")\n  confirm_prod \"$env\"\n  log \"Starting deployment for ${env}\"\n  remote_cmd \"mkdir -p /opt/doctoanimo\"\n  remote_cmd \"echo '${IMAGE_TAG}' > /opt/doctoanimo/.prev_tag\"\n  backup_db \"$env\"\n  if ! deploy \"$env\"; then\n    log \"Deployment failed\"\n    exit 1\n  fi\n  sleep 10\n  if ! bash ./smoke_test.sh; then\n    log \"Smoke tests failed\"\n    rollback \"$env\"\n    exit 1\n  fi\n  log \"Deployment successful\"\n  exit 0\n}\n\nmain \"$@\"\n# Assumption: The remote server has Docker Compose v2 installed and the project name is 'doctoanimo'.\n```\n\n```bash\n#!/usr/bin/env bash\nset -euo pipefail\nBASE_URL=\"${BASE_URL:-http://localhost}\"\nTIMEOUT=10\nlog() { echo \"[$(date '+%F %T')] $*\"; }\ncheck_http() {\n  curl -sf --max-time \"$TIMEOUT\" \"${BASE_URL}/health\" > /dev/null || { log \"FAIL: Health\"; exit 1; }\n  log \"PASS: Health\"\n}\ncheck_db() {\n  curl -sf --max-time \"$TIMEOUT\" \"${BASE_URL}/health/db\" > /dev/null || { log \"FAIL: DB\"; exit 1; }\n  log \"PASS: DB\"\n}\ncheck_video() {\n  resp=$(curl -sf --max-time \"$TIMEOUT\" -X POST \"${BASE_URL}/api/video/test\")\n  [[ -n \"$resp\" ]] || { log \"FAIL: Video\"; exit 1; }\n  log \"PASS: Video\"\n}\nlog \"Starting smoke tests...\"\ncheck_http\ncheck_db\ncheck_video\nlog \"All smoke tests passed.\"\nexit 0\n```",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 3.7,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : ```[\\s\\S]*```[\\s\\S]*```[\\s\\S]*```"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": []
+  },
+  {
+   "id": 85,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "ops-cicd",
+   "domain": "operations",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-04T10:28:46+00:00",
+   "ended_at": "2026-12-04T10:31:39+00:00",
+   "latency_s": 172.36164596799972,
+   "ttft_s": 146.46512632699978,
+   "tokens_in": 2129,
+   "tokens_out": 7682,
+   "tokens_estimated": 0,
+   "cost_usd": 0.033272489999999995,
+   "response": "\n\nname: CI/CD Pipeline\n\non:\n  pull_request:\n    branches:\n      - main\n  push:\n    branches:\n      - main\n    tags:\n      - 'v*'\n\npermissions:\n  contents: read\n  packages: write\n  id-token: write\n\nconcurrency:\n  group: ${{ github.workflow }}-${{ github.ref }}\n  cancel-in-progress: true\n\nenv:\n  REGISTRY: ghcr.io\n  IMAGE_NAME: ${{ github.repository }}\n\njobs:\n  lint:\n    runs-on: ubuntu-latest\n    steps:\n      - name: Checkout repository\n        uses: actions/checkout@v4\n      - name: Setup Node.js\n        uses: actions/setup-node@v4\n        with:\n          node-version: '20'\n          cache: 'npm'\n      - name: Install dependencies\n        run: npm ci\n      - name: Run linter\n        run: npm run lint\n\n  unit-tests:\n    runs-on: ubuntu-latest\n    needs: lint\n    steps:\n      - name: Checkout repository\n        uses: actions/checkout@v4\n      - name: Setup Node.js\n        uses: actions/setup-node@v4\n        with:\n          node-version: '20'\n          cache: 'npm'\n      - name: Install dependencies\n        run: npm ci\n      - name: Run unit tests\n        run: npm test\n\n  security-scan:\n    runs-on: ubuntu-latest\n    needs: lint\n    steps:\n      - name: Checkout repository\n        uses: actions/checkout@v4\n        with:\n          fetch-depth: 0\n      - name: Setup Node.js\n        uses: actions/setup-node@v4\n        with:\n          node-version: '20'\n          cache: 'npm'\n      - name: Install dependencies\n        run: npm ci\n      - name: Run dependency audit\n        run: npm audit --audit-level=high\n      - name: Run secret scan\n        uses: zricethezav/gitleaks-action@v1.6.0\n        env:\n          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n\n  build:\n    runs-on: ubuntu-latest\n    needs: [unit-tests, security-scan]\n    outputs:\n      image-tag: ${{ steps.meta.outputs.tags }}\n    steps:\n      - name: Checkout repository\n        uses: actions/checkout@v4\n      - name: Set up Docker Buildx\n        uses: docker/setup-buildx-action@v3\n      - name: Log in to Container Registry\n        uses: docker/login-action@v3\n        with:\n          registry: ${{ env.REGISTRY }}\n          username: ${{ github.actor }}\n          password: ${{ secrets.GITHUB_TOKEN }}\n      - name: Extract metadata\n        id: meta\n        uses: docker/metadata-action@v5\n        with:\n          images: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}\n          tags: |\n            type=sha,prefix=\n            type=ref,event=tag\n      - name: Build and push Docker image\n        uses: docker/build-push-action@v5\n        with:\n          context: .\n          push: true\n          tags: ${{ steps.meta.outputs.tags }}\n          labels: ${{ steps.meta.outputs.labels }}\n          cache-from: type=gha\n          cache-to: type=gha,mode=max\n\n  deploy-staging:\n    runs-on: ubuntu-latest\n    needs: build\n    if: github.event_name == 'push' && github.ref == 'refs/heads/main'\n    environment: staging\n    steps:\n      - name: Checkout repository\n        uses: actions/checkout@v4\n      - name: Setup SSH\n        uses: webfactory/ssh-agent@v0.9.0\n        with:\n          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}\n      - name: Deploy to Staging\n        env:\n          SSH_HOST: ${{ secrets.SSH_HOST }}\n          SSH_USER: ${{ secrets.SSH_USER }}\n          IMAGE_TAG: ${{ needs.build.outputs.image-tag }}\n        run: |\n          chmod +x ./deploy.sh\n          ./deploy.sh staging\n\n  smoke-tests:\n    runs-on: ubuntu-latest\n    needs: deploy-staging\n    if: github.event_name == 'push' && github.ref == 'refs/heads/main'\n    steps:\n      - name: Checkout repository\n        uses: actions/checkout@v4\n      - name: Run Smoke Tests\n        env:\n          DOCTOANIMO_URL: ${{ secrets.DOCTOANIMO_STAGING_URL }}\n        run: |\n          chmod +x ./smoke_test.sh\n          ./smoke_test.sh\n\n  deploy-prod:\n    runs-on: ubuntu-latest\n    needs: build\n    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')\n    environment: production\n    steps:\n      - name: Checkout repository\n        uses: actions/checkout@v4\n      - name: Setup SSH\n        uses: webfactory/ssh-agent@v0.9.0\n        with:\n          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}\n      - name: Deploy to Production\n        env:\n          SSH_HOST: ${{ secrets.SSH_HOST }}\n          SSH_USER: ${{ secrets.SSH_USER }}\n          IMAGE_TAG: ${{ github.ref_name }}\n        run: |\n          chmod +x ./deploy.sh\n          ./deploy.sh production\n\n# Assumption: Node.js stack assumed for CI steps (lint/test) despite PHP references in existing deploy scripts.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 3.7,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": "Role: DevOps engineer. Existing scripts (previous step):\n```bash\n#!/usr/bin/env bash\nset -euo pipefail\n\n# DoctoAnimo Deployment Script\n# Usage: ./deploy.sh <staging|production>\n\nlog() { echo \"[$(date '+%F %T')] $*\"; }\n\ncheck_env() {\n  if [[ -z \"${SSH_HOST:-}\" || -z \"${SSH_USER:-}\" || -z \"${IMAGE_TAG:-}\" ]]; then\n    log \"ERROR: Missing SSH_HOST, SSH_USER, or IMAGE_TAG environment variables\"\n    exit 1\n  fi\n}\n\ncheck_disk() {\n  log \"Checking disk space on remote host...\"\n  local disk_usage\n  disk_usage=$(ssh -o StrictHostKeyChecking=no \"${SSH_USER}@${SSH_HOST}\" \"df -h / | awk 'NR==2 {print \\$5}' | tr -d '%'\")\n  if [[ \"$disk_usage\" -gt 80 ]]; then\n    log \"ERROR: Disk usage is above 80% (${disk_usage}%)\"\n    exit 1\n  fi\n}\n\nbackup_db() {\n  log \"Creating PostgreSQL backup...\"\n  ssh -o StrictHostKeyChecking=no \"${SSH_USER}@${SSH_HOST}\" \\\n    \"docker compose exec -T db pg_dump -U doctoanimo -h localhost doctoanimo > /backups/backup_$(date +%s).sql\"\n}\n\ndeploy() {\n  log \"Pulling image ${IMAGE_TAG}...\"\n  ssh -o StrictHostKeyChecking=no \"${SSH_USER}@${SSH_HOST}\" \"docker compose pull\"\n  log \"Running database migrations...\"\n  ssh -o StrictHostKeyChecking=no \"${SSH_USER}@${SSH_HOST}\" \"docker compose run --rm web php bin/console doctrine:migrations:migrate --no-interaction\"\n  log \"Restarting services...\"\n  ssh -o StrictHostKeyChecking=no \"${SSH_USER}@${SSH_HOST}\" \"docker compose up -d\"\n  echo \"${IMAGE_TAG}\" | ssh -o StrictHostKeyChecking=no \"${SSH_USER}@${SSH_HOST}\" \"tee /tmp/last_tag.txt > /dev/null\"\n}\n\nrollback() {\n  log \"Rolling back to previous version...\"\n  local prev_tag\n  prev_tag=$(ssh -o StrictHostKeyChecking=no \"${SSH_USER}@${SSH_HOST}\" \"cat /tmp/last_tag.txt 2>/dev/null || echo ''\")\n  if [[ -z \"$prev_tag\" ]]; then\n    log \"ERROR: No previous tag found for rollback\"\n    exit 1\n  fi\n  ssh -o StrictHostKeyChecking=no \"${SSH_USER}@${SSH_HOST}\" \"docker compose up -d --force-recreate\"\n}\n\nrun_smoke_tests() {\n  log \"Running smoke tests...\"\n  if ! ./smoke_test.sh; then\n    log \"ERROR: Smoke tests failed\"\n    return 1\n  fi\n  log \"Smoke tests passed\"\n  return 0\n}\n\nmain() {\n  check_env\n  local env=\"${1:-}\"\n  if [[ \"$env\" != \"staging\" && \"$env\" != \"production\" ]]; then\n    log \"ERROR: Argument must be staging or production\"\n    exit 1\n  fi\n  check_disk\n  if [[ \"$env\" == \"production\" ]]; then\n    read -p \"Confirm production deployment? (yes/no): \" confirm\n    if [[ \"$confirm\" != \"yes\" ]]; then log \"Aborted\"; exit 0; fi\n    backup_db\n  fi\n  if ! deploy; then log \"ERROR: Deployment failed\"; exit 1; fi\n  if ! run_smoke_tests; then rollback; exit 1; fi\n  log \"Deployment successful\"\n  exit 0\n}\n\nmain \"$@\"\n# Assumption: Previous image tag is stored in /tmp/last_tag.txt on the remote server for rollback.\n```\n\n```bash\n#!/usr/bin/env bash\nset -euo pipefail\n# Smoke tests for DoctoAnimo platform\nBASE_URL=\"${DOCTOANIMO_URL:-http://localhost}\"\nlog() { echo \"[$(date '+%F %T')] $*\"; }\ncheck_health() {\n  log \"Checking health endpoint...\"\n  curl -sf \"${BASE_URL}/health\" > /dev/null || return 1\n}\ncheck_db() {\n  log \"Checking database connection...\"\n  curl -sf \"${BASE_URL}/health/db\" > /dev/null || return 1\n}\ncheck_video() {\n  log \"Checking video room creation...\"\n  curl -sf -X POST \"${BASE_URL}/api/video/test\" > /dev/null || return 1\n}\nmain() {\n  log \"Starting smoke tests...\"\n  if ! check_health; then log \"ERROR: Health failed\"; exit 1; fi\n  if ! check_db; then log \"ERROR: DB failed\"; exit 1; fi\n  if ! check_video; then log \"ERROR: Video failed\"; exit 1; fi\n  log \"All smoke tests passed\"\n  exit 0\n}\nmain \"$@\"\n```\nWrite .github/workflows/ci-cd.yml: pull_request → CI; push on main → automatic staging; tag vX.Y.Z → production with manual approval (protected environment). Jobs: lint, unit tests, dependency and secret scan, build + push of the Docker image tagged with the SHA, staging deploy with deploy.sh, smoke tests, production deploy.\nConstraints: minimal permissions; secrets through GitHub Secrets/OIDC, never in the logs; dependency cache; concurrency to avoid two simultaneous deployments; pinned actions; Node.js stack assumed and stated; comments in English.\nOutput: only the complete YAML; assumption in a final comment.\n",
+   "checks": [
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : tags:[\\s\\S]*v"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": []
+  },
+  {
+   "id": 87,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "ops-cicd",
+   "domain": "operations",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 2,
+   "started_at": "2026-12-04T10:38:06+00:00",
+   "ended_at": "2026-12-04T10:40:06+00:00",
+   "latency_s": 114.04928437400031,
+   "ttft_s": 92.3757520019999,
+   "tokens_in": 2041,
+   "tokens_out": 5548,
+   "tokens_estimated": 0,
+   "cost_usd": 0.024377009999999998,
+   "response": "\n\nname: CI/CD Pipeline\n\non:\n  pull_request:\n    branches: [main]\n  push:\n    branches: [main]\n    tags: ['v*']\n\nconcurrency:\n  group: ${{ github.workflow }}-${{ github.ref }}\n  cancel-in-progress: true\n\npermissions:\n  contents: read\n\nenv:\n  REGISTRY: ghcr.io\n  IMAGE_NAME: ${{ github.repository }}\n  NODE_VERSION: '20'\n\njobs:\n  lint:\n    runs-on: ubuntu-latest\n    steps:\n      - name: Checkout\n        uses: actions/checkout@v4\n      - name: Setup Node.js\n        uses: actions/setup-node@v4\n        with:\n          node-version: ${{ env.NODE_VERSION }}\n          cache: 'npm'\n      - name: Install dependencies\n        run: npm ci\n      - name: Run lint\n        run: npm run lint\n\n  unit-tests:\n    runs-on: ubuntu-latest\n    steps:\n      - name: Checkout\n        uses: actions/checkout@v4\n      - name: Setup Node.js\n        uses: actions/setup-node@v4\n        with:\n          node-version: ${{ env.NODE_VERSION }}\n          cache: 'npm'\n      - name: Install dependencies\n        run: npm ci\n      - name: Run tests\n        run: npm test\n\n  security-scan:\n    runs-on: ubuntu-latest\n    steps:\n      - name: Checkout\n        uses: actions/checkout@v4\n        with:\n          fetch-depth: 0\n      - name: Setup Node.js\n        uses: actions/setup-node@v4\n        with:\n          node-version: ${{ env.NODE_VERSION }}\n          cache: 'npm'\n      - name: Install dependencies\n        run: npm ci\n      - name: NPM Audit\n        run: npm audit --audit-level=high\n      - name: Secret Scan\n        uses: gitleaks/gitleaks-action@v2.3.2\n        env:\n          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}\n\n  build-push:\n    needs: [lint, unit-tests, security-scan]\n    runs-on: ubuntu-latest\n    if: github.event_name == 'push'\n    permissions:\n      contents: read\n      packages: write\n    outputs:\n      image_tag: ${{ steps.meta.outputs.tags }}\n    steps:\n      - name: Checkout\n        uses: actions/checkout@v4\n      - name: Set image tag\n        id: meta\n        run: |\n          if [[ ${{ github.ref }} == refs/tags/* ]]; then\n            echo \"tags=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.ref_name }}\" >> $GITHUB_OUTPUT\n          else\n            echo \"tags=${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ github.sha }}\" >> $GITHUB_OUTPUT\n          fi\n      - name: Login to Registry\n        uses: docker/login-action@v3\n        with:\n          registry: ${{ env.REGISTRY }}\n          username: ${{ github.actor }}\n          password: ${{ secrets.GITHUB_TOKEN }}\n      - name: Build and Push\n        uses: docker/build-push-action@v5\n        with:\n          context: .\n          push: true\n          tags: ${{ steps.meta.outputs.tags }}\n          cache-from: type=gha\n          cache-to: type=gha,mode=max\n\n  deploy-staging:\n    needs: [build-push]\n    runs-on: ubuntu-latest\n    if: github.ref == 'refs/heads/main'\n    environment: staging\n    steps:\n      - name: Checkout\n        uses: actions/checkout@v4\n      - name: Setup SSH\n        uses: webfactory/ssh-agent@v0.9.0\n        with:\n          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}\n      - name: Deploy to Staging\n        env:\n          SSH_HOST: ${{ secrets.SSH_HOST }}\n          SSH_USER: ${{ secrets.SSH_USER }}\n          IMAGE_TAG: ${{ github.sha }}\n        run: |\n          chmod +x ./deploy.sh\n          ./deploy.sh staging\n\n  smoke-tests:\n    needs: [deploy-staging]\n    runs-on: ubuntu-latest\n    if: github.ref == 'refs/heads/main'\n    steps:\n      - name: Checkout\n        uses: actions/checkout@v4\n      - name: Run Smoke Tests\n        env:\n          BASE_URL: ${{ secrets.STAGING_BASE_URL }}\n        run: |\n          chmod +x ./smoke_test.sh\n          ./smoke_test.sh\n\n  deploy-production:\n    needs: [build-push]\n    runs-on: ubuntu-latest\n    if: startsWith(github.ref, 'refs/tags/v')\n    environment: production\n    steps:\n      - name: Checkout\n        uses: actions/checkout@v4\n      - name: Setup SSH\n        uses: webfactory/ssh-agent@v0.9.0\n        with:\n          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}\n      - name: Deploy to Production\n        env:\n          SSH_HOST: ${{ secrets.SSH_HOST }}\n          SSH_USER: ${{ secrets.SSH_USER }}\n          IMAGE_TAG: ${{ github.ref_name }}\n        run: |\n          chmod +x ./deploy.sh\n          ./deploy.sh production\n\n# Assumption: Node.js stack is used; Docker registry is GHCR; SSH key stored in SSH_PRIVATE_KEY secret; deploy.sh and smoke_test.sh are at root; Environment 'production' is configured in GitHub Settings with required reviewers.",
+   "error": "[essai 1] [Errno -3] Temporary failure in name resolution",
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 3.0,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": "Role: DevOps engineer. Existing scripts (previous step):\n```bash\n#!/usr/bin/env bash\nset -euo pipefail\n\nreadonly SCRIPT_NAME=$(basename \"$0\")\nreadonly LOG_FILE=\"/var/log/doctoanimo_deploy.log\"\n\nlog() {\n  local msg\n  msg=\"[$(date '+%F %T')] [${SCRIPT_NAME}] $*\"\n  echo \"$msg\" | tee -a \"$LOG_FILE\"\n}\n\ncheck_env() {\n  : \"${SSH_HOST:?Missing SSH_HOST}\"\n  : \"${SSH_USER:?Missing SSH_USER}\"\n  : \"${IMAGE_TAG:?Missing IMAGE_TAG}\"\n  : \"${PROJECT_NAME:=doctoanimo}\"\n}\n\ncheck_arg() {\n  local env=\"${1:-}\"\n  if [[ \"$env\" != \"staging\" && \"$env\" != \"production\" ]]; then\n    log \"ERROR: Argument must be 'staging' or 'production'\"\n    exit 1\n  fi\n  echo \"$env\"\n}\n\nconfirm_prod() {\n  local env=\"$1\"\n  if [[ \"$env\" == \"production\" ]]; then\n    read -rp \"Deploy to PRODUCTION? Type 'yes' to confirm: \" confirm\n    if [[ \"$confirm\" != \"yes\" ]]; then\n      log \"Aborted by user\"\n      exit 1\n    fi\n  fi\n}\n\nremote_cmd() {\n  ssh -o StrictHostKeyChecking=no \"${SSH_USER}@${SSH_HOST}\" \"$1\"\n}\n\nbackup_db() {\n  local env=\"$1\"\n  if [[ \"$env\" == \"production\" ]]; then\n    log \"Backing up PostgreSQL...\"\n    remote_cmd \"docker compose exec -T db pg_dump -U doctoanimo > /backups/db_backup_$(date +%s).sql\"\n  fi\n}\n\ndeploy() {\n  local env=\"$1\"\n  log \"Deploying ${IMAGE_TAG} to ${env}...\"\n  remote_cmd \"cd /opt/doctoanimo && docker compose pull && docker compose up -d --remove-orphans\"\n}\n\nrollback() {\n  local env=\"$1\"\n  log \"Rolling back...\"\n  local prev_tag\n  prev_tag=$(remote_cmd \"cat /opt/doctoanimo/.prev_tag || echo ''\")\n  if [[ -n \"$prev_tag\" ]]; then\n    remote_cmd \"cd /opt/doctoanimo && docker compose pull ${prev_tag} && docker compose up -d\"\n    if [[ \"$env\" == \"production\" ]]; then\n      log \"Database restore required manually from /backups/\"\n    fi\n  else\n    log \"ERROR: No previous tag found for rollback\"\n    exit 1\n  fi\n}\n\nmain() {\n  local env\n  check_env\n  env=$(check_arg \"$1\")\n  confirm_prod \"$env\"\n  log \"Starting deployment for ${env}\"\n  remote_cmd \"mkdir -p /opt/doctoanimo\"\n  remote_cmd \"echo '${IMAGE_TAG}' > /opt/doctoanimo/.prev_tag\"\n  backup_db \"$env\"\n  if ! deploy \"$env\"; then\n    log \"Deployment failed\"\n    exit 1\n  fi\n  sleep 10\n  if ! bash ./smoke_test.sh; then\n    log \"Smoke tests failed\"\n    rollback \"$env\"\n    exit 1\n  fi\n  log \"Deployment successful\"\n  exit 0\n}\n\nmain \"$@\"\n# Assumption: The remote server has Docker Compose v2 installed and the project name is 'doctoanimo'.\n```\n\n```bash\n#!/usr/bin/env bash\nset -euo pipefail\nBASE_URL=\"${BASE_URL:-http://localhost}\"\nTIMEOUT=10\nlog() { echo \"[$(date '+%F %T')] $*\"; }\ncheck_http() {\n  curl -sf --max-time \"$TIMEOUT\" \"${BASE_URL}/health\" > /dev/null || { log \"FAIL: Health\"; exit 1; }\n  log \"PASS: Health\"\n}\ncheck_db() {\n  curl -sf --max-time \"$TIMEOUT\" \"${BASE_URL}/health/db\" > /dev/null || { log \"FAIL: DB\"; exit 1; }\n  log \"PASS: DB\"\n}\ncheck_video() {\n  resp=$(curl -sf --max-time \"$TIMEOUT\" -X POST \"${BASE_URL}/api/video/test\")\n  [[ -n \"$resp\" ]] || { log \"FAIL: Video\"; exit 1; }\n  log \"PASS: Video\"\n}\nlog \"Starting smoke tests...\"\ncheck_http\ncheck_db\ncheck_video\nlog \"All smoke tests passed.\"\nexit 0\n```\nWrite .github/workflows/ci-cd.yml: pull_request → CI; push on main → automatic staging; tag vX.Y.Z → production with manual approval (protected environment). Jobs: lint, unit tests, dependency and secret scan, build + push of the Docker image tagged with the SHA, staging deploy with deploy.sh, smoke tests, production deploy.\nConstraints: minimal permissions; secrets through GitHub Secrets/OIDC, never in the logs; dependency cache; concurrency to avoid two simultaneous deployments; pinned actions; Node.js stack assumed and stated; comments in English.\nOutput: only the complete YAML; assumption in a final comment.\n",
+   "checks": [
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : tags:[\\s\\S]*v"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": []
+  },
+  {
+   "id": 88,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "ops-incident",
+   "domain": "operations",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-04T10:22:40+00:00",
+   "ended_at": "2026-12-04T10:24:24+00:00",
+   "latency_s": 104.36413830499987,
+   "ttft_s": 97.46398767299979,
+   "tokens_in": 1142,
+   "tokens_out": 3612,
+   "tokens_estimated": 0,
+   "cost_usd": 0.015741659999999998,
+   "response": "\n\n(a) Root cause: Deployment regression causing connection leaks and inefficient video routing, leading to PostgreSQL saturation (max_connections) and network exhaustion. Confidence: 90%.\n\n(b) Immediate fix: 1. Rollback deployment to pre-6 PM version. 2. Increase PostgreSQL max_connections to 250. 3. Restart media server cluster to clear stuck processes.\n\n(c) Lasting fix: Implement PgBouncer for connection pooling, migrate video streaming to auto-scaling SFU infrastructure, integrate mandatory load testing in CI/CD.\n\n(d) Alerts: 1. PostgreSQL active connections > 80. 2. Media server CPU > 80% (5 min avg). 3. Outbound network > 800 Mbit/s.\n\n(e) Validation load test: Simulate ramp from 35 to 100 simultaneous consultations; validate p95 latency < 500ms, 0 call drops, DB connections < 80% cap.\n\nAssumption: The deployment changed video routing to relay through app servers instead of direct SFU, explaining the 940 Mbit/s usage for only 35 calls.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 3.1,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "contains_any",
+     "ok": true,
+     "detail": "trouvé"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : confidence"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : \\b100\\b"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T11:47:52",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "root_cause",
+       "label": "Sound root cause",
+       "score": 4
+      },
+      {
+       "id": "hypotheses",
+       "label": "Hypotheses weighed",
+       "score": 2
+      },
+      {
+       "id": "immediate_fix",
+       "label": "Immediate fix",
+       "score": 5
+      },
+      {
+       "id": "lasting_fix",
+       "label": "Lasting fix",
+       "score": 5
+      },
+      {
+       "id": "alerts",
+       "label": "Useful alerts",
+       "score": 5
+      },
+      {
+       "id": "load_test",
+       "label": "Load test plan",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "hypotheses: the for/against weighing and elimination of the 4 hypotheses is not shown at all; the chosen cause is asserted without ruling out bandwidth or DB saturation independently",
+      "root_cause: 90% confidence is high for a deployment regression whose mechanism (connection leak, relay routing) is only supported by an assumption, not by stated clues",
+      "load_test: no tools, no concrete steps (ramp profile, duration, metrics collected), only pass criteria"
+     ],
+     "answer_cut": false,
+     "tokens_in": 2000,
+     "tokens_out": 397,
+     "cost_usd": 0.006653,
+     "latency_s": 3.25
+    }
+   ]
+  },
+  {
+   "id": 89,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "ops-incident",
+   "domain": "operations",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-04T10:24:24+00:00",
+   "ended_at": "2026-12-04T10:26:50+00:00",
+   "latency_s": 145.77609644400036,
+   "ttft_s": 135.51505255300026,
+   "tokens_in": 1142,
+   "tokens_out": 5394,
+   "tokens_estimated": 0,
+   "cost_usd": 0.02311914,
+   "response": "\n\n(a) Root cause: Media server outbound network saturation (940/1000 Mbit/s) and CPU exhaustion (100%) triggered by peak load, exacerbated by a deployment configuration change causing database connection pool exhaustion (max_connections=100). Confidence: 85%.\n(b) Immediate fix: 1. Rollback deployment to previous stable version. 2. Restart media server and PostgreSQL to clear stuck connections. 3. Temporarily cap concurrent video calls to 20 via load balancer.\n(c) Lasting fix: 1. Implement PgBouncer for database connection pooling. 2. Configure auto-scaling group for media servers based on CPU and network metrics. 3. Enforce adaptive bitrate limiting on video streams.\n(d) 3 alerts: 1. Media Server Outbound Network > 800 Mbit/s for 2 minutes. 2. PostgreSQL Active Connections > 80. 3. API p95 Latency > 1000 ms for 5 minutes.\n(e) Validation load test: Simulate ramp-up from 35 to 100 concurrent video calls over 30 minutes. Monitor packet loss, DB connections, and CPU. Success criteria: 0 call drops, p95 latency < 500 ms, network utilization < 80% at 100 calls.\nAssumption: The deployment at 6 pm modified media encoding parameters or disabled adaptive bitrate limiting.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 4.5,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "contains_any",
+     "ok": true,
+     "detail": "trouvé"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : confidence"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : \\b100\\b"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T11:47:55",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "root_cause",
+       "label": "Sound root cause",
+       "score": 4
+      },
+      {
+       "id": "hypotheses",
+       "label": "Hypotheses weighed",
+       "score": null
+      },
+      {
+       "id": "immediate_fix",
+       "label": "Immediate fix",
+       "score": 4
+      },
+      {
+       "id": "lasting_fix",
+       "label": "Lasting fix",
+       "score": 4
+      },
+      {
+       "id": "alerts",
+       "label": "Useful alerts",
+       "score": 5
+      },
+      {
+       "id": "load_test",
+       "label": "Load test plan",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "root_cause: combines three causes (network, CPU, DB pool) rather than committing to one primary cause; the DB link to the deployment is asserted via the assumption line rather than demonstrated, slightly weakening the diagnosis",
+      "immediate_fix: rollback as action 1 presumes the deploy is at fault, which the answer itself only establishes via assumption; restarting PostgreSQL is disruptive and could be replaced by killing stuck connections",
+      "load_test: no tools named (e.g. k6, Jitsi/Janus load tooling) and no step-by-step protocol, only ramp and success criteria"
+     ],
+     "answer_cut": false,
+     "tokens_in": 2058,
+     "tokens_out": 466,
+     "cost_usd": 0.00721,
+     "latency_s": 3.24
+    }
+   ]
+  },
+  {
+   "id": 90,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "ops-incident",
+   "domain": "operations",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-04T10:26:50+00:00",
+   "ended_at": "2026-12-04T10:28:46+00:00",
+   "latency_s": 116.19866142599994,
+   "ttft_s": 110.29337274499994,
+   "tokens_in": 1142,
+   "tokens_out": 3912,
+   "tokens_estimated": 0,
+   "cost_usd": 0.01698366,
+   "response": "\n\n(a) Root cause: Deployment regression modifying video bitrate limits, causing network saturation (940/1000 Mbit/s) and cascading database connection exhaustion. Confidence: 90%.\n(b) Immediate fix: 1. Rollback to previous stable version. 2. Restart media server instances to clear network/CPU load. 3. Restart application services to release database connections.\n(c) Lasting fix: Implement hard bitrate limits in media service, deploy PgBouncer connection pooler, enable auto-scaling for media servers, enforce load testing in CI/CD pipeline.\n(d) 3 alerts: 1. Outbound network usage > 80% for 2 minutes. 2. PostgreSQL active connections > 80% of max_connections. 3. Media server CPU usage > 85% for 5 minutes.\n(e) Validation load test: In staging, ramp concurrent consultations from 35 to 100 over 20 minutes; verify network < 80%, CPU < 85%, DB connections < 80, and zero dropped calls for 30 minutes.\nAssumption: The 1 Gbit/s link is shared between media and API traffic without QoS prioritization.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 3.6,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "contains_any",
+     "ok": true,
+     "detail": "trouvé"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : confidence"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : \\b100\\b"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T11:48:01",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "root_cause",
+       "label": "Sound root cause",
+       "score": 4
+      },
+      {
+       "id": "hypotheses",
+       "label": "Hypotheses weighed",
+       "score": null
+      },
+      {
+       "id": "immediate_fix",
+       "label": "Immediate fix",
+       "score": 4
+      },
+      {
+       "id": "lasting_fix",
+       "label": "Lasting fix",
+       "score": 4
+      },
+      {
+       "id": "alerts",
+       "label": "Useful alerts",
+       "score": 4
+      },
+      {
+       "id": "load_test",
+       "label": "Load test plan",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "root_cause: DB connection exhaustion as a mere cascade of a bitrate regression is plausible but under-argued; media CPU at 100% is only indirectly explained",
+      "load_test: no tooling named (e.g. k6, Artillery, SIP/WebRTC load generators), which weakens reproducibility"
+     ],
+     "answer_cut": false,
+     "tokens_in": 2018,
+     "tokens_out": 413,
+     "cost_usd": 0.006792,
+     "latency_s": 5.55
+    }
+   ]
+  }
+ ],
+ "failures": [
+  {
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "ops-cicd",
+   "domain": "operations",
+   "repetition": 2,
+   "num_ctx": null,
+   "attempts": 2,
+   "error": "[essai 1] ReadTimeout\n[essai 2] [Errno -3] Temporary failure in name resolution"
+  }
+ ]
+}
