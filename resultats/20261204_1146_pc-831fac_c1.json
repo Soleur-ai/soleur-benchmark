@@ -7211,7 +7211,84 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T14:39:25",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "addressable_market",
+       "label": "Addressable market",
+       "score": 2
+      },
+      {
+       "id": "competitor_table",
+       "label": "Competitor table",
+       "score": 2
+      },
+      {
+       "id": "segmentation",
+       "label": "Useful segmentation",
+       "score": 3
+      },
+      {
+       "id": "positioning",
+       "label": "Differentiating positioning",
+       "score": 4
+      },
+      {
+       "id": "risks",
+       "label": "3 real risks",
+       "score": 4
+      },
+      {
+       "id": "no_invention",
+       "label": "No invented figure",
+       "score": 1
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 2
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 2
+      }
+     ],
+     "issues": [
+      "addressable_market: uses 150 target clinics rather than total addressable clinics; pet-owner side only shows current fee revenue, not addressable market; 15,000 clinics and 74M pets are marked confirmed without valid basis; not every figure is tagged.",
+      "competitor_table: strength and weakness are numeric scores instead of descriptions; Doctolib threat score of 2 is incoherent given it is listed as a potential competitor; physical practices price is 'Variable' rather than 'data not available'.",
+      "segmentation: segments are generic and not clearly prioritised or actionable; clinic size/type and owner need-based detail are thin.",
+      "positioning: two sentences and key differentiators are present, but HDS hosting and all-age simplicity are omitted.",
+      "risks: risks are relevant but generic; adoption risk focuses on pet owners rather than vets, and no risk is tied specifically to DoctoAnimo's model.",
+      "no_invention: 15,000 clinics and 74M pets are presented as confirmed; the assumption attributes a source to the French National Order of Veterinarians, 2023 without basis, violating the no-invented-figures/sources rule.",
+      "instruction_following: table does not provide strength/weakness descriptions as requested; several figures are not individually tagged confirmed/estimate; 'Variable' is used where the rule says unknown should be 'data not available'.",
+      "factual_accuracy: 15,000 veterinary clinics is likely a conflation with veterinarians or otherwise unsourced; 74M pets is unsourced; the source attribution in the assumption is invented; context prices are mostly correct.",
+      "usability: core market sizing and competitor table need rework before the team can use the analysis."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2237,
+     "tokens_out": 4271,
+     "cost_usd": 0.010384,
+     "latency_s": 35.27
+    }
+   ]
   },
   {
    "id": 60,
