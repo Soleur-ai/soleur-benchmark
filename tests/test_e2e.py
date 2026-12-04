@@ -938,3 +938,36 @@ def test_judge_grades_in_shared_file_and_history(client):
     assert clean_run(json.loads(json.dumps(run)))["judgments"][0]["issues"] == ["empathy: cold"]  # read back on another PC
     resp = client.get(f"/api/campaigns/{cid}/responses").json()
     assert resp[0]["judgments"][0]["judge"] == "glm-5.3" and resp[0]["judgments"][0]["current"] is False
+
+
+def test_resume_judge_grades_only_answers_left(client, monkeypatch):
+    """App closed during the AI judge phase: the button grades again only the answers left, then the campaign ends."""
+    import app.api.campaigns as api_c
+    import app.campaigns as camp
+    from app.state import db
+    cid = db.execute("INSERT INTO campaigns (name, created_at, status, prompts_version, config_json) "
+                     "VALUES ('cut', '2026-12-04', 'cancelled', 'v', '{\"judge\": \"glm-5.3\"}')")
+    ids = [db.execute("INSERT INTO runs (campaign_id, model, harness, prompt_id, domain, repetition, status, response)"
+                      " VALUES (?, 'good-model', 'direct', 'support-ticket', 'support', ?, 'success', 'Sorry')", (cid, k))
+           for k in (1, 2, 3)]
+    grade = ("INSERT OR REPLACE INTO judgments (run_id, judge, mode, criteria_version, created_at, verdict, scores_json, issues_json,"
+             " error, answer_cut) VALUES (?, 'glm-5.3', 'api', 'abc', '2026-12-04T10:00:00', ?, '[]', '[]', ?, 0)")
+    db.execute(grade, (ids[0], "pass", None))     # graded before the app was closed
+    db.execute(grade, (ids[1], "error", "timeout"))  # judge error: to grade again
+    assert client.get(f"/api/campaigns/{cid}").json()["judge"]["todo"] == 2
+    graded = []
+
+    async def fake_judge(db_, s, collector, c, jid, prog):
+        for rid in api_c.manager.to_judge(c, jid):
+            graded.append(rid)
+            db_.execute(grade, (rid, "pass", None))
+    monkeypatch.setattr(camp, "judge_campaign", fake_judge)
+    monkeypatch.setattr(api_c, "get_judge", lambda s, j: {"id": j})
+    monkeypatch.setattr(api_c, "judge_ready", lambda j: None)
+    assert client.post(f"/api/campaigns/{cid}/judge").json() == {"ok": True, "to_judge": 2}
+    c = wait_done(client, cid)
+    assert sorted(graded) == ids[1:] and c["judge"]["todo"] == 0 and c["status"] == "done"
+    assert client.post(f"/api/campaigns/{cid}/judge").status_code == 400  # nothing left
+    nojudge = db.execute("INSERT INTO campaigns (name, created_at, status, prompts_version, config_json) "
+                         "VALUES ('plain', '2026-12-04', 'done', 'v', '{}')")
+    assert client.post(f"/api/campaigns/{nojudge}/judge").status_code == 400

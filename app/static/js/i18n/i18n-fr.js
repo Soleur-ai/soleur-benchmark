@@ -5,6 +5,9 @@
 // html = fixed HTML of the page, text = server messages, config texts and other texts shown in the page).
 window.I18N_FR = {
   "js": {
+    "Runs the AI judge again on the answers it has not graded; grades already given are kept (paid API: costs tokens)": "Relance le juge IA sur les réponses qu'il n'a pas notées ; les notes déjà données sont gardées (API payante : coûte des tokens)",
+    "Grade the {0} answers left": "Noter les {0} réponses restantes",
+    "Grade the answer left": "Noter la réponse restante",
     "Other": "Autres",
     "Tokens by person": "Tokens par personne",
     "Models and AI judge together.": "Modèles et juge IA ensemble.",
@@ -545,6 +548,9 @@ window.I18N_FR = {
     "<kbd>Esc</kbd> to close": "<kbd>Échap</kbd> pour fermer"
   },
   "text": {
+    "the campaign is still running: its AI judge will grade the answers at the end": "la campagne est encore en cours : son juge IA notera les réponses à la fin",
+    "this campaign was launched without an AI judge": "cette campagne a été lancée sans juge IA",
+    "every answer of this campaign is already graded": "toutes les réponses de cette campagne sont déjà notées",
     "{0} is missing in .env": "{0} manque dans .env",
     "unknown AI judge: {0}": "juge IA inconnu : {0}",
     "AI judge {0}: {1}": "Juge IA {0} : {1}",

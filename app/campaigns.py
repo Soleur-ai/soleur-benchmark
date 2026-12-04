@@ -418,7 +418,7 @@ class CampaignManager:
                                  " WHERE r.campaign_id=? AND r.status='success'", (jid, cid))
             rows = [r for r in rows if r["prompt_id"] in spec]
             out.update(phase="done", done=sum(1 for r in rows if r["verdict"]), total=len(rows),
-                       errors=sum(1 for r in rows if r["verdict"] == "error"))
+                       errors=sum(1 for r in rows if r["verdict"] == "error"), todo=len(self.to_judge(cid, jid, spec)))
             return out
         times = [expected_grade_s(means, m) for m in left]
         if all(t is not None for t in times):
@@ -427,6 +427,14 @@ class CampaignManager:
                 eta -= min(times[0], time.time() - prog["current_since"])  # answer being graded right now
             out["eta_s"] = round(max(0.0, eta))
         return out
+
+    def to_judge(self, cid: int, jid: str, spec: dict | None = None) -> list[int]:
+        """Successful answers of the campaign the judge still has to grade (never graded, or its grade failed):
+        what is left when the app was closed during the AI judge phase, or after a judge error."""
+        spec = spec if spec is not None else load_evaluation(self.s)["prompts"]
+        rows = self.db.query("SELECT id, prompt_id FROM runs WHERE campaign_id=? AND status='success' AND id NOT IN "
+                             "(SELECT run_id FROM judgments WHERE judge=? AND error IS NULL)", (cid, jid))
+        return [r["id"] for r in rows if r["prompt_id"] in spec]
 
     def judge_context(self) -> dict:
         return {"spec": load_evaluation(self.s)["prompts"], "means": judge_durations(self.db),

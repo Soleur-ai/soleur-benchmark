@@ -9,7 +9,7 @@ from pydantic import BaseModel, Field
 
 from .. import machine as machine_info
 from ..config import load_prompts
-from ..judge import criteria_version, shared_judgments
+from ..judge import criteria_version, get_judge, judge_ready, shared_judgments
 from ..state import current_machine, db, manager, settings
 from .common import STALE_HARNESS_SQL, parse_files
 from .team import share_campaign
@@ -155,6 +155,33 @@ async def retry_campaign(cid: int):
     manager.cancelled.discard(cid)
     manager.start(cid)
     return {"ok": True, "retried": n}
+
+
+@router.post("/api/campaigns/{cid}/judge")
+async def resume_judge(cid: int):
+    """Runs the campaign's AI judge again on the answers it has not graded yet (app closed during the judge phase,
+    judge errors). Answers already graded are kept. The campaign shows as running meanwhile ("Stop" stops the
+    judge) and is shared again with the team at the end."""
+    row = db.one("SELECT config_json FROM campaigns WHERE id=?", (cid,))
+    if not row:
+        raise HTTPException(404, "unknown campaign")
+    if cid in manager.tasks:
+        raise HTTPException(409, "the campaign is still running: its AI judge will grade the answers at the end")
+    jid = json.loads(row["config_json"] or "{}").get("judge")
+    if not jid:
+        raise HTTPException(400, "this campaign was launched without an AI judge")
+    judge = get_judge(settings, jid)
+    if not judge:
+        raise HTTPException(400, f"AI judge {jid} is no longer in config/judge.yaml")
+    if why := judge_ready(judge):
+        raise HTTPException(400, why)
+    n = len(manager.to_judge(cid, jid))
+    if not n:
+        raise HTTPException(400, "every answer of this campaign is already graded")
+    db.execute("UPDATE campaigns SET status='running', finished_at=NULL WHERE id=?", (cid,))
+    manager.cancelled.discard(cid)
+    manager.start(cid)  # no run pending: goes straight to the AI judge phase
+    return {"ok": True, "to_judge": n}
 
 
 @router.post("/api/campaigns/{cid}/cancel")
