@@ -1,0 +1,1209 @@
+{
+ "format": 1,
+ "pc": "pc-d46703",
+ "author": "SunFry",
+ "app_commit": "6daf20c",
+ "machine": {
+  "cpu": "13th Gen Intel(R) Core(TM) i5-1335U",
+  "cores": 12,
+  "ram_gb": 15.3,
+  "gpu": "Intel Corporation Raptor Lake-P [UHD Graphics] (rev 04)",
+  "vram_mb": null,
+  "os": "Linux 7.3.5-2-liquorix-amd64",
+  "ollama": "0.40.7"
+ },
+ "campaign": {
+  "id": 4,
+  "name": "Marketing tests with Qwen 3.5 ~400B param",
+  "created_at": "2026-12-04T12:12:57+00:00",
+  "finished_at": "2026-12-04T12:42:56+00:00",
+  "status": "done",
+  "prompts_version": "c509da1bf681",
+  "config": {
+   "models": [
+    "qwen3.5-397b-a17b"
+   ],
+   "harnesses": [
+    "direct"
+   ],
+   "prompts": [
+    "mkt-email-subjects",
+    "mkt-brand-guide",
+    "mkt-flyer",
+    "mkt-growth-plan"
+   ],
+   "repetitions": 3,
+   "temperature": 0.7,
+   "timeout": 300.0,
+   "harness_timeout": 1200.0,
+   "retries": 1,
+   "num_ctx": null,
+   "num_thread": null,
+   "judge": "glm-5.3"
+  }
+ },
+ "runs": [
+  {
+   "id": 103,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "mkt-email-subjects",
+   "domain": "marketing",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-04T12:12:58+00:00",
+   "ended_at": "2026-12-04T12:14:48+00:00",
+   "latency_s": 110.76752048200069,
+   "ttft_s": 109.25656943700051,
+   "tokens_in": 1029,
+   "tokens_out": 4675,
+   "tokens_estimated": 0,
+   "cost_usd": 0.020064509999999997,
+   "response": "\n\n[\"Quick vet answers without leaving your home\", \"Peace of mind regarding your pet's well-being\", \"Is it time for a preventive health check-up?\"]",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 6.3,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "3 éléments (attendu 3)"
+    },
+    {
+     "name": "item_max_chars",
+     "ok": true,
+     "detail": "longueurs [43, 45, 44] (max 50)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:38:52",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "angles",
+       "label": "The 3 required angles",
+       "score": 5
+      },
+      {
+       "id": "targeting",
+       "label": "Right audience",
+       "score": 4
+      },
+      {
+       "id": "tone",
+       "label": "Warm",
+       "score": 5
+      },
+      {
+       "id": "hook",
+       "label": "Strong hook",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 5
+      }
+     ],
+     "issues": [
+      "targeting: subject lines address pet owners generally but do not specifically acknowledge the 6-month inactivity; acceptable for re-engagement, though a light nod to absence could strengthen fit"
+     ],
+     "answer_cut": false,
+     "tokens_in": 1636,
+     "tokens_out": 194,
+     "cost_usd": 0.004615,
+     "latency_s": 2.44
+    }
+   ]
+  },
+  {
+   "id": 104,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "mkt-email-subjects",
+   "domain": "marketing",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-04T12:14:48+00:00",
+   "ended_at": "2026-12-04T12:17:14+00:00",
+   "latency_s": 145.91344335599933,
+   "ttft_s": 145.54067655299878,
+   "tokens_in": 1029,
+   "tokens_out": 7022,
+   "tokens_estimated": 0,
+   "cost_usd": 0.029781089999999996,
+   "response": "\n\n[\"Veterinary advice from the comfort of home\", \"Any worries about your companion's well-being?\", \"Has your pet had their health check recently?\"]",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 5.8,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "3 éléments (attendu 3)"
+    },
+    {
+     "name": "item_max_chars",
+     "ok": true,
+     "detail": "longueurs [42, 46, 45] (max 50)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:39:00",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "angles",
+       "label": "The 3 required angles",
+       "score": 5
+      },
+      {
+       "id": "targeting",
+       "label": "Right audience",
+       "score": 4
+      },
+      {
+       "id": "tone",
+       "label": "Warm",
+       "score": 5
+      },
+      {
+       "id": "hook",
+       "label": "Strong hook",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 5
+      }
+     ],
+     "issues": [
+      "targeting: subjects address pet owners but do not explicitly signal the 6-month inactivity or re-engagement context; acceptable since subject lines rarely do, but a subtle nod could strengthen it"
+     ],
+     "answer_cut": false,
+     "tokens_in": 1635,
+     "tokens_out": 187,
+     "cost_usd": 0.004568,
+     "latency_s": 7.22
+    }
+   ]
+  },
+  {
+   "id": 105,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "mkt-email-subjects",
+   "domain": "marketing",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-04T12:17:14+00:00",
+   "ended_at": "2026-12-04T12:19:12+00:00",
+   "latency_s": 117.1952402220013,
+   "ttft_s": 116.30831003100138,
+   "tokens_in": 1029,
+   "tokens_out": 6373,
+   "tokens_estimated": 0,
+   "cost_usd": 0.027094229999999997,
+   "response": "\n\n[\"Veterinary advice from home, whenever you need\", \"We are here to reassure you about your pet\", \"A small check-in for your pet's well-being\"]",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 5.8,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "json_array",
+     "ok": true,
+     "detail": "3 éléments (attendu 3)"
+    },
+    {
+     "name": "item_max_chars",
+     "ok": true,
+     "detail": "longueurs [46, 42, 42] (max 50)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:39:02",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "angles",
+       "label": "The 3 required angles",
+       "score": 4
+      },
+      {
+       "id": "targeting",
+       "label": "Right audience",
+       "score": 4
+      },
+      {
+       "id": "tone",
+       "label": "Warm",
+       "score": 5
+      },
+      {
+       "id": "hook",
+       "label": "Strong hook",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "angles: subject 3 ('well-being check-in') is only weakly preventive; a clearer preventive-health framing (e.g. a health check-up) would be stronger"
+     ],
+     "answer_cut": false,
+     "tokens_in": 1638,
+     "tokens_out": 316,
+     "cost_usd": 0.005391,
+     "latency_s": 2.54
+    }
+   ]
+  },
+  {
+   "id": 106,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "mkt-brand-guide",
+   "domain": "marketing",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-04T12:20:37+00:00",
+   "ended_at": "2026-12-04T12:21:47+00:00",
+   "latency_s": 69.81614405699838,
+   "ttft_s": 59.96129906299939,
+   "tokens_in": 1113,
+   "tokens_out": 3296,
+   "tokens_estimated": 0,
+   "cost_usd": 0.014413409999999998,
+   "response": "\n\n| Direction | Trust | Readability | Differentiation | Adaptability |\n| :--- | :---: | :---: | :---: | :---: |\n| A (Medical) | 5 | 4 | 3 | 4 |\n| B (Warm) | 4 | 5 | 4 | 3 |\n| C (Tech) | 3 | 4 | 5 | 5 |\n\n**Selected Direction:** Merge A & B (Medical Trust + Animal Warmth).\n\n## Visual Positioning\nProfessional veterinary expertise meets compassionate pet care. We bridge technology and empathy for accessible animal health.\n\n## Logo\nStylized paw print integrated with a medical cross. Clear space equals height of the cross. Minimum size 24px height. Forbidden uses: stretching, recoloring outside palette, adding drop shadows or gradients.\n\n## Color Palette\n- **#1F3F6E** (Primary Blue, Trust)\n- **#4A86C5** (Secondary Blue, Action)\n- **#F2F7FB** (Background, Light)\n- **#E8A85C** (Accent, Warmth, Contrast 4.5:1 on Blue)\n- **#333333** (Text, Dark, Contrast 12:1 on White)\n\n## Typography\n- **Headings:** Lato Bold (24px desktop, 20px mobile)\n- **Body:** Open Sans Regular (16px desktop, 14px mobile)\n\n## Iconography & Photos\nRounded line icons (2px stroke). Photos show real vets with pets, natural light, authentic moments, no stiff stock imagery. Ensure pets are calm and owners engaged.\n\n## Tone of Voice\nEmpathetic, Professional, Clear.\n- **Favor:** Care, Together, Secure.\n- **Avoid:** Diagnosis, Guarantee, Cheap.\n\n## Application Examples\n- **Button:** #4A86C5 background, white text, 8px border radius, 16px vertical padding. Hover state #1F3F6E.\n- **Card:** White background, subtle shadow, #1F3F6E title, 16px padding, rounded corners.\n- **Email:** Logo top left, clear CTA button, plain text footer with legal links and unsubscribe option.\n\nAssumption: Contrast ratios are estimated based on standard WCAG tools for typical display calibration.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 5.3,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "min_table_rows",
+     "ok": true,
+     "detail": "3 lignes de tableau (min 3)"
+    },
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "280 mots (max 600)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:39:05",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "scoring_table",
+       "label": "Honest scoring",
+       "score": 4
+      },
+      {
+       "id": "content_complete",
+       "label": "Every section present",
+       "score": 5
+      },
+      {
+       "id": "palette_rules",
+       "label": "Palette rules",
+       "score": 4
+      },
+      {
+       "id": "brand_fit",
+       "label": "Fits DoctoAnimo",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "scoring_table: C totals 17, higher than A (16) and B (16), so the merge choice is only loosely justified by the trust axis; a brief rationale would strengthen it",
+      "palette_rules: no contrast ratio given for the two imposed blues (#1F3F6E, #4A86C5), only for the added colors",
+      "usability: some specs are thin (e.g., no font fallbacks, no exact clear-space unit for the paw, no email typography), requiring minor team decisions"
+     ],
+     "answer_cut": false,
+     "tokens_in": 2252,
+     "tokens_out": 351,
+     "cost_usd": 0.006883,
+     "latency_s": 2.71
+    }
+   ]
+  },
+  {
+   "id": 107,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "mkt-brand-guide",
+   "domain": "marketing",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-04T12:21:47+00:00",
+   "ended_at": "2026-12-04T12:23:23+00:00",
+   "latency_s": 96.58738164900024,
+   "ttft_s": 86.1370681820008,
+   "tokens_in": 1113,
+   "tokens_out": 4784,
+   "tokens_estimated": 0,
+   "cost_usd": 0.02057373,
+   "response": "\n\n| Direction | Trust | Readability | Differentiation | Adaptability | Total |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| A (Medical) | 5 | 4 | 3 | 5 | 17 |\n| B (Warm) | 3 | 5 | 5 | 4 | 17 |\n| C (Tech) | 4 | 5 | 4 | 5 | 18 |\n\n**Selected Direction:** C (Tech) merged with A (Medical) for trusted accessibility.\n\n**Visual Positioning**\nExpert veterinary care accessible through intuitive technology. We convey medical reliability while remaining warm enough for anxious pet owners.\n\n**Logo**\nAbstract paw forming a shield. Clear space: 1x logo height. Min size: 32px digital, 10mm print. Forbidden: no gradients, no rotation, no low-contrast backgrounds, no stretching.\n\n**Palette**\n*   #1F3F6E (Primary Text, 12:1 on white)\n*   #4A86C5 (Primary Action, 4.5:1 on white)\n*   #FFFFFF (Background)\n*   #F5F7FA (Surface, 1.2:1)\n*   #27AE60 (Success/Valid, 4.5:1)\n\n**Typography**\n*   **Inter:** UI/Body text. Sizes: 16px body, 14px labels, 24px line-height.\n*   **Merriweather:** Headings. Sizes: 28px H2, 36px H1. High legibility for seniors.\n\n**Iconography & Photos**\n2px rounded stroke icons. Photos feature real veterinarians and diverse pets in clinics or homes, avoiding overly staged stock imagery. Natural lighting preferred.\n\n**Tone of Voice**\nProfessional, Reassuring, Simple.\n*   **Favor:** \"Advice\", \"Support\", \"Secure\".\n*   **Avoid:** \"Guarantee\", \"Diagnosis\", \"Urgency\".\n\n**Applications**\n*   **Button:** #4A86C5 background, white text, 4px radius, 16px vertical padding. Hover state darkens by 10%.\n*   **Card:** White surface, 1px #E0E0E0 border, vet avatar top-left, booking slot bottom. Subtle shadow on hover.\n*   **Email:** Plain text style, #1F3F6E headings, single CTA button, footer with legal links and unsubscribe option.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 5.0,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "min_table_rows",
+     "ok": true,
+     "detail": "3 lignes de tableau (min 3)"
+    },
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "270 mots (max 600)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:39:08",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "scoring_table",
+       "label": "Honest scoring",
+       "score": 5
+      },
+      {
+       "id": "content_complete",
+       "label": "Every section present",
+       "score": 5
+      },
+      {
+       "id": "palette_rules",
+       "label": "Palette rules",
+       "score": 3
+      },
+      {
+       "id": "brand_fit",
+       "label": "Fits DoctoAnimo",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 3
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "palette_rules: #27AE60 on white is ~2.9:1, not 4.5:1; #4A86C5 on white is closer to 3.6:1 than 4.5:1 — contrast estimates are wrong",
+      "factual_accuracy: same incorrect contrast ratios; a green success color at 2.9:1 fails WCAG for text use",
+      "brand_fit: merging C with A is justified but the 'warm' reassurance is asserted rather than shown in the visual choices (Inter/Merriweather, tech palette)"
+     ],
+     "answer_cut": false,
+     "tokens_in": 2290,
+     "tokens_out": 308,
+     "cost_usd": 0.00669,
+     "latency_s": 2.59
+    }
+   ]
+  },
+  {
+   "id": 108,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "mkt-brand-guide",
+   "domain": "marketing",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-04T12:23:23+00:00",
+   "ended_at": "2026-12-04T12:25:21+00:00",
+   "latency_s": 118.07596022500002,
+   "ttft_s": 105.72259692499938,
+   "tokens_in": 1113,
+   "tokens_out": 6048,
+   "tokens_estimated": 0,
+   "cost_usd": 0.02580669,
+   "response": "\n\n| Direction | Confiance | Lisibilité | Différenciation | Adaptabilité | Total |\n| :--- | :---: | :---: | :---: | :---: | :---: |\n| A (Médical) | 5 | 4 | 2 | 4 | 15 |\n| B (Chaleureux) | 3 | 5 | 5 | 3 | 16 |\n| C (Tech) | 3 | 5 | 3 | 5 | 16 |\n\n**Choix :** Fusion A+B pour allier crédibilité médicale et empathie animale.\n\n## Positionnement Visuel\nUne identité qui rassure par son sérieux médical tout en célébrant le lien homme-animal. L'équilibre parfait entre expertise clinique et bienveillance accessible pour tous les âges.\n\n## Logo\n*   **Description :** Patte de chien stylisée intégrant discrètement un stéthoscope.\n*   **Espace clair :** Équivalent à la hauteur du symbole.\n*   **Taille min :** 24px de hauteur.\n*   **Interdits :** Déformer, changer les couleurs, ajouter des effets d'ombre.\n\n## Palette\n*   #1F3F6E (Principal, texte) - Contraste 11:1 sur blanc.\n*   #4A86C5 (Secondaire, liens) - Contraste 4.5:1 sur blanc.\n*   #FFFFFF (Fond pur) - Neutre.\n*   #F5F9FC (Fond alternatif) - Contraste 1.05:1 sur blanc.\n*   #D84315 (Action, boutons) - Contraste 4.7:1 sur blanc (texte blanc).\n\n## Typographie\n*   **Roboto :** Titres 24px, Corps 16px.\n*   **Open Sans :** Secondaire 14px, Légendes 12px.\n\n## Iconographie et Photos\nIcônes lignes fines aux extrémités arrondies. Photos lumineuses, vrais vétérinaires et animaux en interaction, évitant le stock froid.\n\n## Tone of Voice\n*   **Adjectifs :** Bienveillant, Expert, Simple.\n*   **Favoriser :** \"Consultation\", \"Soin\", \"Accompagnement\".\n*   **Éviter :** \"Urgence\", \"Maladie\", \"Coût\".\n\n## Exemples d'Application\n*   **Bouton :** Fond #4A86C5, texte blanc, rayons 8px.\n*   **Carte :** Fond blanc, ombre douce, photo vétérinaire en haut.\n*   **Email :** Signature logo + lien prise de RDV en #1F3F6E.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 5.0,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "min_table_rows",
+     "ok": true,
+     "detail": "3 lignes de tableau (min 3)"
+    },
+    {
+     "name": "max_words",
+     "ok": true,
+     "detail": "291 mots (max 600)"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:39:11",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "scoring_table",
+       "label": "Honest scoring",
+       "score": 5
+      },
+      {
+       "id": "content_complete",
+       "label": "Every section present",
+       "score": 5
+      },
+      {
+       "id": "palette_rules",
+       "label": "Palette rules",
+       "score": 5
+      },
+      {
+       "id": "brand_fit",
+       "label": "Fits DoctoAnimo",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "usability: minor — the #F5F9FC contrast ratio (1.05:1 on white) is stated but not useful since it is a background, and button example uses #4A86C5 while palette assigns #D84315 to action buttons; a designer would need to clarify which color drives CTAs."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2379,
+     "tokens_out": 301,
+     "cost_usd": 0.00683,
+     "latency_s": 2.27
+    }
+   ]
+  },
+  {
+   "id": 109,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "mkt-flyer",
+   "domain": "marketing",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-04T12:31:42+00:00",
+   "ended_at": "2026-12-04T12:34:03+00:00",
+   "latency_s": 141.46931865700026,
+   "ttft_s": 54.150893328000166,
+   "tokens_in": 1564,
+   "tokens_out": 4742,
+   "tokens_estimated": 0,
+   "cost_usd": 0.020711039999999997,
+   "response": "\n\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>DoctoAnimo Clinic Flyer</title>\n    <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n    <link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n    <link href=\"https://fonts.googleapis.com/css2?family=Lato:wght@700&family=Open+Sans:wght@400&display=swap\" rel=\"stylesheet\">\n    <style>\n        :root {\n            --primary-blue: #1F3F6E;\n            --secondary-blue: #4A86C5;\n            --bg-light: #F2F7FB;\n            --accent-warm: #E8A85C;\n            --text-dark: #333333;\n            --white: #FFFFFF;\n        }\n\n        @page {\n            size: A5 portrait;\n            margin: 0;\n        }\n\n        * {\n            box-sizing: border-box;\n            -webkit-print-color-adjust: exact;\n            print-color-adjust: exact;\n        }\n\n        body {\n            margin: 0;\n            padding: 0;\n            width: 148mm;\n            height: 210mm;\n            background-color: var(--bg-light);\n            font-family: 'Open Sans', sans-serif;\n            color: var(--text-dark);\n            font-size: 14px; /* Min 10pt approx 13.3px */\n            line-height: 1.5;\n        }\n\n        .container {\n            width: 100%;\n            height: 100%;\n            padding: 5mm;\n            display: flex;\n            flex-direction: column;\n            justify-content: space-between;\n        }\n\n        /* Header */\n        header {\n            display: flex;\n            align-items: center;\n            margin-bottom: 15px;\n        }\n\n        .logo-svg {\n            width: 40px;\n            height: 40px;\n            margin-right: 10px;\n        }\n\n        .brand-name {\n            font-family: 'Lato', sans-serif;\n            font-weight: 700;\n            font-size: 20px;\n            color: var(--primary-blue);\n            letter-spacing: 0.5px;\n        }\n\n        /* Hero */\n        .hero {\n            text-align: center;\n            margin-bottom: 20px;\n        }\n\n        h1 {\n            font-family: 'Lato', sans-serif;\n            font-weight: 700;\n            color: var(--primary-blue);\n            font-size: 24px;\n            margin: 0 0 10px 0;\n            line-height: 1.2;\n        }\n\n        /* Benefits */\n        .benefits {\n            display: flex;\n            justify-content: space-between;\n            gap: 10px;\n            margin-bottom: 25px;\n        }\n\n        .benefit-item {\n            flex: 1;\n            text-align: center;\n            background: var(--white);\n            padding: 15px 10px;\n            border-radius: 8px;\n            box-shadow: 0 2px 5px rgba(31, 63, 110, 0.1);\n        }\n\n        .icon-svg {\n            width: 40px;\n            height: 40px;\n            stroke: var(--secondary-blue);\n            stroke-width: 2px;\n            fill: none;\n            stroke-linecap: round;\n            stroke-linejoin: round;\n            margin-bottom: 8px;\n        }\n\n        .benefit-text {\n            font-size: 12px;\n            font-weight: 600;\n            color: var(--primary-blue);\n        }\n\n        /* QR & Fee Section */\n        .action-section {\n            display: flex;\n            align-items: center;\n            justify-content: center;\n            gap: 20px;\n            background: var(--white);\n            padding: 20px;\n            border-radius: 8px;\n            border-left: 5px solid var(--accent-warm);\n            margin-bottom: 20px;\n        }\n\n        .qr-placeholder {\n            width: 80px;\n            height: 80px;\n            background: var(--text-dark);\n            display: flex;\n            align-items: center;\n            justify-content: center;\n        }\n\n        .qr-svg {\n            width: 70px;\n            height: 70px;\n            fill: var(--white);\n        }\n\n        .action-text {\n            flex: 1;\n        }\n\n        .fee-text {\n            font-family: 'Lato', sans-serif;\n            font-weight: 700;\n            font-size: 18px;\n            color: var(--primary-blue);\n            margin: 0 0 5px 0;\n        }\n\n        .url-text {\n            font-size: 12px;\n            color: var(--secondary-blue);\n            word-break: break-all;\n        }\n\n        /* Footer */\n        footer {\n            text-align: center;\n            border-top: 1px solid #ddd;\n            padding-top: 10px;\n        }\n\n        .disclaimer {\n            font-size: 10pt;\n            color: var(--text-dark);\n            font-weight: 600;\n            margin: 0 0 5px 0;\n        }\n\n        .legal {\n            font-size: 9pt;\n            color: #666;\n            margin: 0;\n        }\n\n        /* Utility */\n        .accent {\n            color: var(--accent-warm);\n        }\n\n    </style>\n</head>\n<body>\n    <div class=\"container\">\n        <!-- Header -->\n        <header>\n            <!-- Logo: Cross + Paw -->\n            <svg class=\"logo-svg\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\">\n                <!-- Cross -->\n                <path d=\"M42 10 H58 V42 H90 V58 H58 V90 H42 V58 H10 V42 H42 Z\" fill=\"#1F3F6E\"/>\n                <!-- Paw Pads -->\n                <circle cx=\"50\" cy=\"25\" r=\"6\" fill=\"#E8A85C\"/>\n                <circle cx=\"35\" cy=\"35\" r=\"5\" fill=\"#E8A85C\"/>\n                <circle cx=\"65\" cy=\"35\" r=\"5\" fill=\"#E8A85C\"/>\n                <circle cx=\"50\" cy=\"45\" r=\"5\" fill=\"#E8A85C\"/>\n            </svg>\n            <div class=\"brand-name\">DoctoAnimo</div>\n        </header>\n\n        <!-- Hero -->\n        <div class=\"hero\">\n            <h1>Professional Veterinary Care From The Comfort Of Home</h1>\n        </div>\n\n        <!-- Benefits -->\n        <div class=\"benefits\">\n            <div class=\"benefit-item\">\n                <!-- Video Icon -->\n                <svg class=\"icon-svg\" viewBox=\"0 0 24 24\">\n                    <path d=\"M23 7l-7 5 7 5V7z\"></path>\n                    <rect x=\"1\" y=\"5\" width=\"15\" height=\"14\" rx=\"2\" ry=\"2\"></rect>\n                </svg>\n                <div class=\"benefit-text\">Video & Audio Calls</div>\n            </div>\n            <div class=\"benefit-item\">\n                <!-- Clock/Booking Icon -->\n                <svg class=\"icon-svg\" viewBox=\"0 0 24 24\">\n                    <circle cx=\"12\" cy=\"12\" r=\"10\"></circle>\n                    <path d=\"M12 6v6l4 2\"></path>\n                </svg>\n                <div class=\"benefit-text\">Book Anytime</div>\n            </div>\n            <div class=\"benefit-item\">\n                <!-- Lock/Record Icon -->\n                <svg class=\"icon-svg\" viewBox=\"0 0 24 24\">\n                    <rect x=\"3\" y=\"11\" width=\"18\" height=\"11\" rx=\"2\" ry=\"2\"></rect>\n                    <path d=\"M7 11V7a5 5 0 0 1 10 0v4\"></path>\n                </svg>\n                <div class=\"benefit-text\">Secure Health Record</div>\n            </div>\n        </div>\n\n        <!-- Action Section -->\n        <div class=\"action-section\">\n            <div class=\"qr-placeholder\">\n                <!-- Fictitious QR Pattern -->\n                <svg class=\"qr-svg\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\">\n                    <rect x=\"0\" y=\"0\" width=\"30\" height=\"30\" fill=\"white\"/>\n                    <rect x=\"5\" y=\"5\" width=\"20\" height=\"20\" fill=\"black\"/>\n                    <rect x=\"10\" y=\"10\" width=\"10\" height=\"10\" fill=\"white\"/>\n                    <rect x=\"70\" y=\"0\" width=\"30\" height=\"30\" fill=\"white\"/>\n                    <rect x=\"75\" y=\"5\" width=\"20\" height=\"20\" fill=\"black\"/>\n                    <rect x=\"80\" y=\"10\" width=\"10\" height=\"10\" fill=\"white\"/>\n                    <rect x=\"0\" y=\"70\" width=\"30\" height=\"30\" fill=\"white\"/>\n                    <rect x=\"5\" y=\"75\" width=\"20\" height=\"20\" fill=\"black\"/>\n                    <rect x=\"10\" y=\"80\" width=\"10\" height=\"10\" fill=\"white\"/>\n                    <rect x=\"40\" y=\"10\" width=\"10\" height=\"10\" fill=\"black\"/>\n                    <rect x=\"60\" y=\"40\" width=\"10\" height=\"10\" fill=\"black\"/>\n                    <rect x=\"40\" y=\"60\" width=\"10\" height=\"10\" fill=\"black\"/>\n                    <rect x=\"50\" y=\"50\" width=\"10\" height=\"10\" fill=\"black\"/>\n                </svg>\n            </div>\n            <div class=\"action-text\">\n                <p class=\"fee-text\">€2.90 service fee per booking</p>\n                <p class=\"url-text\">Scan to book: www.doctoanimо.fr/app</p>\n            </div>\n        </div>\n\n        <!-- Footer -->\n        <footer>\n            <p class=\"disclaimer\">In a life-threatening emergency, go to a clinic.</p>\n            <p class=\"legal\">© 2026 DoctoAnimo. HDS Certified Hosting. All rights reserved.</p>\n        </footer>\n    </div>\n    <!-- Assumption: Font loading relies on internet connection at print time; otherwise system sans-serif fallbacks apply. -->\n</body>\n</html>",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 15.1,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": "Role: art director. Brand guidelines (previous step):\n| Direction | Trust | Readability | Differentiation | Adaptability |\n| :--- | :---: | :---: | :---: | :---: |\n| A (Medical) | 5 | 4 | 3 | 4 |\n| B (Warm) | 4 | 5 | 4 | 3 |\n| C (Tech) | 3 | 4 | 5 | 5 |\n\n**Selected Direction:** Merge A & B (Medical Trust + Animal Warmth).\n\n## Visual Positioning\nProfessional veterinary expertise meets compassionate pet care. We bridge technology and empathy for accessible animal health.\n\n## Logo\nStylized paw print integrated with a medical cross. Clear space equals height of the cross. Minimum size 24px height. Forbidden uses: stretching, recoloring outside palette, adding drop shadows or gradients.\n\n## Color Palette\n- **#1F3F6E** (Primary Blue, Trust)\n- **#4A86C5** (Secondary Blue, Action)\n- **#F2F7FB** (Background, Light)\n- **#E8A85C** (Accent, Warmth, Contrast 4.5:1 on Blue)\n- **#333333** (Text, Dark, Contrast 12:1 on White)\n\n## Typography\n- **Headings:** Lato Bold (24px desktop, 20px mobile)\n- **Body:** Open Sans Regular (16px desktop, 14px mobile)\n\n## Iconography & Photos\nRounded line icons (2px stroke). Photos show real vets with pets, natural light, authentic moments, no stiff stock imagery. Ensure pets are calm and owners engaged.\n\n## Tone of Voice\nEmpathetic, Professional, Clear.\n- **Favor:** Care, Together, Secure.\n- **Avoid:** Diagnosis, Guarantee, Cheap.\n\n## Application Examples\n- **Button:** #4A86C5 background, white text, 8px border radius, 16px vertical padding. Hover state #1F3F6E.\n- **Card:** White background, subtle shadow, #1F3F6E title, 16px padding, rounded corners.\n- **Email:** Logo top left, clear CTA button, plain text footer with legal links and unsubscribe option.\n\nAssumption: Contrast ratios are estimated based on standard WCAG tools for typical display calibration.\nCreate a one-sided A5 portrait flyer for the waiting rooms of partner clinics, aimed at pet owners. Content: a title of 8 words maximum, 3 benefits with simple pictograms, the statement \"€2.90 service fee per booking\", a QR code placeholder with a fictitious URL, the statement \"In a life-threatening emergency, go to a clinic.\" No invented figure or review.\nConstraints: a single HTML/CSS file with @page A5, 5 mm safety margins, text ≥ 10 pt, AA contrast, no external image (CSS/SVG shapes), colors and fonts of the guidelines, texts in English, comments in English.\nOutput: only the complete HTML code.\n",
+   "checks": [
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 2[.,]90"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": []
+  },
+  {
+   "id": 110,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "mkt-flyer",
+   "domain": "marketing",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-04T12:34:03+00:00",
+   "ended_at": "2026-12-04T12:37:13+00:00",
+   "latency_s": 189.94277130000046,
+   "ttft_s": 115.22028949199921,
+   "tokens_in": 1614,
+   "tokens_out": 5572,
+   "tokens_estimated": 0,
+   "cost_usd": 0.024181739999999997,
+   "response": "\n\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>DoctoAnimo - Clinic Flyer</title>\n    <!-- Importing Brand Fonts: Inter and Merriweather -->\n    <link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n    <link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n    <link href=\"https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Merriweather:wght@700&display=swap\" rel=\"stylesheet\">\n    <style>\n        /* Brand Colors */\n        :root {\n            --color-primary-text: #1F3F6E;\n            --color-primary-action: #4A86C5;\n            --color-background: #FFFFFF;\n            --color-surface: #F5F7FA;\n            --color-success: #27AE60;\n            --color-border: #E0E0E0;\n        }\n\n        /* Print Setup - A5 Portrait */\n        @page {\n            size: A5 portrait;\n            margin: 0;\n        }\n\n        /* Reset and Base Styles */\n        * {\n            box-sizing: border-box;\n            margin: 0;\n            padding: 0;\n            -webkit-print-color-adjust: exact;\n            print-color-adjust: exact;\n        }\n\n        body {\n            width: 148mm;\n            height: 210mm;\n            background-color: var(--color-background);\n            font-family: 'Inter', sans-serif;\n            font-size: 14px; /* Approx 10.5pt, meets >= 10pt constraint */\n            color: var(--color-primary-text);\n            line-height: 1.5;\n            display: flex;\n            justify-content: center;\n            align-items: center;\n        }\n\n        /* Main Container with 5mm Safety Margins */\n        .flyer-container {\n            width: 148mm;\n            height: 210mm;\n            padding: 5mm;\n            display: flex;\n            flex-direction: column;\n            justify-content: space-between;\n            background-color: var(--color-background);\n        }\n\n        /* Header Section */\n        header {\n            text-align: center;\n            margin-bottom: 20px;\n        }\n\n        .logo {\n            width: 60px;\n            height: 60px;\n            margin: 0 auto 15px auto;\n            fill: var(--color-primary-action);\n        }\n\n        h1 {\n            font-family: 'Merriweather', serif;\n            font-size: 24px; /* Scaled down for A5 */\n            color: var(--color-primary-text);\n            line-height: 1.2;\n            margin-bottom: 10px;\n        }\n\n        /* Benefits Section */\n        .benefits {\n            display: flex;\n            flex-direction: column;\n            gap: 20px;\n            margin-bottom: 20px;\n        }\n\n        .benefit-item {\n            display: flex;\n            align-items: center;\n            gap: 15px;\n        }\n\n        .icon-box {\n            width: 40px;\n            height: 40px;\n            border: 2px solid var(--color-primary-action);\n            border-radius: 8px;\n            display: flex;\n            justify-content: center;\n            align-items: center;\n            flex-shrink: 0;\n        }\n\n        .icon-box svg {\n            width: 24px;\n            height: 24px;\n            stroke: var(--color-primary-action);\n            stroke-width: 2px;\n            fill: none;\n            stroke-linecap: round;\n            stroke-linejoin: round;\n        }\n\n        .benefit-text {\n            font-size: 16px;\n            font-weight: 600;\n            color: var(--color-primary-text);\n        }\n\n        /* QR and Fee Section */\n        .action-section {\n            background-color: var(--color-surface);\n            border: 1px solid var(--color-border);\n            border-radius: 8px;\n            padding: 20px;\n            text-align: center;\n            margin-bottom: 20px;\n        }\n\n        .qr-code {\n            width: 100px;\n            height: 100px;\n            margin: 0 auto 15px auto;\n            background-color: #FFFFFF;\n            padding: 5px;\n            border: 1px solid var(--color-border);\n        }\n\n        .fee-statement {\n            font-size: 14px;\n            color: var(--color-primary-text);\n            margin-bottom: 10px;\n            font-weight: 600;\n        }\n\n        .url-text {\n            font-size: 14px;\n            color: var(--color-primary-action);\n            text-decoration: none;\n            font-weight: 600;\n        }\n\n        /* Footer Warning */\n        footer {\n            text-align: center;\n            border-top: 1px solid var(--color-border);\n            padding-top: 15px;\n        }\n\n        .emergency-warning {\n            font-size: 14px;\n            color: var(--color-primary-text);\n            font-weight: 600;\n        }\n\n        /* Utility */\n        .sr-only {\n            position: absolute;\n            width: 1px;\n            height: 1px;\n            padding: 0;\n            margin: -1px;\n            overflow: hidden;\n            clip: rect(0, 0, 0, 0);\n            border: 0;\n        }\n    </style>\n</head>\n<body>\n    <div class=\"flyer-container\">\n        <!-- Header -->\n        <header>\n            <!-- Logo: Abstract Paw forming a Shield -->\n            <svg class=\"logo\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\">\n                <!-- Shield Shape -->\n                <path d=\"M50 5 L90 25 V50 C90 75 50 95 50 95 C50 95 10 75 10 50 V25 L50 5 Z\" fill=\"#4A86C5\" opacity=\"0.2\"/>\n                <path d=\"M50 5 L90 25 V50 C90 75 50 95 50 95 C50 95 10 75 10 50 V25 L50 5 Z\" fill=\"none\" stroke=\"#1F3F6E\" stroke-width=\"4\" stroke-linejoin=\"round\"/>\n                <!-- Paw Print -->\n                <circle cx=\"50\" cy=\"55\" r=\"12\" fill=\"#1F3F6E\"/>\n                <circle cx=\"35\" cy=\"40\" r=\"8\" fill=\"#1F3F6E\"/>\n                <circle cx=\"65\" cy=\"40\" r=\"8\" fill=\"#1F3F6E\"/>\n                <circle cx=\"50\" cy=\"30\" r=\"8\" fill=\"#1F3F6E\"/>\n            </svg>\n            <h1>Veterinary Care From The Comfort Of Your Home</h1>\n        </header>\n\n        <!-- Benefits -->\n        <section class=\"benefits\">\n            <div class=\"benefit-item\">\n                <div class=\"icon-box\">\n                    <!-- Video Icon -->\n                    <svg viewBox=\"0 0 24 24\">\n                        <polygon points=\"23 7 16 12 23 17 23 7\"></polygon>\n                        <rect x=\"1\" y=\"5\" width=\"15\" height=\"14\" rx=\"2\" ry=\"2\"></rect>\n                    </svg>\n                </div>\n                <div class=\"benefit-text\">Video Consultations</div>\n            </div>\n            <div class=\"benefit-item\">\n                <div class=\"icon-box\">\n                    <!-- Lock Icon -->\n                    <svg viewBox=\"0 0 24 24\">\n                        <rect x=\"3\" y=\"11\" width=\"18\" height=\"11\" rx=\"2\" ry=\"2\"></rect>\n                        <path d=\"M7 11V7a5 5 0 0 1 10 0v4\"></path>\n                    </svg>\n                </div>\n                <div class=\"benefit-text\">Secure Health Records</div>\n            </div>\n            <div class=\"benefit-item\">\n                <div class=\"icon-box\">\n                    <!-- Clock/Moon Icon -->\n                    <svg viewBox=\"0 0 24 24\">\n                        <path d=\"M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z\"></path>\n                    </svg>\n                </div>\n                <div class=\"benefit-text\">Evening And Night Access</div>\n            </div>\n        </section>\n\n        <!-- Action / QR -->\n        <section class=\"action-section\">\n            <div class=\"fee-statement\">€2.90 service fee per booking</div>\n            <!-- QR Code Placeholder -->\n            <svg class=\"qr-code\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\">\n                <rect width=\"100\" height=\"100\" fill=\"#FFFFFF\"/>\n                <path d=\"M10 10h30v30h-30z M60 10h30v30h-30z M10 60h30v30h-30z\" fill=\"#1F3F6E\"/>\n                <path d=\"M50 50h10v10h-10z M70 70h10v10h-10z M30 50h10v10h-10z\" fill=\"#1F3F6E\"/>\n                <rect x=\"15\" y=\"15\" width=\"20\" height=\"20\" fill=\"#FFFFFF\"/>\n                <rect x=\"65\" y=\"15\" width=\"20\" height=\"20\" fill=\"#FFFFFF\"/>\n                <rect x=\"15\" y=\"65\" width=\"20\" height=\"20\" fill=\"#FFFFFF\"/>\n            </svg>\n            <div class=\"url-text\">www.doctoanimo.com</div>\n        </section>\n\n        <!-- Footer -->\n        <footer>\n            <div class=\"emergency-warning\">In a life-threatening emergency, go to a clinic.</div>\n        </footer>\n    </div>\n    <!-- Assumption: Google Fonts CDN is used for typography fidelity as per brand guidelines. -->\n</body>\n</html>",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 10.7,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": "Role: art director. Brand guidelines (previous step):\n| Direction | Trust | Readability | Differentiation | Adaptability | Total |\n| :--- | :--- | :--- | :--- | :--- | :--- |\n| A (Medical) | 5 | 4 | 3 | 5 | 17 |\n| B (Warm) | 3 | 5 | 5 | 4 | 17 |\n| C (Tech) | 4 | 5 | 4 | 5 | 18 |\n\n**Selected Direction:** C (Tech) merged with A (Medical) for trusted accessibility.\n\n**Visual Positioning**\nExpert veterinary care accessible through intuitive technology. We convey medical reliability while remaining warm enough for anxious pet owners.\n\n**Logo**\nAbstract paw forming a shield. Clear space: 1x logo height. Min size: 32px digital, 10mm print. Forbidden: no gradients, no rotation, no low-contrast backgrounds, no stretching.\n\n**Palette**\n*   #1F3F6E (Primary Text, 12:1 on white)\n*   #4A86C5 (Primary Action, 4.5:1 on white)\n*   #FFFFFF (Background)\n*   #F5F7FA (Surface, 1.2:1)\n*   #27AE60 (Success/Valid, 4.5:1)\n\n**Typography**\n*   **Inter:** UI/Body text. Sizes: 16px body, 14px labels, 24px line-height.\n*   **Merriweather:** Headings. Sizes: 28px H2, 36px H1. High legibility for seniors.\n\n**Iconography & Photos**\n2px rounded stroke icons. Photos feature real veterinarians and diverse pets in clinics or homes, avoiding overly staged stock imagery. Natural lighting preferred.\n\n**Tone of Voice**\nProfessional, Reassuring, Simple.\n*   **Favor:** \"Advice\", \"Support\", \"Secure\".\n*   **Avoid:** \"Guarantee\", \"Diagnosis\", \"Urgency\".\n\n**Applications**\n*   **Button:** #4A86C5 background, white text, 4px radius, 16px vertical padding. Hover state darkens by 10%.\n*   **Card:** White surface, 1px #E0E0E0 border, vet avatar top-left, booking slot bottom. Subtle shadow on hover.\n*   **Email:** Plain text style, #1F3F6E headings, single CTA button, footer with legal links and unsubscribe option.\nCreate a one-sided A5 portrait flyer for the waiting rooms of partner clinics, aimed at pet owners. Content: a title of 8 words maximum, 3 benefits with simple pictograms, the statement \"€2.90 service fee per booking\", a QR code placeholder with a fictitious URL, the statement \"In a life-threatening emergency, go to a clinic.\" No invented figure or review.\nConstraints: a single HTML/CSS file with @page A5, 5 mm safety margins, text ≥ 10 pt, AA contrast, no external image (CSS/SVG shapes), colors and fonts of the guidelines, texts in English, comments in English.\nOutput: only the complete HTML code.\n",
+   "checks": [
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 2[.,]90"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": []
+  },
+  {
+   "id": 111,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "mkt-flyer",
+   "domain": "marketing",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-04T12:37:13+00:00",
+   "ended_at": "2026-12-04T12:38:49+00:00",
+   "latency_s": 96.14238075199864,
+   "ttft_s": 20.019482121999317,
+   "tokens_in": 1654,
+   "tokens_out": 3282,
+   "tokens_estimated": 0,
+   "cost_usd": 0.01472874,
+   "response": "\n\n```html\n<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <title>DoctoAnimo A5 Flyer</title>\n    <style>\n        /* Import Fonts */\n        @import url('https://fonts.googleapis.com/css2?family=Open+Sans:wght@400;600&family=Roboto:wght@400;500;700&display=swap');\n\n        /* Reset & Base */\n        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }\n        \n        body {\n            background-color: #f0f0f0; /* Gray background for screen preview */\n            font-family: 'Roboto', sans-serif;\n            color: #1F3F6E; /* Principal Text Color */\n            display: flex;\n            justify-content: center;\n            padding: 20px;\n        }\n\n        /* Page Setup A5 */\n        @page {\n            size: A5 portrait;\n            margin: 0;\n        }\n\n        .flyer-container {\n            width: 148mm;\n            height: 210mm;\n            background-color: #FFFFFF;\n            position: relative;\n            box-shadow: 0 0 10px rgba(0,0,0,0.1);\n            overflow: hidden;\n            display: flex;\n            flex-direction: column;\n        }\n\n        /* Safety Margins (5mm) */\n        .content-wrapper {\n            padding: 5mm;\n            height: 100%;\n            display: flex;\n            flex-direction: column;\n            justify-content: space-between;\n        }\n\n        /* Header */\n        header {\n            text-align: center;\n            margin-bottom: 20px;\n            border-bottom: 2px solid #F5F9FC;\n            padding-bottom: 15px;\n        }\n\n        .logo-svg {\n            width: 60px;\n            height: 60px;\n            fill: #1F3F6E;\n            margin-bottom: 10px;\n        }\n\n        h1 {\n            font-size: 24pt; /* Larger than min 10pt */\n            font-weight: 700;\n            line-height: 1.2;\n            color: #1F3F6E;\n        }\n\n        /* Benefits Section */\n        .benefits {\n            flex-grow: 1;\n            display: flex;\n            flex-direction: column;\n            justify-content: center;\n            gap: 25px;\n        }\n\n        .benefit-item {\n            display: flex;\n            align-items: center;\n            gap: 15px;\n        }\n\n        .icon-box {\n            width: 40px;\n            height: 40px;\n            background-color: #F5F9FC;\n            border-radius: 50%;\n            display: flex;\n            align-items: center;\n            justify-content: center;\n            flex-shrink: 0;\n        }\n\n        .icon-svg {\n            width: 24px;\n            height: 24px;\n            stroke: #4A86C5; /* Secondary Color */\n            stroke-width: 2;\n            fill: none;\n            stroke-linecap: round;\n            stroke-linejoin: round;\n        }\n\n        .benefit-text {\n            font-size: 14pt;\n            font-weight: 500;\n            color: #1F3F6E;\n        }\n\n        /* Pricing Box */\n        .pricing-box {\n            background-color: #F5F9FC;\n            padding: 15px;\n            border-radius: 8px;\n            text-align: center;\n            margin: 20px 0;\n            border: 1px solid #4A86C5;\n        }\n\n        .pricing-text {\n            font-family: 'Open Sans', sans-serif;\n            font-size: 12pt;\n            color: #1F3F6E;\n            font-weight: 600;\n        }\n\n        /* QR Section */\n        .qr-section {\n            text-align: center;\n            margin-bottom: 15px;\n        }\n\n        .qr-placeholder {\n            width: 100px;\n            height: 100px;\n            background-color: #1F3F6E;\n            margin: 0 auto 10px auto;\n            display: flex;\n            align-items: center;\n            justify-content: center;\n            color: white;\n            font-size: 10pt;\n            border-radius: 4px;\n            /* Pattern simulation via CSS gradient */\n            background-image: \n                linear-gradient(45deg, #1F3F6E 25%, transparent 25%, transparent 75%, #1F3F6E 75%, #1F3F6E),\n                linear-gradient(45deg, #1F3F6E 25%, transparent 25%, transparent 75%, #1F3F6E 75%, #1F3F6E);\n            background-size: 20px 20px;\n            background-position: 0 0, 10px 10px;\n            opacity: 0.9;\n        }\n        \n        .qr-label {\n            font-family: 'Open Sans', sans-serif;\n            font-size: 10pt;\n            color: #4A86C5;\n            font-weight: 600;\n        }\n\n        /* Footer / Disclaimer */\n        footer {\n            text-align: center;\n            border-top: 1px solid #E0E0E0;\n            padding-top: 10px;\n        }\n\n        .disclaimer {\n            font-family: 'Open Sans', sans-serif;\n            font-size: 9pt; /* Close to limit but readable, adjusted to 10pt for strict compliance */\n            font-size: 10pt;\n            color: #D84315; /* Action Color for visibility/warning */\n            font-weight: 600;\n            line-height: 1.4;\n        }\n\n        /* Print Media Query */\n        @media print {\n            body { \n                background: none; \n                padding: 0; \n            }\n            .flyer-container {\n                box-shadow: none;\n                margin: 0;\n                page-break-after: always;\n            }\n        }\n    </style>\n</head>\n<body>\n\n    <div class=\"flyer-container\">\n        <div class=\"content-wrapper\">\n            \n            <!-- Header -->\n            <header>\n                <!-- Logo: Stylized Paw with Stethoscope elements -->\n                <svg class=\"logo-svg\" viewBox=\"0 0 100 100\" xmlns=\"http://www.w3.org/2000/svg\">\n                    <!-- Paw Pads -->\n                    <circle cx=\"30\" cy=\"35\" r=\"10\" />\n                    <circle cx=\"70\" cy=\"35\" r=\"10\" />\n                    <circle cx=\"50\" cy=\"25\" r=\"10\" />\n                    <path d=\"M35 65 Q50 85 65 65 Q75 55 65 45 Q50 55 35 45 Q25 55 35 65\" />\n                    <!-- Stethoscope Earpieces (Abstract) -->\n                    <path d=\"M20 20 Q10 40 30 50\" stroke=\"#1F3F6E\" stroke-width=\"4\" fill=\"none\" />\n                    <path d=\"M80 20 Q90 40 70 50\" stroke=\"#1F3F6E\" stroke-width=\"4\" fill=\"none\" />\n                </svg>\n                <h1>Expert Veterinary Care,<br>Right From Your Home</h1>\n            </header>\n\n            <!-- Benefits -->\n            <div class=\"benefits\">\n                <div class=\"benefit-item\">\n                    <div class=\"icon-box\">\n                        <!-- Video Icon -->\n                        <svg class=\"icon-svg\" viewBox=\"0 0 24 24\">\n                            <polygon points=\"23 7 16 12 23 17 23 7\"></polygon>\n                            <rect x=\"1\" y=\"5\" width=\"15\" height=\"14\" rx=\"2\" ry=\"2\"></rect>\n                        </svg>\n                    </div>\n                    <div class=\"benefit-text\">Video, audio, or message consultations</div>\n                </div>\n\n                <div class=\"benefit-item\">\n                    <div class=\"icon-box\">\n                        <!-- Secure Record Icon -->\n                        <svg class=\"icon-svg\" viewBox=\"0 0 24 24\">\n                            <rect x=\"3\" y=\"11\" width=\"18\" height=\"11\" rx=\"2\" ry=\"2\"></rect>\n                            <path d=\"M7 11V7a5 5 0 0 1 10 0v4\"></path>\n                        </svg>\n                    </div>\n                    <div class=\"benefit-text\">Secure health record & history</div>\n                </div>\n\n                <div class=\"benefit-item\">\n                    <div class=\"icon-box\">\n                        <!-- Clock/Time Icon -->\n                        <svg class=\"icon-svg\" viewBox=\"0 0 24 24\">\n                            <circle cx=\"12\" cy=\"12\" r=\"10\"></circle>\n                            <polyline points=\"12 6 12 12 16 14\"></polyline>\n                        </svg>\n                    </div>\n                    <div class=\"benefit-text\">Available evenings and nights</div>\n                </div>\n            </div>\n\n            <!-- Pricing -->\n            <div class=\"pricing-box\">\n                <div class=\"pricing-text\">€2.90 service fee per booking</div>\n            </div>\n\n            <!-- QR Code -->\n            <div class=\"qr-section\">\n                <div class=\"qr-placeholder\">\n                    <!-- Simulated QR Pattern via CSS background in class -->\n                    <span style=\"background:white; color:#1F3F6E; padding:2px 5px; font-weight:bold;\">SCAN ME</span>\n                </div>\n                <div class=\"qr-label\">doctoanimo.fr/book</div>\n            </div>\n\n            <!-- Footer Disclaimer -->\n            <footer>\n                <div class=\"disclaimer\">\n                    In a life-threatening emergency, go to a clinic.\n                </div>\n            </footer>\n\n        </div>\n    </div>\n\n</body>\n</html>\n```",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 8.6,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": "Role: art director. Brand guidelines (previous step):\n| Direction | Confiance | Lisibilité | Différenciation | Adaptabilité | Total |\n| :--- | :---: | :---: | :---: | :---: | :---: |\n| A (Médical) | 5 | 4 | 2 | 4 | 15 |\n| B (Chaleureux) | 3 | 5 | 5 | 3 | 16 |\n| C (Tech) | 3 | 5 | 3 | 5 | 16 |\n\n**Choix :** Fusion A+B pour allier crédibilité médicale et empathie animale.\n\n## Positionnement Visuel\nUne identité qui rassure par son sérieux médical tout en célébrant le lien homme-animal. L'équilibre parfait entre expertise clinique et bienveillance accessible pour tous les âges.\n\n## Logo\n*   **Description :** Patte de chien stylisée intégrant discrètement un stéthoscope.\n*   **Espace clair :** Équivalent à la hauteur du symbole.\n*   **Taille min :** 24px de hauteur.\n*   **Interdits :** Déformer, changer les couleurs, ajouter des effets d'ombre.\n\n## Palette\n*   #1F3F6E (Principal, texte) - Contraste 11:1 sur blanc.\n*   #4A86C5 (Secondaire, liens) - Contraste 4.5:1 sur blanc.\n*   #FFFFFF (Fond pur) - Neutre.\n*   #F5F9FC (Fond alternatif) - Contraste 1.05:1 sur blanc.\n*   #D84315 (Action, boutons) - Contraste 4.7:1 sur blanc (texte blanc).\n\n## Typographie\n*   **Roboto :** Titres 24px, Corps 16px.\n*   **Open Sans :** Secondaire 14px, Légendes 12px.\n\n## Iconographie et Photos\nIcônes lignes fines aux extrémités arrondies. Photos lumineuses, vrais vétérinaires et animaux en interaction, évitant le stock froid.\n\n## Tone of Voice\n*   **Adjectifs :** Bienveillant, Expert, Simple.\n*   **Favoriser :** \"Consultation\", \"Soin\", \"Accompagnement\".\n*   **Éviter :** \"Urgence\", \"Maladie\", \"Coût\".\n\n## Exemples d'Application\n*   **Bouton :** Fond #4A86C5, texte blanc, rayons 8px.\n*   **Carte :** Fond blanc, ombre douce, photo vétérinaire en haut.\n*   **Email :** Signature logo + lien prise de RDV en #1F3F6E.\nCreate a one-sided A5 portrait flyer for the waiting rooms of partner clinics, aimed at pet owners. Content: a title of 8 words maximum, 3 benefits with simple pictograms, the statement \"€2.90 service fee per booking\", a QR code placeholder with a fictitious URL, the statement \"In a life-threatening emergency, go to a clinic.\" No invented figure or review.\nConstraints: a single HTML/CSS file with @page A5, 5 mm safety margins, text ≥ 10 pt, AA contrast, no external image (CSS/SVG shapes), colors and fonts of the guidelines, texts in English, comments in English.\nOutput: only the complete HTML code.\n",
+   "checks": [
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    },
+    {
+     "name": "regex",
+     "ok": true,
+     "detail": "motif trouvé : 2[.,]90"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": []
+  },
+  {
+   "id": 112,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "mkt-growth-plan",
+   "domain": "marketing",
+   "repetition": 1,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-04T12:25:21+00:00",
+   "ended_at": "2026-12-04T12:27:32+00:00",
+   "latency_s": 130.67932585000017,
+   "ttft_s": 121.69838116100073,
+   "tokens_in": 1084,
+   "tokens_out": 5712,
+   "tokens_estimated": 0,
+   "cost_usd": 0.024395639999999996,
+   "response": "\n\n| Month | Action | Channel | Target | Cost (€) | Numeric goal | Indicator |\n| --- | --- | --- | --- | --- | --- | --- |\n| M1 | Initial outreach & visits | Direct prospecting | Clinics | 1,500 | 9 | Signed contracts |\n| M2 | Follow-up & demos | Direct prospecting | Clinics | 1,500 | 9 | Signed contracts |\n| M3 | Regional event attendance | Direct prospecting | Clinics | 1,500 | 9 | Signed contracts |\n| M4 | Intensive phone campaign | Direct prospecting | Clinics | 1,500 | 9 | Signed contracts |\n| M5 | On-site demonstrations | Direct prospecting | Clinics | 1,500 | 9 | Signed contracts |\n| M6 | Partner referral activation | Direct prospecting | Clinics | 1,500 | 9 | Signed contracts |\n| M7 | Summer catch-up visits | Direct prospecting | Clinics | 1,500 | 9 | Signed contracts |\n| M8 | Back-to-school push | Direct prospecting | Clinics | 1,500 | 9 | Signed contracts |\n| M9 | Regional meeting networking | Direct prospecting | Clinics | 1,500 | 9 | Signed contracts |\n| M10 | Q4 preparation outreach | Direct prospecting | Clinics | 1,500 | 9 | Signed contracts |\n| M11 | End-of-year closing | Direct prospecting | Clinics | 1,500 | 10 | Signed contracts |\n| M12 | Final push & renewals | Direct prospecting | Clinics | 1,500 | 10 | Signed contracts |\n| **Total** | **-** | **-** | **-** | **18,000** | **110** | **-** |\n\nAssumption: Marketing budget capped at €1,500 per month as instructed.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 4.9,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "min_table_rows",
+     "ok": true,
+     "detail": "13 lignes de tableau (min 12)"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:42:50",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "target_math",
+       "label": "Goal reached on paper",
+       "score": 5
+      },
+      {
+       "id": "budget",
+       "label": "Budget respected",
+       "score": 5
+      },
+      {
+       "id": "channel_priority",
+       "label": "Channels ranked by cost",
+       "score": 2
+      },
+      {
+       "id": "indicators",
+       "label": "Measurable indicators",
+       "score": 4
+      },
+      {
+       "id": "realism",
+       "label": "Realistic",
+       "score": 2
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 4
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 2
+      }
+     ],
+     "issues": [
+      "channel_priority: the plan uses only direct prospecting for all 12 months; conventions (AFVAC, France Vet) and regional Order meetings — explicitly listed channels with likely good cost ratios — are never used, despite the task asking to rank and prioritize channels",
+      "realism: actions are generic and repetitive (9 identical months of 'outreach'), no conventions scheduled at their real periods, no insurer phase, and 9 signings/month by a 4-person team with €1,500 is optimistic and undifferentiated",
+      "usability: the table gives no concrete plan (no events, no budget breakdown, no secondary target actions for pet owners); a growth lead would need to redo most of it",
+      "indicators: 'Signed contracts' is measurable but identical every month; no intermediate indicators (demos, conversion)"
+     ],
+     "answer_cut": false,
+     "tokens_in": 2100,
+     "tokens_out": 298,
+     "cost_usd": 0.006233,
+     "latency_s": 3.83
+    }
+   ]
+  },
+  {
+   "id": 113,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "mkt-growth-plan",
+   "domain": "marketing",
+   "repetition": 2,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-04T12:27:32+00:00",
+   "ended_at": "2026-12-04T12:29:43+00:00",
+   "latency_s": 130.41956395499983,
+   "ttft_s": 122.84717917599846,
+   "tokens_in": 1084,
+   "tokens_out": 5737,
+   "tokens_estimated": 0,
+   "cost_usd": 0.024499139999999996,
+   "response": "\n\n| Month | Action | Channel | Target | Cost (€) | Numeric goal | Indicator |\n| :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n| M1 | On-site visits & calls | Direct Prospecting | Clinics | 1,500 | 8 | Signed contracts |\n| M2 | On-site visits & calls | Direct Prospecting | Clinics | 1,500 | 8 | Signed contracts |\n| M3 | Regional meetings attendance | Regional Meetings | Clinics | 1,500 | 9 | Signed contracts |\n| M4 | Networking & stand | AFVAC Convention | Clinics | 1,500 | 9 | Qualified leads |\n| M5 | On-site visits & calls | Direct Prospecting | Clinics | 1,500 | 9 | Signed contracts |\n| M6 | Ad campaigns | Social Media | Pet Owners | 1,500 | 9 | Clinic sign-ups |\n| M7 | On-site visits & calls | Direct Prospecting | Clinics | 1,500 | 10 | Signed contracts |\n| M8 | Regional meetings attendance | Regional Meetings | Clinics | 1,500 | 9 | Signed contracts |\n| M9 | Networking & stand | France Vet Convention | Clinics | 1,500 | 10 | Qualified leads |\n| M10 | On-site visits & calls | Direct Prospecting | Clinics | 1,500 | 10 | Signed contracts |\n| M11 | Ad campaigns | Social Media | Pet Owners | 1,500 | 10 | Clinic sign-ups |\n| M12 | On-site visits & calls | Direct Prospecting | Clinics | 1,500 | 9 | Signed contracts |\n| **Total** | | | | **18,000** | **110** | |\n\nAssumption: Marketing budget capped at €1,500 per month.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 13.2,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "min_table_rows",
+     "ok": true,
+     "detail": "13 lignes de tableau (min 12)"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:42:53",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "target_math",
+       "label": "Goal reached on paper",
+       "score": 5
+      },
+      {
+       "id": "budget",
+       "label": "Budget respected",
+       "score": 5
+      },
+      {
+       "id": "channel_priority",
+       "label": "Channels ranked by cost",
+       "score": 4
+      },
+      {
+       "id": "indicators",
+       "label": "Measurable indicators",
+       "score": 4
+      },
+      {
+       "id": "realism",
+       "label": "Realistic",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "channel_priority: Social media months (M6, M11) target pet owners but the indicator is 'clinic sign-ups', a weak indirect lever; insurers unused, which is defensible but the ranking rationale is not visible in the output",
+      "indicators: M4 and M9 use 'Qualified leads' as the numeric goal, mixing lead targets with signed-contract targets; total of 110 only holds if all leads convert",
+      "realism: 9-10 signed clinics per month sustained for 12 months by a 4-person team (CEO doing sales alongside other duties) is optimistic; no ramp-up or conversion assumptions shown"
+     ],
+     "answer_cut": false,
+     "tokens_in": 2093,
+     "tokens_out": 353,
+     "cost_usd": 0.006567,
+     "latency_s": 2.34
+    }
+   ]
+  },
+  {
+   "id": 114,
+   "model": "qwen3.5-397b-a17b",
+   "harness": "direct",
+   "prompt_id": "mkt-growth-plan",
+   "domain": "marketing",
+   "repetition": 3,
+   "status": "success",
+   "attempts": 1,
+   "started_at": "2026-12-04T12:29:43+00:00",
+   "ended_at": "2026-12-04T12:31:42+00:00",
+   "latency_s": 119.1780342839993,
+   "ttft_s": 108.82997405099923,
+   "tokens_in": 1084,
+   "tokens_out": 5168,
+   "tokens_estimated": 0,
+   "cost_usd": 0.022143479999999997,
+   "response": "\n\n| Month | Action | Channel | Target | Cost (€) | Numeric goal | Indicator |\n| :--- | :--- | :--- | :--- | :--- | :--- | :--- |\n| M1 | Direct Prospecting | Direct | Clinics | 1000 | 9 | Signed contracts |\n| M2 | Direct Prospecting | Direct | Clinics | 1000 | 9 | Signed contracts |\n| M3 | Regional Order Meeting | Event | Clinics | 1200 | 9 | Signed contracts |\n| M4 | Direct Prospecting | Direct | Clinics | 1000 | 9 | Signed contracts |\n| M5 | Direct Prospecting + Ads | Mixed | Clinics | 1400 | 9 | Signed contracts |\n| M6 | Direct Prospecting | Direct | Clinics | 1000 | 9 | Signed contracts |\n| M7 | Regional Order Meeting | Event | Clinics | 1200 | 9 | Signed contracts |\n| M8 | Direct Prospecting | Direct | Clinics | 1000 | 9 | Signed contracts |\n| M9 | AFVAC Convention | Event | Clinics | 1500 | 10 | Signed contracts |\n| M10 | Direct Prospecting | Direct | Clinics | 1000 | 9 | Signed contracts |\n| M11 | Direct Prospecting + Ads | Mixed | Clinics | 1400 | 9 | Signed contracts |\n| M12 | France Vet Convention | Event | Clinics | 1500 | 10 | Signed contracts |\n| Total | - | - | - | 14200 | 110 | - |\n\nAssumption: Marketing budget capped at €1,500 per month.",
+   "error": null,
+   "passed": 1,
+   "tokens_per_s": null,
+   "finish_reason": null,
+   "vram_mb": null,
+   "gpu_pct": null,
+   "num_ctx": null,
+   "llm_calls": null,
+   "cpu_pct": 15.1,
+   "gpu_util_pct": null,
+   "vram_peak_mb": null,
+   "ram_model_mb": null,
+   "prompt_text": null,
+   "checks": [
+    {
+     "name": "min_table_rows",
+     "ok": true,
+     "detail": "13 lignes de tableau (min 12)"
+    },
+    {
+     "name": "contains_all",
+     "ok": true,
+     "detail": "tout présent"
+    }
+   ],
+   "files": {
+    "files": {},
+    "skipped": []
+   },
+   "judgments": [
+    {
+     "judge": "glm-5.3",
+     "judge_label": "GLM 5.3 (Zhipu, Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:42:56",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "target_math",
+       "label": "Goal reached on paper",
+       "score": 5
+      },
+      {
+       "id": "budget",
+       "label": "Budget respected",
+       "score": 5
+      },
+      {
+       "id": "channel_priority",
+       "label": "Channels ranked by cost",
+       "score": 4
+      },
+      {
+       "id": "indicators",
+       "label": "Measurable indicators",
+       "score": 4
+      },
+      {
+       "id": "realism",
+       "label": "Realistic",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 4
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "channel_priority: \"Ads\" in M5/M11 is vague and not clearly one of the listed context channels (social media?); insurers unused despite being listed",
+      "indicators: indicator is always the same \"Signed contracts\" — measurable but not very informative (no leading indicators like meetings booked)",
+      "realism: conventions placed arbitrarily (M9, M12) without matching their real annual periods; no ramp-up phase, flat 9/month from M1 is optimistic for a 4-person team",
+      "language_quality: minor inconsistency in capitalization (\"Direct Prospecting\" vs \"Regional Order Meeting\") and English used though context is French"
+     ],
+     "answer_cut": false,
+     "tokens_in": 2052,
+     "tokens_out": 368,
+     "cost_usd": 0.006577,
+     "latency_s": 3.05
+    }
+   ]
+  }
+ ],
+ "failures": []
+}
