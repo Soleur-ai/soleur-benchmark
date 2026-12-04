@@ -3521,7 +3521,75 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:35:40",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "uses_table",
+       "label": "Built on step 1",
+       "score": 5
+      },
+      {
+       "id": "mandatory_points",
+       "label": "Mandatory points",
+       "score": 3
+      },
+      {
+       "id": "structure",
+       "label": "12 numbered articles",
+       "score": 5
+      },
+      {
+       "id": "legal_soundness",
+       "label": "Legally sound",
+       "score": 2
+      },
+      {
+       "id": "placeholders",
+       "label": "Placeholders",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 2
+      }
+     ],
+     "issues": [
+      "mandatory_points: Article 7 covers refunds but does not address the mandatory right of withdrawal.",
+      "legal_soundness: Article 11 broadly excludes all liability for technical glitches, connectivity issues, or service interruptions, which is likely an unfair consumer clause; Article 12's exclusive jurisdiction clause is also legally problematic for consumers.",
+      "placeholders: Only [COMPANY NAME] and [CITY/JURISDICTION] are used; no [SIREN]/address placeholders appear, and the assumption invents Paris as the jurisdiction.",
+      "instruction_following: The mandatory withdrawal point is missing, and the assumption invents a legal detail (Paris jurisdiction) instead of keeping it as a placeholder.",
+      "usability: The draft needs legal edits to add withdrawal rights, fix the unfair technical liability and jurisdiction clauses, and clarify refund conditions."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2596,
+     "tokens_out": 2896,
+     "cost_usd": 0.007786,
+     "latency_s": 28.78
+    }
+   ]
   },
   {
    "id": 35,
