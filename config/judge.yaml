@@ -14,6 +14,8 @@
 #   families  : text fragments of model ids of the same family (lower case): judging them is refused
 #   max_output: longest reply the provider accepts (tokens). Inside a harness the proxy caps the harness's
 #               request at it (OpenCode asks for 32,000: refused by Scaleway above this limit, HTTP 400)
+#   images    : false for a text-only model: the proxy replaces the screenshots a harness sends (OpenCode)
+#               with a short text, otherwise the provider refuses the whole call
 #   reasoning_effort : optional, low | medium | high: sent with each direct call (less reasoning = faster)
 #   price_*   : $ per million tokens (Scaleway € price × 1.15, like config/models.yaml)
 default: glm-5.3
@@ -27,6 +29,7 @@ judges:
     label: GLM 5.3 (Zhipu, Scaleway Paris)
     families: [glm, zhipu, chatglm]
     max_output: 24576   # Scaleway limit (checked 04/12/2026)
+    images: false       # "glm-5.3 is not a multimodal model" (HTTP 400, 04/12/2026)
     # Without it GLM reasoned 8,192 tokens (6 min) on mkt-email-subjects and never answered; with it: 14 s.
     reasoning_effort: low
     base_url: ${SCW_BASE_URL:-https://api.scaleway.ai/v1}

@@ -12,6 +12,30 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from .runner import UsageCollector
 
 
+IMAGE_PARTS = ("image_url", "input_image", "image")
+IMAGE_NOTE = ("[Image removed by the benchmark app: this model reads text only. Check the page from its HTML, CSS "
+              "and the browser's measures (sizes, console, PDF page count), not from screenshots.]")
+
+
+def strip_images(body: dict, responses: bool) -> int:
+    """Replaces every image part of the messages with a short text (Chat: messages, Responses: input).
+    A harness sends the screenshots its tools took (OpenCode's read tool); a text-only model refuses the whole
+    request (Scaleway glm-5.3: HTTP 400 "not a multimodal model"). Returns the number of images removed."""
+    note = {"type": "input_text" if responses else "text", "text": IMAGE_NOTE}
+    removed = 0
+    for msg in body.get("input" if responses else "messages") or []:
+        if isinstance(msg, dict) and isinstance(msg.get("content"), list):
+            parts = []
+            for part in msg["content"]:
+                if isinstance(part, dict) and part.get("type") in IMAGE_PARTS:
+                    removed += 1
+                    parts.append(dict(note))
+                else:
+                    parts.append(part)
+            msg["content"] = parts
+    return removed
+
+
 def make_router(collector: UsageCollector, timeout: float) -> APIRouter:
     router = APIRouter()
 
@@ -40,6 +64,8 @@ def make_router(collector: UsageCollector, timeout: float) -> APIRouter:
                 for k in ("max_tokens", "max_completion_tokens", "max_output_tokens"):
                     if isinstance(body.get(k), int) and body[k] > int(cap):
                         body[k] = int(cap)
+            if up.get("images") is False:  # config: text-only model (e.g. the GLM judge)
+                strip_images(body, is_responses)
         client = httpx.AsyncClient(timeout=httpx.Timeout(timeout, connect=10))
 
         def watch(data: dict):
