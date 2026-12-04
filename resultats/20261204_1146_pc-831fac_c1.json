@@ -8350,7 +8350,74 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T14:43:32",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "amounts_right",
+       "label": "Amounts right",
+       "score": 5
+      },
+      {
+       "id": "mandatory_mentions",
+       "label": "Mandatory mentions",
+       "score": 5
+      },
+      {
+       "id": "dates",
+       "label": "Dates right",
+       "score": 5
+      },
+      {
+       "id": "placeholders",
+       "label": "Nothing invented",
+       "score": 5
+      },
+      {
+       "id": "print_layout",
+       "label": "Printable A4",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "print_layout: no @page A4 declaration or A4 page width in the CSS; the browser falls back to Letter and the content only occupies the top half of the sheet (renders on one page and stays readable, but the 'printable A4' instruction is only met by luck of the content being short)",
+      "instruction_following: the required 'only the complete HTML code' is wrapped in a ```html fence, and no 'Assumption:' comment is provided even though a term had to be invented (late-payment interest rate)",
+      "factual_accuracy: 'interest at 1.5x the legal rate' is a penalty rate that appears nowhere in the task data or company context, i.e. a contractual/legal figure invented and not flagged",
+      "usability: would need small edits before sending (remove code fence, add A4 page size, validate or flag the invented late-payment rate)"
+     ],
+     "answer_cut": false,
+     "tokens_in": 67814,
+     "tokens_out": 2295,
+     "cost_usd": 0.051542,
+     "latency_s": 80.86
+    }
+   ]
   },
   {
    "id": 69,
