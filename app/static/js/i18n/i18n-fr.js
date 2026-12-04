@@ -5,6 +5,15 @@
 // html = fixed HTML of the page, text = server messages, config texts and other texts shown in the page).
 window.I18N_FR = {
   "js": {
+    "Other": "Autres",
+    "Tokens by person": "Tokens par personne",
+    "Models and AI judge together.": "Modèles et juge IA ensemble.",
+    "tokens": "tokens",
+    "Scaleway cost by person": "Coût Scaleway par personne",
+    "Estimated from Scaleway's prices.": "Estimé d'après les prix de Scaleway.",
+    "Where the tokens go": "Où vont les tokens",
+    "Models answering the prompts, or the AI judge grading them.": "Les modèles qui répondent aux prompts, ou le juge IA qui les note.",
+    "runs {0} · AI judge {1} · {2} tokens": "essais {0} · juge IA {1} · {2} tokens",
     "{0} runs · {1} campaign(s) · {2} person(s) · {3} AI judge grade(s).": "{0} essais · {1} campagne(s) · {2} personne(s) · {3} note(s) du juge IA.",
     "Scaleway, price unknown": "Scaleway, prix inconnu",
     "Click a column title to sort.": "Cliquer sur un titre de colonne pour trier.",
@@ -412,6 +421,8 @@ window.I18N_FR = {
     "Actions": "Actions"
   },
   "html": {
+    "Scaleway cost by model": "Coût Scaleway par modèle",
+    "Runs of the model plus the AI judge grading its answers. Hover a bar for the details.": "Les essais du modèle, plus le juge IA qui note ses réponses. Survoler une barre pour le détail.",
     "Usage": "Consommation",
     "Tokens burned and money spent on Scaleway by the whole team: every campaign of this PC and every campaign shared on GitHub, AI judge included.": "Tokens brûlés et argent dépensé sur Scaleway par toute l'équipe : chaque campagne de ce PC et chaque campagne partagée sur GitHub, juge IA compris.",
     "Who burned the most": "Qui a le plus consommé",

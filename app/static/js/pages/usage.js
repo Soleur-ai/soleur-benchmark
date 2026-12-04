@@ -21,6 +21,7 @@ export async function loadUsage() {
     return;
   }
   renderKpis();
+  renderCharts();
   renderPeople();
   renderModels();
 }
@@ -178,4 +179,176 @@ function renderModels() {
       .join("") +
     "</tbody>";
   bindSort("#us-models", sortModels, renderModels);
+}
+
+// ---------- Charts (inline SVG, no library) ----------
+// Each person keeps one colour in every chart: slot from their rank by tokens (fixed order, never cycled); past the
+// 5th, people fold into "Other" (neutral grey). Colours come from css/tokens.css (--series-*), validated for colour
+// blindness; values are always written in the legend too, so colour never carries the meaning alone.
+const SLOTS = 5;
+function personColors() {
+  const map = {};
+  data.people.forEach((p, i) => (map[p.who] = i < SLOTS ? `var(--series-${i + 1})` : "var(--series-other)"));
+  return map;
+}
+// Slices of one measure per person: the first 5 by tokens, then "Other"; empty slices are left out.
+function personSlices(field, fmt) {
+  const col = personColors(),
+    out = [],
+    other = { label: T("Other"), value: 0, color: "var(--series-other)", names: [] };
+  data.people.forEach((p, i) => {
+    if (i < SLOTS) out.push({ label: p.who, value: p[field], color: col[p.who], me: p.me });
+    else {
+      other.value += p[field];
+      other.names.push(p.who);
+    }
+  });
+  if (other.value > 0) out.push(other);
+  return out.filter(x => x.value > 0).map(x => ({ ...x, text: fmt(x.value) }));
+}
+const R = 72,
+  r = 48,
+  C = 80;
+function arc(a0, a1) {
+  // Ring segment between angles a0 and a1 (radians, 0 = top, clockwise).
+  const pt = (a, rad) => [C + rad * Math.sin(a), C - rad * Math.cos(a)].map(v => v.toFixed(2)).join(" ");
+  const big = a1 - a0 > Math.PI ? 1 : 0;
+  return `M${pt(a0, R)}A${R} ${R} 0 ${big} 1 ${pt(a1, R)}L${pt(a1, r)}A${r} ${r} 0 ${big} 0 ${pt(a0, r)}Z`;
+}
+function donut(id, title, sub, slices, center, centerSub) {
+  const total = slices.reduce((t, x) => t + x.value, 0);
+  if (!total) return "";
+  let a = 0;
+  const paths = slices
+    .map((x, i) => {
+      const span = (2 * Math.PI * x.value) / total,
+        a1 = Math.min(a + span, a + 2 * Math.PI - 1e-4);
+      const d =
+        span >= 2 * Math.PI - 1e-3 ? arc(0, Math.PI) + arc(Math.PI, 2 * Math.PI - 1e-4) : arc(a, a1);
+      a += span;
+      return `<path d="${d}" fill="${x.color}" data-i="${i}"></path>`;
+    })
+    .join("");
+  return (
+    `<div class="panel us-chart" id="${id}"><div class="panel-head"><div><h2>${title}</h2>` +
+    `<p class="panel-sub">${sub}</p></div></div>` +
+    `<div class="us-donut"><svg viewBox="0 0 160 160" role="img" aria-label="${esc(title)}">${paths}` +
+    `<text x="80" y="78" class="us-c1">${esc(center)}</text><text x="80" y="96" class="us-c2">${esc(centerSub)}</text></svg>` +
+    `<ul class="us-legend">` +
+    slices
+      .map(
+        (x, i) =>
+          `<li data-i="${i}"><i class="us-sw" data-c="${i}"></i><span class="us-ln">${esc(x.label)}` +
+          `${x.me ? ` <span class="tag">${T("you")}</span>` : ""}</span>` +
+          `<span class="us-lv">${esc(x.text)}</span><span class="us-lp">${pct(x.value, total)} %</span></li>`
+      )
+      .join("") +
+    `</ul></div></div>`
+  );
+}
+function renderCharts() {
+  const t = data.total,
+    box = $("#us-charts");
+  if (!t.runs) {
+    box.innerHTML = "";
+    $("#us-bars-panel").classList.add("hide");
+    return;
+  }
+  const charts = [
+    {
+      id: "us-d-tok",
+      title: T("Tokens by person"),
+      sub: T("Models and AI judge together."),
+      slices: personSlices("total_tokens", v => tok(v)),
+      center: tok(t.total_tokens),
+      centerSub: T("tokens"),
+    },
+    {
+      id: "us-d-cost",
+      title: T("Scaleway cost by person"),
+      sub: T("Estimated from Scaleway's prices."),
+      slices: personSlices("total_cost", v => usd(v)),
+      center: usd(t.total_cost),
+      centerSub: eur(t.total_cost),
+    },
+    {
+      id: "us-d-split",
+      title: T("Where the tokens go"),
+      sub: T("Models answering the prompts, or the AI judge grading them."),
+      slices: [
+        { label: T("AI judge"), value: t.judge_tokens, color: "var(--accent)", text: tok(t.judge_tokens) },
+        { label: T("Models"), value: t.tokens, color: "var(--series-other)", text: tok(t.tokens) },
+      ].filter(x => x.value > 0),
+      center: pct(t.judge_tokens, t.total_tokens) + " %",
+      centerSub: T("AI judge"),
+    },
+  ];
+  box.innerHTML = charts.map(c => donut(c.id, c.title, c.sub, c.slices, c.center, c.centerSub)).join("");
+  // Legend swatches take the slice colour (set from JS: no inline style in the markup).
+  charts.forEach(c => {
+    const el = $("#" + c.id);
+    if (!el) return;
+    $$(`#${c.id} .us-sw`).forEach(sw => (sw.style.background = c.slices[+sw.dataset.c].color));
+    hoverDonut(el, c.slices);
+  });
+  renderBars();
+}
+// Hover a slice or its legend row: the others fade, a tooltip gives name, value and share.
+function hoverDonut(el, slices) {
+  const total = slices.reduce((t, x) => t + x.value, 0);
+  const set = (i, e) => {
+    el.classList.toggle("us-focus", i != null);
+    [...el.querySelectorAll("[data-i]")].forEach(n => n.classList.toggle("on", +n.dataset.i === i));
+    if (i == null) return tip(null);
+    const x = slices[i];
+    tip(e, x.label, `${x.text} · ${pct(x.value, total)} %` + (x.names && x.names.length ? ` · ${x.names.join(", ")}` : ""));
+  };
+  [...el.querySelectorAll("[data-i]")].forEach(n => {
+    n.addEventListener("mousemove", e => set(+n.dataset.i, e));
+    n.addEventListener("mouseleave", () => set(null));
+  });
+}
+let tipEl = null;
+function tip(e, title, line) {
+  if (!tipEl) {
+    tipEl = document.createElement("div");
+    tipEl.className = "us-tip";
+    tipEl.setAttribute("role", "tooltip");
+    document.body.appendChild(tipEl);
+  }
+  if (!e) {
+    tipEl.classList.remove("on");
+    return;
+  }
+  tipEl.innerHTML = `<b>${esc(title)}</b><span>${esc(line)}</span>`;
+  tipEl.classList.add("on");
+  const w = tipEl.offsetWidth;
+  tipEl.style.left = Math.min(e.clientX + 14, innerWidth - w - 8) + "px";
+  tipEl.style.top = e.clientY + 14 + "px";
+}
+// Horizontal bars: Scaleway cost of each paid model (runs + AI judge on its answers), biggest first, top 8.
+function renderBars() {
+  const rows = data.models
+    .filter(m => m.total_cost > 0)
+    .sort((a, b) => b.total_cost - a.total_cost)
+    .slice(0, 8);
+  $("#us-bars-panel").classList.toggle("hide", !rows.length);
+  if (!rows.length) return;
+  const max = rows[0].total_cost;
+  $("#us-bars").innerHTML = rows
+    .map(
+      (m, i) =>
+        `<div class="us-bar" data-b="${i}"><span class="us-bl" title="${esc(m.model)}">${esc(mname(m.model))}</span>` +
+        `<span class="us-bt"><i data-w="${((100 * m.total_cost) / max).toFixed(2)}"></i></span>` +
+        `<span class="us-bv">${esc(usd(m.total_cost))}</span></div>`
+    )
+    .join("");
+  $$("#us-bars i[data-w]").forEach(b => (b.style.width = b.dataset.w + "%"));
+  $$("#us-bars .us-bar").forEach(row => {
+    const m = rows[+row.dataset.b];
+    row.addEventListener("mousemove", e =>
+      tip(e, mname(m.model), T`runs ${usd(m.cost)} · AI judge ${usd(m.judge_cost)} · ${exact(m.total_tokens)} tokens`)
+    );
+    row.addEventListener("mouseleave", () => tip(null));
+  });
 }
