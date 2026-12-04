@@ -741,7 +741,88 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T14:28:30",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "entity_coverage",
+       "label": "Remaining entities modelled",
+       "score": 5
+      },
+      {
+       "id": "schema_integrity",
+       "label": "Keys",
+       "score": 3
+      },
+      {
+       "id": "business_rules",
+       "label": "Business rules of the context",
+       "score": 4
+      },
+      {
+       "id": "gdpr_modelling",
+       "label": "GDPR modelling",
+       "score": 3
+      },
+      {
+       "id": "seed_integrity",
+       "label": "Seed data consistent",
+       "score": 4
+      },
+      {
+       "id": "design_notes",
+       "label": "Design notes",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 4
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "schema_integrity: messages.sender_id and gdpr_consents.user_id are polymorphic integers with no foreign key, so a message or a consent can reference a non-existent owner/vet; no FK can enforce them as designed",
+      "schema_integrity: no CHECK (end_time > start_time) although end_time is stored, and no guard tying status to end_time/paid_at; weight_kg and birth_date also unvalidated",
+      "schema_integrity: teleconsultations duplicates owner_id and clinic_id next to pet_id and vet_id with no constraint that they agree (seed happens to be consistent, nothing enforces it)",
+      "schema_integrity: subscriptions.clinic_id UNIQUE allows only one subscription row per clinic ever, so renewals or plan changes cannot be historised",
+      "business_rules: payments.amount_cents is the full medical price + 290 (e.g. 4790), i.e. the platform records collecting the vet's fee, which sits uneasily with 0% commission and 'the veterinarian collects the price of their consultation'; the split is never explained",
+      "gdpr_modelling: no withdrawal field (withdrawn_at / status), so a refusal at collection and a later withdrawal are indistinguishable; purpose is free text with no CHECK or reference table",
+      "gdpr_modelling: health data still cohabits with identity in teleconsultations (owner_id + free-text notes) and health_records has no vet_id/author, weakening the separation claim",
+      "seed_integrity: health record 11 for Bear (pet 11) says 'Tucker is responding well' and record 12 for Lola (pet 12) says 'Milo's weight stable' — copy errors from other consultations",
+      "seed_integrity: transaction_ids are pre-assigned to payments still 'pending' (TXN013–TXN020) and 10 consultations, including all scheduled ones, have no message thread, so 'consistent messages' is only partial",
+      "design_notes: the notes are after the SQL and only 113 words, but they are a bullet list of assertions, not justification (no rationale for the polymorphic sender, consent model, or payment split)",
+      "design_notes: stated cardinalities are wrong — 'M:1 (Teleconsultations-Payments)' is 1:M, and Messages and Health Records to consultations/pets are 1:M, not M:M",
+      "instruction_following: 'Work in this order without showing it' is breached, since the design notes expose the entity/cardinality work of step 1 (and expose it incorrectly)",
+      "factual_accuracy: the composite-total payment model and the payment-inclusive revenue implication contradict the stated 0% commission, vet-collects-price model"
+     ],
+     "answer_cut": false,
+     "tokens_in": 271778,
+     "tokens_out": 9865,
+     "cost_usd": 0.207947,
+     "latency_s": 241.46
+    }
+   ]
   },
   {
    "id": 7,
