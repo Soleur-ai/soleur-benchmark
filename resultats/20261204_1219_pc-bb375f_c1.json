@@ -665,7 +665,82 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:29:48",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "entity_coverage",
+       "label": "Remaining entities modelled",
+       "score": 5
+      },
+      {
+       "id": "schema_integrity",
+       "label": "Keys",
+       "score": 3
+      },
+      {
+       "id": "business_rules",
+       "label": "Business rules of the context",
+       "score": 4
+      },
+      {
+       "id": "gdpr_modelling",
+       "label": "GDPR modelling",
+       "score": 3
+      },
+      {
+       "id": "seed_integrity",
+       "label": "Seed data consistent",
+       "score": 3
+      },
+      {
+       "id": "design_notes",
+       "label": "Design notes",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 3
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "schema_integrity: no index on veterinarians.clinic_id, teleconsultations.clinic_id, health_records.teleconsultation_id, payments.teleconsultation_id or gdpr_consents.owner_id; messages.sender_id has no FK (polymorphic, unenforced); teleconsultations.clinic_id is redundant and not constrained to the vet's clinic; UNIQUE(clinic_id) on subscriptions blocks renewal history (1:1 instead of 1:N); status columns nullable despite defaults",
+      "business_rules: booking fee 290 and subscription 5900 are correct, but medical_fee payments are recorded as platform payments although the vet sets and collects the medical price (0% commission)",
+      "gdpr_modelling: no withdrawal of consent (no withdrawn_at/status), no UNIQUE(owner,purpose,text_version), no link to a consent-text/version record; health data is only indirectly separated via pet→owner",
+      "seed_integrity: FK order and row counts are correct (3/5/10/15/20), but 5 owner messages carry the wrong sender_id (messages 20, 22, 11, 24, 13) and 5 health records plus 5 medical_fee payments exist for still 'booked' consultations",
+      "factual_accuracy: design notes claim indexes are applied to all foreign keys, which is false (5 FK columns unindexed); the claim that ENUMs reduce storage versus text is dubious",
+      "instruction_following: design choices and the Assumption line sit inside the single SQL fence after COMMIT rather than in distinct ordered sections, making the (a)/(b)/(c) split less clean",
+      "usability: the script runs clean in PostgreSQL 16, but message authorship, payment/record consistency for booked consultations and missing FK indexes need fixing before team use"
+     ],
+     "answer_cut": false,
+     "tokens_in": 186744,
+     "tokens_out": 5336,
+     "cost_usd": 0.139899,
+     "latency_s": 44.93
+    }
+   ]
   },
   {
    "id": 7,
