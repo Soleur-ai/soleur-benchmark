@@ -4511,7 +4511,69 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:36:48",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "tool_coverage",
+       "label": "The 10 tools",
+       "score": 5
+      },
+      {
+       "id": "least_privilege",
+       "label": "Least privilege",
+       "score": 4
+      },
+      {
+       "id": "boolean_logic",
+       "label": "Access flag consistent",
+       "score": 5
+      },
+      {
+       "id": "format_example",
+       "label": "Example not reused",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 2
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "least_privilege: monitoring/logs access true relies on an unstated anonymisation assumption; GitHub 'Developer' is not a standard least-privilege permission level.",
+      "instruction_following: output includes a code fence and a final assumption comment outside the JSON array, violating 'only a JSON array, nothing outside the JSON'.",
+      "factual_accuracy: GitHub 'Developer' is not a standard GitHub permission level; monitoring/logs anonymisation is assumed but not established in the context.",
+      "usability: needs removal of the code fence and final comment, plus confirmation of monitoring/logs anonymisation and GitHub role naming."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2181,
+     "tokens_out": 3291,
+     "cost_usd": 0.008317,
+     "latency_s": 24.12
+    }
+   ]
   },
   {
    "id": 44,
