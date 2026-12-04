@@ -4173,7 +4173,77 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T14:33:30",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "uses_table",
+       "label": "Built on step 1",
+       "score": 3
+      },
+      {
+       "id": "mandatory_points",
+       "label": "Mandatory points",
+       "score": 5
+      },
+      {
+       "id": "structure",
+       "label": "12 numbered articles",
+       "score": 4
+      },
+      {
+       "id": "legal_soundness",
+       "label": "Legally sound",
+       "score": 3
+      },
+      {
+       "id": "placeholders",
+       "label": "Placeholders",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "uses_table: omits the intellectual property and force majeure clauses from the table and replaces them with withdrawal/mediation articles.",
+      "structure: mostly plain, but some legal jargon such as \"exclusive jurisdiction\", \"fully performed\" and \"withdrawal period\" reduces plain-language clarity.",
+      "legal_soundness: Article 4 says the fee is non-refundable after booking while Article 10 grants a 14-day withdrawal right; Article 8 excludes liability for technical failures; Article 12's exclusive jurisdiction clause may be unfair to consumers.",
+      "placeholders: [SIREN], address and mediator details are not included as placeholders in the body; mediator details are only said to be available upon request.",
+      "instruction_following: not all table clauses are reflected, and the [SIREN] placeholder is absent from the body; the 12-article Markdown format and Assumption line are otherwise respected.",
+      "factual_accuracy: \"non-refundable after booking\" conflicts with the stated 14-day withdrawal right; other figures and context are consistent.",
+      "usability: needs legal edits to fix the refund/withdrawal contradiction, add missing clauses, and adjust consumer jurisdiction/liability wording."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2713,
+     "tokens_out": 2854,
+     "cost_usd": 0.00778,
+     "latency_s": 43.73
+    }
+   ]
   },
   {
    "id": 37,
