@@ -8098,7 +8098,73 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T14:40:28",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "totals_right",
+       "label": "Totals right",
+       "score": 5
+      },
+      {
+       "id": "rates_right",
+       "label": "Rates right",
+       "score": 5
+      },
+      {
+       "id": "mrr_right",
+       "label": "MRR right",
+       "score": 5
+      },
+      {
+       "id": "formulas",
+       "label": "Formulas shown",
+       "score": 5
+      },
+      {
+       "id": "findings",
+       "label": "Findings backed by figures",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "findings: The first finding says 40% is 2.1× higher than 19.2%; it is 2.1× as high (about 108% higher), and the recommendation 'increase demo quality' is generic rather than a concrete action.",
+      "instruction_following: The required double computation/independent recalculation is not evidenced in the output.",
+      "usability: Minor edits needed to sharpen the recommendation and document the double-check."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2006,
+     "tokens_out": 5414,
+     "cost_usd": 0.012591,
+     "latency_s": 68.75
+    }
+   ]
   },
   {
    "id": 67,
