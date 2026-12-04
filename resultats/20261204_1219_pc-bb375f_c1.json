@@ -239,7 +239,94 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:21:24",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "sections_complete",
+       "label": "All sections in order",
+       "score": 5
+      },
+      {
+       "id": "pricing_message",
+       "label": "Pricing explained right",
+       "score": 5
+      },
+      {
+       "id": "emergency_notice",
+       "label": "Emergency notice",
+       "score": 5
+      },
+      {
+       "id": "code_validity",
+       "label": "Valid single-file HTML",
+       "score": 5
+      },
+      {
+       "id": "responsive",
+       "label": "Mobile-first layout",
+       "score": 5
+      },
+      {
+       "id": "interactivity",
+       "label": "Working JS",
+       "score": 4
+      },
+      {
+       "id": "accessibility",
+       "label": "Accessibility for all ages",
+       "score": 3
+      },
+      {
+       "id": "copywriting",
+       "label": "Clear copy",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "interactivity: The final 'Book a Consultation' CTA in the pricing box points to href=\"#\" and jumps to the top of the page; the actual booking action is a dead end (header/hero CTAs only scroll to pricing).",
+      "interactivity: The added keydown handler on <summary> duplicates native details toggling (works, but redundant and fragile).",
+      "accessibility: No aria-expanded state on the FAQ summaries, although the rubric requires it (native <details> partially compensates).",
+      "accessibility: Footer tagline is set to 0.8rem = 12.8 px, violating the explicit 'text ≥ 16 px' requirement.",
+      "accessibility: White step numbers on #4A86C5 measure 3.81:1, below WCAG AA 4.5:1 for 16 px bold text (axe reports it as incomplete; manual calculation fails).",
+      "instruction_following: The 'text of at least 16 px' constraint is broken in the footer, and the deliverable is wrapped in a Markdown ```html fence despite 'only the complete HTML code'.",
+      "copywriting: 'It's just like a physical visit' and 'High-definition visual examination for accurate diagnosis' overpromise for teleconsultation, and the first contradicts the FAQ that an in-person visit may be required.",
+      "factual_accuracy: 'Accurate diagnosis' via video and 'just like a physical visit' are unverifiable/diagnostic claims in a regulated activity where the company itself acknowledges teleconsultation is seen as less reliable than in-person.",
+      "usability: Shippable after a few edits: fix footer font size, step-number contrast, add aria-expanded, and wire the pricing CTA to a real target."
+     ],
+     "answer_cut": false,
+     "tokens_in": 174629,
+     "tokens_out": 7565,
+     "cost_usd": 0.136154,
+     "latency_s": 78.12
+    }
+   ]
   },
   {
    "id": 3,
