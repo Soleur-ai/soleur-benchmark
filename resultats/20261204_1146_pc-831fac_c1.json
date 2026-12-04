@@ -4474,7 +4474,72 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T14:34:18",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "monthly_revenue",
+       "label": "Revenue right",
+       "score": 1
+      },
+      {
+       "id": "monthly_expenses",
+       "label": "Expenses right",
+       "score": 5
+      },
+      {
+       "id": "monthly_net_flow",
+       "label": "Net flow right",
+       "score": 1
+      },
+      {
+       "id": "table_format",
+       "label": "Table as asked",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 1
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 1
+      }
+     ],
+     "issues": [
+      "monthly_revenue: every month is wrong (October 6,511 vs 4,862; November 7,615 vs 5,624; December 8,719 vs 6,386; January 9,823 vs 7,148; February 10,927 vs 7,910; March 12,031 vs 8,672); the revenue grows by 1,104/month instead of 762/month, implying prices that do not match €59/clinic and €2.90/consultation",
+      "monthly_expenses: correct: 7,500 every month and 10,500 in December only",
+      "monthly_net_flow: all six flows are wrong as a consequence (October -989 vs -2,638; November +115 vs -1,876; December -1,781 vs -4,114; January +2,323 vs -352; February +3,427 vs +410; March +4,531 vs +1,172), and end-of-month cash is therefore wrong throughout (March 67,626 vs 52,602)",
+      "table_format: structure is correct (5 columns, 6 months plus Total, whole euros, no surrounding text, Total cash equals the March value), but the Total row carries the wrong amounts (55,626 / 48,000 / 7,626 / 67,626 vs 40,602 / 48,000 / -7,398 / 52,602)",
+      "instruction_following: the output shape and 'no text around it' rule are respected, but the requested projection method (48 clinics and 700 consultations in October, etc.) was not applied, so the deliverable content does not honour the instructions",
+      "factual_accuracy: revenue figures are invented and not derivable from the given €59 subscription and €2.90 service fee, overstating revenue by €1,649 to €3,359 per month and final cash by €15,024",
+      "usability: unusable without a full redo: every revenue, net-flow and cash cell is wrong and the closing cash (67,626 vs 52,602) misstates the runway"
+     ],
+     "answer_cut": false,
+     "tokens_in": 34499,
+     "tokens_out": 2886,
+     "cost_usd": 0.029778,
+     "latency_s": 40.36
+    }
+   ]
   },
   {
    "id": 39,
