@@ -5389,7 +5389,7 @@
      "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
      "mode": "api",
      "criteria_version": "f78a9bc2003c",
-     "created_at": "2026-12-04T13:37:47",
+     "created_at": "2026-12-04T13:38:10",
      "verdict": "fail",
      "scores": [
       {
@@ -5444,19 +5444,19 @@
       }
      ],
      "issues": [
-      "root_cause: The compound cause does not clearly explain the outbound bandwidth near saturation or the absence of alerts, and 90% confidence is high for an unsupported deployment-regression claim.",
-      "hypotheses: No hypotheses are weighed with clues for/against, and no unlikely branches are eliminated with a stated reason.",
-      "immediate_fix: Restarting the media service is not clearly tied to flushing database connections and may disrupt active calls; raising max_connections without protecting the database is only a partial immediate mitigation.",
-      "lasting_fix: It lacks bandwidth capacity/scaling measures and monitoring/alerting improvements needed to prevent a repeat of the near-saturated link and missed alert.",
-      "load_test: The load test is only one sentence; it lacks tools, detailed steps, and complete pass/fail criteria for dropped calls, messaging latency, and database behavior.",
-      "factual_accuracy: Claims such as inefficient media encoding and media-service restart flushing leaked connections are unsupported and potentially inaccurate.",
-      "usability: The team would need edits to make the root cause evidence-based, add hypothesis elimination, and flesh out the load test and lasting bandwidth/monitoring fixes."
+      "root_cause: compound cause is plausible but does not explicitly explain bandwidth near saturation or the missing alert, and 90% confidence is unsupported.",
+      "hypotheses: no hypotheses are presented, weighed with clues for/against, or eliminated with reasons.",
+      "immediate_fix: raising max_connections without checking memory/connection budget is risky; no immediate media scaling or limiting action.",
+      "lasting_fix: lacks bandwidth/capacity planning and monitoring/alerting changes; media scaling is only implied by encoding optimization.",
+      "load_test: only a high-level ramp-up and pass criteria are given; no tools, detailed steps, duration, or API/messaging checks.",
+      "factual_accuracy: the root cause asserts an unsupported 'inefficient media encoding' regression and high confidence without evidence.",
+      "usability: needs edits to justify the root cause, add hypothesis elimination, and make the load test executable."
      ],
      "answer_cut": false,
      "tokens_in": 2004,
-     "tokens_out": 2681,
-     "cost_usd": 0.006932,
-     "latency_s": 13.45
+     "tokens_out": 3859,
+     "cost_usd": 0.009371,
+     "latency_s": 20.69
     }
    ]
   },
