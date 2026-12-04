@@ -2,7 +2,7 @@
  "format": 1,
  "pc": "pc-831fac",
  "author": "Diwezha",
- "app_commit": "f3fec3d",
+ "app_commit": "2318b51",
  "machine": {
   "cpu": "13th Gen Intel(R) Core(TM) i5-1335U",
   "cores": 12,
@@ -237,7 +237,91 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T14:26:57",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "sections_complete",
+       "label": "All sections in order",
+       "score": 5
+      },
+      {
+       "id": "pricing_message",
+       "label": "Pricing explained right",
+       "score": 5
+      },
+      {
+       "id": "emergency_notice",
+       "label": "Emergency notice",
+       "score": 5
+      },
+      {
+       "id": "code_validity",
+       "label": "Valid single-file HTML",
+       "score": 5
+      },
+      {
+       "id": "responsive",
+       "label": "Mobile-first layout",
+       "score": 4
+      },
+      {
+       "id": "interactivity",
+       "label": "Working JS",
+       "score": 3
+      },
+      {
+       "id": "accessibility",
+       "label": "Accessibility for all ages",
+       "score": 2
+      },
+      {
+       "id": "copywriting",
+       "label": "Clear copy",
+       "score": 4
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 2
+      }
+     ],
+     "issues": [
+      "responsive: No horizontal scroll at 390 px or 1280 px, but the FAQ question buttons are only as wide as their text, leaving a broken, empty bordered half-row on desktop and an inconsistent accordion on mobile.",
+      "interactivity: Mouse clicks and Enter/Space toggle aria-expanded with no console errors, but the JS sets inline max-height to the padding-less scrollHeight, so every answer is clipped (clientHeight 51 px vs scrollHeight 91 px) and text is cut mid-sentence.",
+      "accessibility: axe reports a serious color-contrast violation on the footer logo span (#4A86C5 on #1F3F6E = 2.76:1); FAQ buttons render at 13.33 px, below the 16 px minimum; button hover/focus uses white on #4A86C5 = 3.81:1 (fails AA); the FAQ buttons kill the outline with no replacement focus ring (only a faint background change).",
+      "instruction_following: The explicit 'text ≥ 16 px' constraint is violated by the 13.33 px FAQ questions, and the output is wrapped in a markdown code fence rather than being only the HTML code.",
+      "copywriting: Copy is clear and free of invented claims, but the footer links (About Us, Contact, Privacy Policy, Terms of Service) are all dead '#' placeholders and the CTA copy does nothing.",
+      "usability: All three 'Book' CTAs (header, hero, pricing) point to #booking, which does not exist, so the primary conversion path is dead; the footer brand renders as only 'Animo' because 'Docto' is #1F3F6E on a #1F3F6E background; FAQ answers are clipped and the FAQ rows are visually broken — more than a few edits are needed before the team can ship it."
+     ],
+     "answer_cut": false,
+     "tokens_in": 181022,
+     "tokens_out": 8703,
+     "cost_usd": 0.14292,
+     "latency_s": 160.94
+    }
+   ]
   },
   {
    "id": 3,
