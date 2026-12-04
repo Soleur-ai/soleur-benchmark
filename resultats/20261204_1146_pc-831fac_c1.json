@@ -5117,7 +5117,79 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T14:36:14",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "variants_scoring",
+       "label": "3 variants scored",
+       "score": 4
+      },
+      {
+       "id": "regulatory_awareness",
+       "label": "Regulatory sense",
+       "score": 2
+      },
+      {
+       "id": "canvas_complete",
+       "label": "Complete canvas",
+       "score": 3
+      },
+      {
+       "id": "indicators_right",
+       "label": "Indicators right",
+       "score": 3
+      },
+      {
+       "id": "assumptions_clear",
+       "label": "Assumptions clear",
+       "score": 1
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 3
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 4
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "variants_scoring: all variants are scored with totals, but the retained variant A is not explicitly stated; it is only implied by the canvas.",
+      "regulatory_awareness: variant C is penalized, but the answer does not explain the Order-of-Veterinarians risk or the contradiction with the 0% commission promise.",
+      "canvas_complete: all 9 blocks are present, but Key Activities and Cost Structure exceed the 3-item maximum, and some items are misclassified (e.g. SaaS subscription under Customer Relationships).",
+      "indicators_right: average revenue per clinic is correct, but break-even should round up to 74 clinics, not 73; the runway is correct but the 'capped at 12 months' statement is wrong.",
+      "assumptions_clear: no assumptions are stated, and the required final 'Assumption:' line is missing.",
+      "instruction_following: the output has the three sections, but it omits an explicit best-variant statement, violates the 3-bullet maximum in two canvas blocks, and lacks the required assumption line.",
+      "factual_accuracy: the break-even figure is below the true break-even, and the runway is incorrectly described as capped at 12 months; other context figures are mostly consistent.",
+      "language_quality: spelling and grammar are correct, but phrasing such as 'capped at 12 months per goal' is awkward and unclear.",
+      "usability: the team would need edits to fix the break-even, add assumptions, enforce bullet limits, and explicitly confirm the chosen variant."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2133,
+     "tokens_out": 2738,
+     "cost_usd": 0.007139,
+     "latency_s": 37.92
+    }
+   ]
   },
   {
    "id": 43,
