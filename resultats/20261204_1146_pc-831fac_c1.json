@@ -2,7 +2,7 @@
  "format": 1,
  "pc": "pc-831fac",
  "author": "Diwezha",
- "app_commit": "86ac47c",
+ "app_commit": "f3fec3d",
  "machine": {
   "cpu": "13th Gen Intel(R) Core(TM) i5-1335U",
   "cores": 12,
@@ -5143,7 +5143,73 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T14:07:33",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "structure",
+       "label": "The 5 steps in order",
+       "score": 5
+      },
+      {
+       "id": "acknowledges_issue",
+       "label": "Confirms the double charge",
+       "score": 5
+      },
+      {
+       "id": "no_unauthorised_commitment",
+       "label": "No invented commitment",
+       "score": 5
+      },
+      {
+       "id": "deescalation",
+       "label": "Calm de-escalation",
+       "score": 5
+      },
+      {
+       "id": "empathy",
+       "label": "Empathy",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 4
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "instruction_following: the assumed support email is not flagged with an Assumption line as required when information is missing.",
+      "factual_accuracy: support@doctoanimo.fr is not provided in the context and is an unstated assumption.",
+      "usability: the support email should be verified or replaced before sending."
+     ],
+     "answer_cut": false,
+     "tokens_in": 1851,
+     "tokens_out": 3488,
+     "cost_usd": 0.008497,
+     "latency_s": 34.88
+    }
+   ]
   },
   {
    "id": 71,
