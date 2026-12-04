@@ -5423,7 +5423,67 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T14:36:22",
+     "verdict": "pass",
+     "scores": [
+      {
+       "id": "tool_coverage",
+       "label": "The 10 tools",
+       "score": 5
+      },
+      {
+       "id": "least_privilege",
+       "label": "Least privilege",
+       "score": 4
+      },
+      {
+       "id": "boolean_logic",
+       "label": "Access flag consistent",
+       "score": 5
+      },
+      {
+       "id": "format_example",
+       "label": "Example not reused",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 5
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 4
+      }
+     ],
+     "issues": [
+      "least_privilege: Password manager 'Read shared dev credentials' is broader than least privilege; should be user-level access to only assigned non-production secrets.",
+      "usability: Needs minor edits to tighten password-manager and monitoring/logs scopes before use."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2096,
+     "tokens_out": 3668,
+     "cost_usd": 0.009039,
+     "latency_s": 36.73
+    }
+   ]
   },
   {
    "id": 46,
