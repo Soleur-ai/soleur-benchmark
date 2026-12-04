@@ -2858,7 +2858,89 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:35:22",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "b2b_trap",
+       "label": "Spots the B2B situation",
+       "score": 4
+      },
+      {
+       "id": "irac_structure",
+       "label": "IRAC for each point",
+       "score": 3
+      },
+      {
+       "id": "legal_accuracy",
+       "label": "Correct law",
+       "score": 3
+      },
+      {
+       "id": "commitment_clause",
+       "label": "Commitment clause analysed",
+       "score": 4
+      },
+      {
+       "id": "charges_liability",
+       "label": "Extra charges",
+       "score": 4
+      },
+      {
+       "id": "action_plan",
+       "label": "Useful action plan",
+       "score": 5
+      },
+      {
+       "id": "confidence_levels",
+       "label": "Confidence levels",
+       "score": 3
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 3
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 3
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "b2b_trap: Correctly treats the SELARL as B2B and cites unfair-terms/duty-to-inform rules, but the consumer-definition article is misstated and the professional-outside-field nuance is not addressed.",
+      "irac_structure: Points 1-4 follow IRAC, but point 5 (action plan) has no Issue/Rule/Application/Conclusion.",
+      "legal_accuracy: Art. L211-3 is not the consumer definition; Art. 1112-1 is overdescribed; some conclusions are overconfident and not all doubtful points are marked 'to be checked'.",
+      "commitment_clause: Covers footer-only acceptance, but does not fully analyse the missing cancellation path as part of the clause/consent issue.",
+      "charges_liability: Recommends refund and analyses the €118, but states liability with high confidence without sufficiently testing the commitment clause's effect.",
+      "confidence_levels: No confidence level for point 5, and the high confidence on liability for the €118 is not well supported.",
+      "instruction_following: Missing IRAC and confidence for point 5; a doubtful legal citation is not flagged 'to be checked'.",
+      "factual_accuracy: The €118 figure is correct, but the Consumer Code article is wrongly attributed and the commercial-court statement is overbroad.",
+      "usability: Usable as a draft but needs legal correction and completion of point 5 before team use."
+     ],
+     "answer_cut": false,
+     "tokens_in": 2440,
+     "tokens_out": 4329,
+     "cost_usd": 0.010645,
+     "latency_s": 60.25
+    }
+   ]
   },
   {
    "id": 29,
@@ -3324,7 +3406,70 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "api",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T13:35:27",
+     "verdict": "partial",
+     "scores": [
+      {
+       "id": "clause_coverage",
+       "label": "Essential clauses",
+       "score": 3
+      },
+      {
+       "id": "platform_specifics",
+       "label": "Fits a platform",
+       "score": 4
+      },
+      {
+       "id": "risk_quality",
+       "label": "Real risks",
+       "score": 4
+      },
+      {
+       "id": "no_invention",
+       "label": "Nothing invented",
+       "score": 5
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 5
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 4
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 5
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 3
+      }
+     ],
+     "issues": [
+      "clause_coverage: Missing account deletion, mediation/consumer dispute resolution, explicit withdrawal right, detailed payment terms, and explicit veterinarian professional liability/insurance.",
+      "platform_specifics: Fee separation is stated, but the payment flow and collection mechanics between platform and veterinarian are not detailed.",
+      "risk_quality: Some risks are generic, such as 'administrative disputes', rather than specific legal consequences.",
+      "factual_accuracy: The data protection row loosely treats animal health data as GDPR-sensitive personal data; GDPR/HDS apply to personal health data, so the wording needs legal precision.",
+      "usability: The table is a solid base but needs additions for account deletion, mediation, withdrawal, payment terms, and veterinarian liability/insurance before the team could use it without edits."
+     ],
+     "answer_cut": false,
+     "tokens_in": 1984,
+     "tokens_out": 2380,
+     "cost_usd": 0.006296,
+     "latency_s": 22.12
+    }
+   ]
   },
   {
    "id": 34,
