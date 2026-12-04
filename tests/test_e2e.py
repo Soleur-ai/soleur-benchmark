@@ -76,6 +76,9 @@ async def ollama_ps():
 async def chat(req: Request):
     body = await req.json()
     user = body["messages"][-1]["content"]
+    if any(isinstance(m.get("content"), list) and any(p.get("type") == "image_url" for p in m["content"])
+           for m in body["messages"]):  # like Scaleway glm-5.3: a text-only model refuses the whole call
+        return JSONResponse({"error": {"code": 400, "message": "not a multimodal model"}}, status_code=400)
     if (body.get("max_tokens") or 0) > 1000:  # like Scaleway: a longer reply than the model's limit is refused
         return JSONResponse({"error": {"code": 400, "message": "max_completion_tokens is limited to 1000"}}, status_code=400)
     if "email subject" in user and body["model"] == "bad-model":
@@ -831,6 +834,32 @@ def test_proxy_caps_max_tokens_and_passes_upstream_errors(client):
         r = c.post("/proxy/uncapped/v1/chat/completions", json=req)
         assert r.status_code == 400 and "limited to 1000" in r.json()["error"]["message"]
     assert col.get("uncapped")["active"] == 0 and col.get("capped")["active"] == 0
+
+
+def test_proxy_removes_images_for_a_text_only_model(client):
+    """OpenCode sends the screenshots its tools took: replaced by a text for a model marked `images: false`."""
+    from app.runner import UsageCollector
+    from fastapi.testclient import TestClient as TC
+    from fastapi import FastAPI as FA
+    from app.proxy import make_router, strip_images, IMAGE_NOTE
+    from app.config import load_models
+    col = UsageCollector()
+    mini = FA()
+    mini.include_router(make_router(col, 10))
+    good = next(m for m in load_models() if m["id"] == "good-model")
+    col.start("text", {**good, "images": False})
+    col.start("vision", dict(good))
+    shot = {"type": "image_url", "image_url": {"url": "data:image/png;base64,AAAA"}}
+    req = {"model": "x", "stream": True, "messages": [
+        {"role": "user", "content": "check the page"},
+        {"role": "user", "content": [{"type": "text", "text": "screenshot.png"}, shot]}]}
+    with TC(mini) as c:
+        assert c.post("/proxy/vision/v1/chat/completions", json=req).status_code == 400  # sent as is
+        r = c.post("/proxy/text/v1/chat/completions", json=req)
+        assert r.status_code == 200 and "[DONE]" in r.text
+    body = {"input": [{"role": "user", "content": [{"type": "input_image", "image_url": "x"}, {"type": "input_text", "text": "a"}]}]}
+    assert strip_images(body, True) == 1
+    assert body["input"][0]["content"] == [{"type": "input_text", "text": IMAGE_NOTE}, {"type": "input_text", "text": "a"}]
 
 
 def test_criteria_and_reviews(client):
