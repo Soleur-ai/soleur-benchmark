@@ -978,7 +978,79 @@
     "files": {},
     "skipped": []
    },
-   "judgments": []
+   "judgments": [
+    {
+     "judge": "deepseek-v4.1-flash-1017",
+     "judge_label": "DeepSeek V4.1 Flash (Scaleway Paris)",
+     "mode": "harness",
+     "criteria_version": "f78a9bc2003c",
+     "created_at": "2026-12-04T14:28:02",
+     "verdict": "fail",
+     "scores": [
+      {
+       "id": "same_rendering",
+       "label": "Same rendering",
+       "score": 1
+      },
+      {
+       "id": "same_behavior",
+       "label": "Same behavior",
+       "score": 1
+      },
+      {
+       "id": "tailwind_config",
+       "label": "Tailwind config",
+       "score": 4
+      },
+      {
+       "id": "css_removed",
+       "label": "Old CSS removed",
+       "score": 1
+      },
+      {
+       "id": "utility_quality",
+       "label": "Clean utilities",
+       "score": 2
+      },
+      {
+       "id": "instruction_following",
+       "label": "Follows every instruction",
+       "score": 1
+      },
+      {
+       "id": "factual_accuracy",
+       "label": "Facts are right and consistent with the context",
+       "score": 3
+      },
+      {
+       "id": "language_quality",
+       "label": "Spelling, grammar and style",
+       "score": 4
+      },
+      {
+       "id": "usability",
+       "label": "Usable as is",
+       "score": 1
+      }
+     ],
+     "issues": [
+      "same_rendering: rendering diverges heavily at both widths - page height 3034/1814 px vs 3611/2441 px in the source; section paddings are 0 (py-15 is not a valid Tailwind class), so sections touch and the hero button is clipped/overlapped by 'How it works' and 'Book now' by the FAQ heading; all four FAQ answers are visible on load (max-height:none vs 0px); h1 is 36px at 390px (40px in source) and not bold; h2 30px vs 32px; container 1280px vs 1200px; reassurance grid gives 4 columns at 1280px vs ",
+      "same_behavior: the JavaScript was modified (three added lines setting answer.style.maxHeight and item.style.maxHeight), and the accordion no longer works at all - answers stay at constant heights 132/132/106/132 px through every click, whereas the source toggles 0 -> 107 -> 0; the added :focus outline rule was also dropped.",
+      "tailwind_config: Tailwind is loaded only from the CDN script and #1F3F6E / #4A86C5 are declared as primary/secondary and used via text-primary, bg-secondary, hover:bg-primary; the remaining original palette values (--text, --gray, --border) were not carried into the config, though that is a rendering issue rather than a config one.",
+      "css_removed: a <style> block remains with .transition-max-height, justified by a false claim ('Tailwind does not provide a utility for transitioning max-height') when transition-[max-height] or transition-all exists; orphan classes are left in the markup: py-15, mb-7.5, px-7.5, gap-7.5, md:gap-7.5 (no CSS rule generated) plus hero, how-it-works, consultation-modes, reassurance, pricing, faq, copyright (defined nowhere), and faq-item/faq-question/faq-answer kept only as JS hooks.",
+      "utility_quality: non-existent spacing utilities (py-15, px-7.5, mb-7.5, gap-7.5, md:gap-7.5) silently produce no style, so the vertical rhythm is lost; the FAQ :focus state (2px solid secondary) is not translated (no focus-visible ring/outline); heading weights are not restored after Preflight (h1/h2/h3 render at 400); arbitrary min-w-[50px] is acceptable, but text-3xl/max-w-4xl use standard values for a different size than the source.",
+      "instruction_following: 'JS unchanged' is violated, the <style> tag is kept for a rule that utilities can express, 'no orphan class left' is violated, and 'same rendering/breakpoints' is not met (extra lg breakpoint, invalid md gap); output is also wrapped in a ```html fence instead of being only the HTML.",
+      "factual_accuracy: figures preserved correctly (€2.90, 0% commission, 2026), but the style comment makes a false technical claim about Tailwind lacking a max-height transition utility, and the closing assumption justifies padding conversion without flagging that py-15/7.5 do not exist.",
+      "language_quality: comments and assumption are in English and understandable, but the assumption is a run-on fragment ('...no specific icon library was allowed; padding values converted...') with slightly awkward phrasing.",
+      "usability: the deliverable cannot be shipped as is - layout is visibly broken (sections glued together, overlapping buttons/headings, oversized h1), the FAQ accordion is inoperative, and the spacing scale must be redone and the <style> rule re-evaluated."
+     ],
+     "answer_cut": false,
+     "tokens_in": 419955,
+     "tokens_out": 10191,
+     "cost_usd": 0.310864,
+     "latency_s": 203.53
+    }
+   ]
   },
   {
    "id": 10,
