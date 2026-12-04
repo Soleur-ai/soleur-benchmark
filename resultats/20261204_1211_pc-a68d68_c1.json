@@ -1,8 +1,8 @@
 {
  "format": 1,
  "pc": "pc-a68d68",
- "author": "Thomas Le Bourdon",
- "app_commit": "afde1ac",
+ "author": "Lydrownn",
+ "app_commit": "e7b57f2",
  "machine": {
   "cpu": "13th Gen Intel(R) Core(TM) i5-1335U",
   "cores": 12,
