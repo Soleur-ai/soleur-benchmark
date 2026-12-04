@@ -507,19 +507,28 @@ def make_router(db: DB, s: Settings, collector: UsageCollector, on_judged=None) 
 
     @router.get("/api/campaigns/{cid}/judgments")
     def campaign_judgments(cid: int):
-        """Verdict of each answer of the campaign, for its judge (the one chosen at launch)."""
+        """Verdict shown for each answer of the campaign: the grade of the campaign's judge (the one chosen at
+        launch), otherwise the latest good grade of another judge (an answer graded by hand from its window
+        with another judge, or a campaign launched without a judge). `counts`: the campaign's judge only."""
         c = db.one("SELECT config_json FROM campaigns WHERE id=?", (cid,))
         if not c:
             raise HTTPException(404, "unknown campaign")
         jid = json.loads(c["config_json"]).get("judge")
-        if not jid:
-            return {"judge": None, "verdicts": {}, "counts": {}}
-        rows = db.query("SELECT j.run_id, j.verdict FROM judgments j JOIN runs r ON r.id = j.run_id "
-                        "WHERE r.campaign_id=? AND j.judge=?", (cid, jid))
+        rows = db.query("SELECT j.run_id, j.judge, j.verdict, j.error FROM judgments j JOIN runs r ON r.id = j.run_id "
+                        "WHERE r.campaign_id=? ORDER BY j.created_at DESC", (cid,))
+        lab = labels()
         counts: dict[str, int] = {}
+        picked: dict[str, dict] = {}
         for r in rows:
-            counts[r["verdict"]] = counts.get(r["verdict"], 0) + 1
-        return {"judge": jid, "judge_label": labels().get(jid, jid),
-                "verdicts": {str(r["run_id"]): r["verdict"] for r in rows}, "counts": counts}
+            if r["judge"] == jid:
+                counts[r["verdict"]] = counts.get(r["verdict"], 0) + 1
+            key, cur = str(r["run_id"]), picked.get(str(r["run_id"]))
+            if r["judge"] == jid and (cur is None or cur["judge"] != jid):
+                picked[key] = r  # the campaign's judge first, even a failed grade (shown as "error")
+            elif cur is None and r["error"] is None:
+                picked[key] = r  # newest good grade of another judge (rows are newest first)
+        return {"judge": jid, "judge_label": lab.get(jid, jid) if jid else None, "counts": counts,
+                "verdicts": {k: r["verdict"] for k, r in picked.items()},
+                "judges": {k: lab.get(r["judge"], r["judge"]) for k, r in picked.items()}}
 
     return router
