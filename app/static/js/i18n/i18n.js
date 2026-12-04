@@ -77,6 +77,11 @@
     const n = norm(text);
     if (!n) return text;
     if (exact.has(n)) return exact.get(n);
+    // Variable part that is a list ("complete HTML, inline JS, GDPR"): each item on its own, unknown ones as written.
+    if (depth && n.includes(", ")) {
+      const parts = n.split(", "), tr = parts.map(x => (exact.has(x) ? exact.get(x) : x));
+      if (tr.some((x, i) => x !== parts[i])) return tr.join(", ");
+    }
     if ((depth || 0) > 1) return text;
     let out = n, hit = false;
     for (const p of pats) {

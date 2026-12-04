@@ -28,6 +28,7 @@ from .api import (
     runs,
     system,
     team,
+    usage,
 )
 from .api.team import refresh_team, share_campaign
 from .cloud import make_router as cloud_router
@@ -78,7 +79,7 @@ async def local_only(request, call_next):
 
 
 # ---------- HTTP routes ----------
-for area in (ollama, catalog, campaigns, team, compare, criteria, archive, runs, system):
+for area in (ollama, catalog, campaigns, team, compare, criteria, archive, runs, usage, system):
     app.include_router(area.router)
 
 # Measuring proxy between a harness and the model (counts tokens and time of every request).

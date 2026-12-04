@@ -682,6 +682,7 @@ window.I18N_EN = {
   "tarif 2,90": "price 2.90",
   "{0}/{1} contrôles": "{0}/{1} checks",
   " ; manque : ": "; missing: ",
+  " ; manque : {0} ; rendu à juger à l'œil": "; missing: {0}; rendering to judge by eye",
   " ; rendu à juger à l'œil": "; rendering to judge by eye",
   "JSON invalide": "invalid JSON",
   "JSON valide": "valid JSON",

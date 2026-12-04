@@ -1,0 +1,17 @@
+/* Usage tab: tokens burned and Scaleway costs (js/pages/usage.js) */
+.page-usage .kpi .v{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.page-usage table.data td{vertical-align:top}
+.page-usage table.data td.n,.page-usage table.data th.n{text-align:right;font-variant-numeric:tabular-nums}
+.page-usage th.sort{cursor:pointer;user-select:none;white-space:nowrap}
+.page-usage th.sort:hover,.page-usage th.sort.on{color:var(--text-strong)}
+.page-usage th.sort.on::after{content:" ▾"}
+.page-usage th.sort.on.asc::after{content:" ▴"}
+.page-usage .tag{margin-left:2px}
+/* Share of the team total: a thin bar and its % */
+.us-share{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:11px;color:var(--text-2)}
+.us-share meter{flex:1;min-width:60px;max-width:140px;height:6px;border:0;border-radius:var(--radius-pill);background:var(--surface-2);
+  -webkit-appearance:none;appearance:none}
+.us-share meter::-webkit-meter-bar{height:6px;border:0;border-radius:var(--radius-pill);background:var(--surface-2)}
+.us-share meter::-webkit-meter-optimum-value{border-radius:var(--radius-pill);background:var(--accent)}
+.us-share meter::-moz-meter-bar{border-radius:var(--radius-pill);background:var(--accent)}
+.us-note{margin:0 0 var(--space-5);font-size:12.5px;max-width:760px}
